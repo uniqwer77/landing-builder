@@ -1,5 +1,5 @@
-export type TextId = 'eyebrow' | 'title' | 'subtitle' | 'primaryButton' | 'secondaryButton';
-export type ElementId = TextId | 'badges' | 'image';
+export type TextId = 'eyebrow' | 'title' | 'subtitle' | 'primaryButton' | 'secondaryButton' | 'badges';
+export type ElementId = TextId | 'image';
 
 export interface Offset { x: number; y: number }
 
@@ -27,7 +27,6 @@ export interface CoverBlock {
   spacing: Spacing;
   showImage: boolean;
   content: Record<TextId, string>;
-  badges: string[];
   offsets: Partial<Record<ElementId, Offset>>;
   sizes: Partial<Record<ElementId, Size>>;
   image: ImageData;
