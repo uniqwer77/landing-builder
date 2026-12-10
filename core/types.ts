@@ -33,3 +33,4 @@ export interface CoverBlock {
   image: ImageData;
   hidden: boolean;
 }
+ 
