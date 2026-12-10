@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { CoverBlock, ElementBox, ElementId, Offset, Size, TextId } from '../../../../core/types';
-import { createCover } from '../../../../core/coverDefaults';
+import type { BlockType } from '../leftSidebar/catalog';
+import { createBlock } from '../blocks/createBlock';
 import { pushHistory, redoHistory, resetCoalescing, undoHistory } from './history';
 
 type BlockPatch = Partial<Omit<CoverBlock, 'id' | 'type'>>;
@@ -18,11 +19,12 @@ interface BuilderState {
   loadLanding: (blocks: CoverBlock[]) => void;
   undo: () => void;
   redo: () => void;
-  addCover: () => void;
+  addBlock: (type: BlockType, index?: number) => void;
   updateBlock: (id: string, patch: BlockPatch, coalesceKey?: string) => void;
   updateContent: (id: string, key: TextId, html: string) => void;
   setElementBox: (id: string, el: ElementId, box: ElementBox) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
+  moveBlockTo: (id: string, to: number) => void;
   duplicateBlock: (id: string) => void;
   removeBlock: (id: string) => void;
   toggleBlockHidden: (id: string) => void;
@@ -46,7 +48,7 @@ function commit(
 const validSelection = (blocks: CoverBlock[], id: string | null) =>
   id && blocks.some((b) => b.id === id) ? id : (blocks[0]?.id ?? null);
 
-const initial = createCover();
+const initial = createBlock('cover');
 
 export const useBuilderStore = create<BuilderState>()(
   devtools(
@@ -99,14 +101,16 @@ export const useBuilderStore = create<BuilderState>()(
           'redo',
         ),
 
-      addCover: () =>
+      addBlock: (type, index) =>
         set(
           (s) => {
-            const b = createCover();
-            return commit(s, [...s.blocks, b], { selectedBlockId: b.id });
+            const block = createBlock(type);
+            const at = Math.min(index ?? s.blocks.length, s.blocks.length);
+            const next = [...s.blocks.slice(0, at), block, ...s.blocks.slice(at)];
+            return { ...commit(s, next), selectedBlockId: block.id };
           },
           undefined,
-          'addCover',
+          'addBlock',
         ),
 
       updateBlock: (id, patch, coalesceKey) =>
@@ -165,6 +169,22 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'moveBlock', id, dir },
+        ),
+
+      moveBlockTo: (id, to) =>
+        set(
+          (s) => {
+            const from = s.blocks.findIndex((b) => b.id === id);
+            if (from < 0) return s;
+            const target = to > from ? to - 1 : to;
+            if (target === from) return s;
+            const next = [...s.blocks];
+            const [item] = next.splice(from, 1);
+            next.splice(target, 0, item);
+            return commit(s, next);
+          },
+          undefined,
+          'moveBlockTo',
         ),
 
       duplicateBlock: (id) =>
