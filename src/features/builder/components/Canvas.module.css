@@ -1,5 +1,36 @@
-.empty { display: grid; place-items: center; height: 100%; }
+.siteRoot {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  color: var(--site-page-fg, #141418);
+  font-family: var(--site-font-body, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+}
+
+.siteRootEmpty {
+  height: 100%;
+}
+
+.siteRoot :where(h1, h2, h3, h4, h5, h6, [data-site-heading]) {
+  font-family: var(--site-font-heading, 'Onest', 'Manrope', system-ui, sans-serif);
+}
+
+.siteRoot :where([data-site-rect]) {
+  border-radius: var(--site-radius, 14px);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
 .empty button {
-  padding: 14px 22px; border: 0; border-radius: 12px; background: #7c3aed; color: #fff;
-  font-weight: 700; cursor: pointer;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: var(--site-radius, 12px);
+  background: var(--site-accent, #7c3aed);
+  color: var(--site-accent-contrast, #ffffff);
+  font-family: var(--site-font-body, inherit);
+  font-weight: 700;
+  cursor: pointer;
 }

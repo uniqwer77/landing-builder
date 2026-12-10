@@ -6,7 +6,7 @@ import styles from './landings.module.css';
 import type { LandingRecord } from './types';
 
 export interface ExportCodeModalProps {
-  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks'>;
+  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks' | 'siteStyle'>;
   onClose: () => void;
   onCopied?: () => void;
 }

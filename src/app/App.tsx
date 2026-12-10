@@ -3,12 +3,14 @@ import { CoverSettingsPanel } from '../features/builder/blocks/cover/CoverSettin
 import { Canvas } from '../features/builder/components/Canvas';
 import { TopBar } from '../features/builder/components/TopBar';
 import { LeftSidebar } from '../features/builder/leftSidebar/LeftSidebar';
+import { SiteStylePanel } from '../features/builder/siteStyle/SiteStylePanel';
 import { useBuilderStore } from '../features/builder/store/builderStore';
 import { MyLandingsScreen, useLandingsStore } from '../features/landings';
 import styles from './app.module.css';
 
 export default function App() {
   const activeLandingId = useLandingsStore((s) => s.activeLandingId);
+  const siteStyleOpen = useBuilderStore((s) => s.siteStyleOpen);
 
   // Автоматический импорт при переходе по шаринг-ссылке (#import=LB1:...)
   useEffect(() => {
@@ -29,20 +31,21 @@ export default function App() {
     let timer: number | null = null;
 
     const unsubscribe = useBuilderStore.subscribe((state, prevState) => {
-      if (state.blocks === prevState.blocks) return;
+      if (state.blocks === prevState.blocks && state.siteStyle === prevState.siteStyle) return;
       if (timer !== null) window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         timer = null;
-        useLandingsStore.getState().syncActiveLandingBlocks(state.blocks);
+        useLandingsStore
+          .getState()
+          .syncActiveLandingBlocks(state.blocks, state.siteStyle);
       }, 250);
     });
 
     return () => {
       if (timer !== null) {
         window.clearTimeout(timer);
-        useLandingsStore
-          .getState()
-          .syncActiveLandingBlocks(useBuilderStore.getState().blocks);
+        const { blocks, siteStyle } = useBuilderStore.getState();
+        useLandingsStore.getState().syncActiveLandingBlocks(blocks, siteStyle);
       }
       unsubscribe();
     };
@@ -77,7 +80,7 @@ export default function App() {
         <main className={styles.stage}>
           <Canvas />
         </main>
-        <CoverSettingsPanel />
+        {siteStyleOpen ? <SiteStylePanel /> : <CoverSettingsPanel />}
       </div>
     </div>
   );

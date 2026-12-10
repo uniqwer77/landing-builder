@@ -19,6 +19,14 @@ export interface ImageData {
   height?: number | string;
 }
 
+export interface SiteStyle {
+  accentColor: string;
+  backgroundColor: string;
+  headingFont: string;
+  bodyFont: string;
+  borderRadius: number;
+}
+
 export interface CoverBlock {
   id: string;
   type: 'cover';

@@ -111,10 +111,16 @@
   border-radius: 8px;
 }
 
-.activeDevice {
+.activeDevice,
+.activeBtn {
   background: #f0eef8;
   border-color: #15141a;
   color: #15141a;
+}
+
+.activeBtn:hover:not(:disabled) {
+  background: #eae7f6;
+  border-color: #15141a;
 }
 
 .historyBtn,

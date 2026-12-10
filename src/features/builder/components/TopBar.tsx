@@ -19,7 +19,9 @@ export function TopBar() {
   const canUndo = useBuilderStore((s) => s.past.length > 0);
   const canRedo = useBuilderStore((s) => s.future.length > 0);
   const blocks = useBuilderStore((s) => s.blocks);
-  const { undo, redo } = useBuilderStore.getState();
+  const siteStyle = useBuilderStore((s) => s.siteStyle);
+  const siteStyleOpen = useBuilderStore((s) => s.siteStyleOpen);
+  const { undo, redo, toggleSiteStyleOpen } = useBuilderStore.getState();
 
   const activeLanding = useLandingsStore((s) =>
     s.landings.find((item) => item.id === s.activeLandingId),
@@ -162,7 +164,12 @@ export function TopBar() {
         </div>
 
         <div className={styles.right}>
-          <button type="button" className={styles.btn} disabled>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.interactiveBtn} ${siteStyleOpen ? styles.activeBtn : ''}`}
+            aria-pressed={siteStyleOpen}
+            onClick={toggleSiteStyleOpen}
+          >
             Стиль
           </button>
           <button
@@ -194,6 +201,7 @@ export function TopBar() {
             kind: activeLanding.kind,
             title: activeLanding.title,
             blocks,
+            siteStyle,
           }}
           onClose={() => setIsExportOpen(false)}
         />

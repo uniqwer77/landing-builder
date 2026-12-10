@@ -1,5 +1,7 @@
 import { createCover } from '../../../core/coverDefaults';
-import type { CoverBlock, Layout, Spacing, TextId, Theme } from '../../../core/types';
+import { sanitizeSiteStyle } from '../../../core/siteStyle';
+import type { CoverBlock, Layout, SiteStyle, Spacing, TextId, Theme } from '../../../core/types';
+import { createDefaultSiteStyle } from './mockLandings';
 import type { LandingKind, LandingRecord } from './types';
 
 const CODE_PREFIX = 'LB1:';
@@ -22,6 +24,7 @@ export interface ExportedLandingJson {
   name: string;
   type: LandingKind;
   blocks: CoverBlock[];
+  siteStyle?: SiteStyle;
 }
 
 function utf8ToBase64Url(str: string): string {
@@ -45,7 +48,7 @@ function base64UrlToUtf8(b64url: string): string {
 }
 
 export function formatLandingExportJson(
-  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks'>,
+  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks' | 'siteStyle'>,
 ): string {
   const payload: ExportedLandingJson = {
     app: 'lp-editor',
@@ -53,12 +56,13 @@ export function formatLandingExportJson(
     name: landing.title,
     type: landing.kind,
     blocks: landing.blocks,
+    ...(landing.siteStyle ? { siteStyle: landing.siteStyle } : {}),
   };
   return JSON.stringify(payload, null, 2);
 }
 
 export function encodeLandingCode(
-  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks'>,
+  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks' | 'siteStyle'>,
 ): string {
   const payload: ExportedLandingJson = {
     app: 'lp-editor',
@@ -66,12 +70,13 @@ export function encodeLandingCode(
     name: landing.title,
     type: landing.kind,
     blocks: landing.blocks,
+    ...(landing.siteStyle ? { siteStyle: landing.siteStyle } : {}),
   };
   return `${CODE_PREFIX}${utf8ToBase64Url(JSON.stringify(payload))}`;
 }
 
 export function buildLandingShareUrl(
-  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks'>,
+  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks' | 'siteStyle'>,
 ): string {
   const code = encodeLandingCode(landing);
   if (typeof window === 'undefined') return code;
@@ -155,6 +160,7 @@ export function decodeLandingCode(rawInput: string): {
   kind: LandingKind;
   title: string;
   blocks: CoverBlock[];
+  siteStyle: SiteStyle;
 } {
   const jsonText = extractPayloadString(rawInput);
 
@@ -171,6 +177,7 @@ export function decodeLandingCode(rawInput: string): {
       kind: 'course',
       title: 'Импортированный лендинг',
       blocks: blocks.length > 0 ? blocks : [createCover()],
+      siteStyle: createDefaultSiteStyle('course'),
     };
   }
 
@@ -189,6 +196,7 @@ export function decodeLandingCode(rawInput: string): {
           ? obj.name.trim()
           : 'Импортированный блок',
       blocks: [sanitizeBlock(obj)],
+      siteStyle: createDefaultSiteStyle('course'),
     };
   }
 
@@ -206,10 +214,12 @@ export function decodeLandingCode(rawInput: string): {
       : 'Импортированный лендинг';
 
   const blocks = obj.blocks.map(sanitizeBlock);
+  const siteStyle = sanitizeSiteStyle(obj.siteStyle, createDefaultSiteStyle(kind));
 
   return {
     kind,
     title,
     blocks,
+    siteStyle,
   };
 }

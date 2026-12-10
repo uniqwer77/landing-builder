@@ -1,22 +1,41 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import type { CoverBlock, ElementBox, ElementId, Offset, Size, TextId } from '../../../../core/types';
+import { DEFAULT_SITE_STYLE, sanitizeSiteStyle } from '../../../../core/siteStyle';
+import type {
+  CoverBlock,
+  ElementBox,
+  ElementId,
+  Offset,
+  SiteStyle,
+  Size,
+  TextId,
+} from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
 import { pushHistory, redoHistory, resetCoalescing, undoHistory } from './history';
 
 type BlockPatch = Partial<Omit<CoverBlock, 'id' | 'type'>>;
 
+interface BuilderSnapshot {
+  blocks: CoverBlock[];
+  siteStyle: SiteStyle;
+}
+
 interface BuilderState {
   blocks: CoverBlock[];
+  siteStyle: SiteStyle;
+  siteStyleOpen: boolean;
   selectedBlockId: string | null;
   preview: boolean;
-  past: CoverBlock[][];
-  future: CoverBlock[][];
+  past: BuilderSnapshot[];
+  future: BuilderSnapshot[];
 
   selectBlock: (id: string | null) => void;
   setPreview: (v: boolean) => void;
-  loadLanding: (blocks: CoverBlock[]) => void;
+  setSiteStyleOpen: (open: boolean) => void;
+  toggleSiteStyleOpen: () => void;
+  updateSiteStyle: (patch: Partial<SiteStyle>, coalesceKey?: string) => void;
+  loadLanding: (blocks: CoverBlock[], siteStyle?: SiteStyle) => void;
   undo: () => void;
   redo: () => void;
   addBlock: (type: BlockType, index?: number) => void;
@@ -36,13 +55,27 @@ const patchBlock = (blocks: CoverBlock[], id: string, fn: (b: CoverBlock) => Cov
 const sameOffset = (a?: Offset, b?: Offset) => (a?.x ?? 0) === (b?.x ?? 0) && (a?.y ?? 0) === (b?.y ?? 0);
 const sameSize = (a?: Size, b?: Size) => a?.width === b?.width && a?.height === b?.height;
 
+const sameSiteStyle = (a: SiteStyle, b: SiteStyle) =>
+  a.accentColor === b.accentColor &&
+  a.backgroundColor === b.backgroundColor &&
+  a.headingFont === b.headingFont &&
+  a.bodyFont === b.bodyFont &&
+  a.borderRadius === b.borderRadius;
+
 function commit(
   s: BuilderState,
-  blocks: CoverBlock[],
+  next: Partial<BuilderSnapshot>,
   extra: Partial<BuilderState> = {},
   coalesceKey?: string,
 ): Partial<BuilderState> {
-  return { blocks, ...pushHistory(s, s.blocks, coalesceKey), ...extra };
+  const blocks = next.blocks ?? s.blocks;
+  const siteStyle = next.siteStyle ?? s.siteStyle;
+  return {
+    blocks,
+    siteStyle,
+    ...pushHistory(s, { blocks: s.blocks, siteStyle: s.siteStyle }, coalesceKey),
+    ...extra,
+  };
 }
 
 const validSelection = (blocks: CoverBlock[], id: string | null) =>
@@ -54,18 +87,50 @@ export const useBuilderStore = create<BuilderState>()(
   devtools(
     (set) => ({
       blocks: [initial],
+      siteStyle: { ...DEFAULT_SITE_STYLE },
+      siteStyleOpen: false,
       selectedBlockId: initial.id,
       preview: false,
       past: [],
       future: [],
 
-      selectBlock: (id) => set({ selectedBlockId: id }, undefined, 'selectBlock'),
+      selectBlock: (id) =>
+        set(
+          (s) => ({
+            selectedBlockId: id,
+            siteStyleOpen: id !== null ? false : s.siteStyleOpen,
+          }),
+          undefined,
+          'selectBlock',
+        ),
       setPreview: (preview) => set({ preview }, undefined, 'setPreview'),
+      setSiteStyleOpen: (siteStyleOpen) => set({ siteStyleOpen }, undefined, 'setSiteStyleOpen'),
+      toggleSiteStyleOpen: () =>
+        set((s) => ({ siteStyleOpen: !s.siteStyleOpen }), undefined, 'toggleSiteStyleOpen'),
 
-      loadLanding: (blocks) => {
+      updateSiteStyle: (patch, coalesceKey) =>
+        set(
+          (s) => {
+            const nextStyle = sanitizeSiteStyle({ ...s.siteStyle, ...patch }, s.siteStyle);
+            if (sameSiteStyle(s.siteStyle, nextStyle)) return s;
+            return commit(s, { siteStyle: nextStyle }, {}, coalesceKey);
+          },
+          undefined,
+          { type: 'updateSiteStyle', patch },
+        ),
+
+      loadLanding: (blocks, siteStyle) => {
         resetCoalescing(); // первая правка нового лендинга не должна слиться со старой
         set(
-          { blocks, selectedBlockId: blocks[0]?.id ?? null, preview: false, past: [], future: [] },
+          {
+            blocks,
+            siteStyle: sanitizeSiteStyle(siteStyle, DEFAULT_SITE_STYLE),
+            siteStyleOpen: false,
+            selectedBlockId: blocks[0]?.id ?? null,
+            preview: false,
+            past: [],
+            future: [],
+          },
           undefined,
           'loadLanding',
         );
@@ -74,12 +139,13 @@ export const useBuilderStore = create<BuilderState>()(
       undo: () =>
         set(
           (s) => {
-            const r = undoHistory(s, s.blocks);
+            const r = undoHistory(s, { blocks: s.blocks, siteStyle: s.siteStyle });
             if (!r) return s;
             return {
-              blocks: r.present,
+              blocks: r.present.blocks,
+              siteStyle: r.present.siteStyle,
               ...r.history,
-              selectedBlockId: validSelection(r.present, s.selectedBlockId),
+              selectedBlockId: validSelection(r.present.blocks, s.selectedBlockId),
             };
           },
           undefined,
@@ -89,12 +155,13 @@ export const useBuilderStore = create<BuilderState>()(
       redo: () =>
         set(
           (s) => {
-            const r = redoHistory(s, s.blocks);
+            const r = redoHistory(s, { blocks: s.blocks, siteStyle: s.siteStyle });
             if (!r) return s;
             return {
-              blocks: r.present,
+              blocks: r.present.blocks,
+              siteStyle: r.present.siteStyle,
               ...r.history,
-              selectedBlockId: validSelection(r.present, s.selectedBlockId),
+              selectedBlockId: validSelection(r.present.blocks, s.selectedBlockId),
             };
           },
           undefined,
@@ -107,7 +174,7 @@ export const useBuilderStore = create<BuilderState>()(
             const block = createBlock(type);
             const at = Math.min(index ?? s.blocks.length, s.blocks.length);
             const next = [...s.blocks.slice(0, at), block, ...s.blocks.slice(at)];
-            return { ...commit(s, next), selectedBlockId: block.id };
+            return { ...commit(s, { blocks: next }), selectedBlockId: block.id };
           },
           undefined,
           'addBlock',
@@ -115,7 +182,13 @@ export const useBuilderStore = create<BuilderState>()(
 
       updateBlock: (id, patch, coalesceKey) =>
         set(
-          (s) => commit(s, patchBlock(s.blocks, id, (b) => ({ ...b, ...patch })), {}, coalesceKey),
+          (s) =>
+            commit(
+              s,
+              { blocks: patchBlock(s.blocks, id, (b) => ({ ...b, ...patch })) },
+              {},
+              coalesceKey,
+            ),
           undefined,
           { type: 'updateBlock', id, patch },
         ),
@@ -126,7 +199,12 @@ export const useBuilderStore = create<BuilderState>()(
             if (s.blocks.find((b) => b.id === id)?.content[key] === html) return s;
             return commit(
               s,
-              patchBlock(s.blocks, id, (b) => ({ ...b, content: { ...b.content, [key]: html } })),
+              {
+                blocks: patchBlock(s.blocks, id, (b) => ({
+                  ...b,
+                  content: { ...b.content, [key]: html },
+                })),
+              },
               {},
               `content:${id}:${key}`,
             );
@@ -144,14 +222,13 @@ export const useBuilderStore = create<BuilderState>()(
             const size = box.size ?? block.sizes[el];
             // Жест без реальных изменений не должен попадать в историю
             if (sameOffset(block.offsets[el], offset) && sameSize(block.sizes[el], size)) return s;
-            return commit(
-              s,
-              patchBlock(s.blocks, id, (b) => ({
+            return commit(s, {
+              blocks: patchBlock(s.blocks, id, (b) => ({
                 ...b,
                 offsets: offset ? { ...b.offsets, [el]: offset } : b.offsets,
                 sizes: size ? { ...b.sizes, [el]: size } : b.sizes,
               })),
-            );
+            });
           },
           undefined,
           { type: 'setElementBox', id, el, box },
@@ -165,7 +242,7 @@ export const useBuilderStore = create<BuilderState>()(
             if (i < 0 || j < 0 || j >= s.blocks.length) return s;
             const next = [...s.blocks];
             [next[i], next[j]] = [next[j], next[i]];
-            return commit(s, next);
+            return commit(s, { blocks: next });
           },
           undefined,
           { type: 'moveBlock', id, dir },
@@ -181,7 +258,7 @@ export const useBuilderStore = create<BuilderState>()(
             const next = [...s.blocks];
             const [item] = next.splice(from, 1);
             next.splice(target, 0, item);
-            return commit(s, next);
+            return commit(s, { blocks: next });
           },
           undefined,
           'moveBlockTo',
@@ -195,7 +272,7 @@ export const useBuilderStore = create<BuilderState>()(
             const copy: CoverBlock = { ...structuredClone(s.blocks[i]), id: crypto.randomUUID() };
             const next = [...s.blocks];
             next.splice(i + 1, 0, copy);
-            return commit(s, next, { selectedBlockId: copy.id });
+            return commit(s, { blocks: next }, { selectedBlockId: copy.id });
           },
           undefined,
           { type: 'duplicateBlock', id },
@@ -205,8 +282,9 @@ export const useBuilderStore = create<BuilderState>()(
         set(
           (s) => {
             const blocks = s.blocks.filter((b) => b.id !== id);
-            const selectedBlockId = s.selectedBlockId === id ? (blocks[0]?.id ?? null) : s.selectedBlockId;
-            return commit(s, blocks, { selectedBlockId });
+            const selectedBlockId =
+              s.selectedBlockId === id ? (blocks[0]?.id ?? null) : s.selectedBlockId;
+            return commit(s, { blocks }, { selectedBlockId });
           },
           undefined,
           { type: 'removeBlock', id },
@@ -216,7 +294,9 @@ export const useBuilderStore = create<BuilderState>()(
         set(
           (s) => {
             if (!s.blocks.some((b) => b.id === id)) return s;
-            return commit(s, patchBlock(s.blocks, id, (b) => ({ ...b, hidden: !b.hidden })));
+            return commit(s, {
+              blocks: patchBlock(s.blocks, id, (b) => ({ ...b, hidden: !b.hidden })),
+            });
           },
           undefined,
           { type: 'toggleBlockHidden', id },

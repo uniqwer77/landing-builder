@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { CoverBlock } from '../../../../core/types';
+import { sanitizeSiteStyle } from '../../../../core/siteStyle';
+import type { CoverBlock, SiteStyle } from '../../../../core/types';
 import { useBuilderStore } from '../../builder/store/builderStore';
 import { decodeLandingCode } from '../codec';
-import { createSeedLandings, createStarterBlocks } from '../mockLandings';
+import { createDefaultSiteStyle, createSeedLandings, createStarterBlocks } from '../mockLandings';
 import type { LandingKind, LandingRecord } from '../types';
 
 interface DeletedSnapshot {
@@ -25,7 +26,7 @@ interface LandingsState {
   restoreDeletedLanding: () => void;
   clearDeletedSnapshot: () => void;
   renameLanding: (id: string, title: string) => void;
-  syncActiveLandingBlocks: (blocks: CoverBlock[]) => void;
+  syncActiveLandingBlocks: (blocks: CoverBlock[], siteStyle?: SiteStyle) => void;
 }
 
 function cloneBlocksWithFreshIds(blocks: CoverBlock[]): CoverBlock[] {
@@ -45,39 +46,58 @@ export const useLandingsStore = create<LandingsState>()(
       openLanding: (id) => {
         const target = get().landings.find((item) => item.id === id);
         if (!target) return;
-        useBuilderStore.getState().loadLanding(structuredClone(target.blocks));
+        const resolvedStyle = sanitizeSiteStyle(
+          target.siteStyle,
+          createDefaultSiteStyle(target.kind),
+        );
+        useBuilderStore
+          .getState()
+          .loadLanding(structuredClone(target.blocks), structuredClone(resolvedStyle));
         set({ activeLandingId: target.id });
       },
 
       closeLanding: () => {
         const { activeLandingId, landings } = get();
         if (activeLandingId) {
-          const currentBlocks = useBuilderStore.getState().blocks;
+          const { blocks: currentBlocks, siteStyle: currentStyle } = useBuilderStore.getState();
           const active = landings.find((l) => l.id === activeLandingId);
-          if (active && JSON.stringify(active.blocks) !== JSON.stringify(currentBlocks)) {
+          if (
+            active &&
+            (JSON.stringify(active.blocks) !== JSON.stringify(currentBlocks) ||
+              JSON.stringify(active.siteStyle) !== JSON.stringify(currentStyle))
+          ) {
             set({
               landings: landings.map((l) =>
                 l.id === activeLandingId
-                  ? { ...l, blocks: structuredClone(currentBlocks), updatedAt: Date.now() }
+                  ? {
+                      ...l,
+                      blocks: structuredClone(currentBlocks),
+                      siteStyle: structuredClone(currentStyle),
+                      updatedAt: Date.now(),
+                    }
                   : l,
               ),
               activeLandingId: null,
             });
             useBuilderStore.getState().setPreview(false);
+            useBuilderStore.getState().setSiteStyleOpen(false);
             return;
           }
         }
         useBuilderStore.getState().setPreview(false);
+        useBuilderStore.getState().setSiteStyleOpen(false);
         set({ activeLandingId: null });
       },
 
       createLanding: ({ kind, title, openInBuilder = true }) => {
         const trimmedTitle = title.trim() || 'Новый лендинг';
+        const siteStyle = createDefaultSiteStyle(kind);
         const newLanding: LandingRecord = {
           id: crypto.randomUUID(),
           kind,
           title: trimmedTitle,
           blocks: createStarterBlocks(kind, trimmedTitle),
+          siteStyle,
           updatedAt: Date.now(),
         };
 
@@ -87,7 +107,9 @@ export const useLandingsStore = create<LandingsState>()(
         }));
 
         if (openInBuilder) {
-          useBuilderStore.getState().loadLanding(structuredClone(newLanding.blocks));
+          useBuilderStore
+            .getState()
+            .loadLanding(structuredClone(newLanding.blocks), structuredClone(siteStyle));
         }
 
         return newLanding;
@@ -100,6 +122,7 @@ export const useLandingsStore = create<LandingsState>()(
           kind: decoded.kind,
           title: decoded.title,
           blocks: decoded.blocks,
+          siteStyle: decoded.siteStyle,
           updatedAt: Date.now(),
         };
 
@@ -109,7 +132,9 @@ export const useLandingsStore = create<LandingsState>()(
         }));
 
         if (openInBuilder) {
-          useBuilderStore.getState().loadLanding(structuredClone(imported.blocks));
+          useBuilderStore
+            .getState()
+            .loadLanding(structuredClone(imported.blocks), structuredClone(imported.siteStyle));
         }
 
         return imported;
@@ -126,6 +151,9 @@ export const useLandingsStore = create<LandingsState>()(
           kind: source.kind,
           title: `${source.title} (копия)`,
           blocks: cloneBlocksWithFreshIds(source.blocks),
+          siteStyle: source.siteStyle
+            ? structuredClone(source.siteStyle)
+            : createDefaultSiteStyle(source.kind),
           updatedAt: Date.now(),
         };
 
@@ -176,12 +204,19 @@ export const useLandingsStore = create<LandingsState>()(
         }));
       },
 
-      syncActiveLandingBlocks: (blocks) => {
+      syncActiveLandingBlocks: (blocks, siteStyle) => {
         const { activeLandingId, landings } = get();
         if (!activeLandingId) return;
         const active = landings.find((l) => l.id === activeLandingId);
         if (!active) return;
-        if (JSON.stringify(active.blocks) === JSON.stringify(blocks)) return;
+
+        const nextStyle = siteStyle ?? active.siteStyle;
+        if (
+          JSON.stringify(active.blocks) === JSON.stringify(blocks) &&
+          JSON.stringify(active.siteStyle) === JSON.stringify(nextStyle)
+        ) {
+          return;
+        }
 
         set({
           landings: landings.map((item) =>
@@ -189,6 +224,7 @@ export const useLandingsStore = create<LandingsState>()(
               ? {
                   ...item,
                   blocks: structuredClone(blocks),
+                  siteStyle: nextStyle ? structuredClone(nextStyle) : undefined,
                   updatedAt: Date.now(),
                 }
               : item,
