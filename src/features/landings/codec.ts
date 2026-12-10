@@ -1,0 +1,215 @@
+import { createCover } from '../../../core/coverDefaults';
+import type { CoverBlock, Layout, Spacing, TextId, Theme } from '../../../core/types';
+import type { LandingKind, LandingRecord } from './types';
+
+const CODE_PREFIX = 'LB1:';
+const VALID_KINDS: LandingKind[] = ['course', 'event', 'school', 'catalog'];
+const VALID_LAYOUTS: Layout[] = ['split', 'center'];
+const VALID_THEMES: Theme[] = ['dark', 'light'];
+const VALID_SPACINGS: Spacing[] = ['compact', 'normal', 'spacious'];
+const TEXT_KEYS: TextId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'primaryButton',
+  'secondaryButton',
+  'badges',
+];
+
+export interface ExportedLandingJson {
+  app: 'lp-editor';
+  version: 2;
+  name: string;
+  type: LandingKind;
+  blocks: CoverBlock[];
+}
+
+function utf8ToBase64Url(str: string): string {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  for (const b of bytes) {
+    binary += String.fromCharCode(b);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlToUtf8(b64url: string): string {
+  const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+export function formatLandingExportJson(
+  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks'>,
+): string {
+  const payload: ExportedLandingJson = {
+    app: 'lp-editor',
+    version: 2,
+    name: landing.title,
+    type: landing.kind,
+    blocks: landing.blocks,
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+export function encodeLandingCode(
+  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks'>,
+): string {
+  const payload: ExportedLandingJson = {
+    app: 'lp-editor',
+    version: 2,
+    name: landing.title,
+    type: landing.kind,
+    blocks: landing.blocks,
+  };
+  return `${CODE_PREFIX}${utf8ToBase64Url(JSON.stringify(payload))}`;
+}
+
+export function buildLandingShareUrl(
+  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks'>,
+): string {
+  const code = encodeLandingCode(landing);
+  if (typeof window === 'undefined') return code;
+  const base = `${window.location.origin}${window.location.pathname}`;
+  return `${base}#import=${code}`;
+}
+
+function sanitizeBlock(raw: unknown): CoverBlock {
+  const fallback = createCover();
+  if (!raw || typeof raw !== 'object') return fallback;
+
+  const candidate = raw as Record<string, unknown>;
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'cover',
+    layout: VALID_LAYOUTS.includes(candidate.layout as Layout)
+      ? (candidate.layout as Layout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    showImage:
+      typeof candidate.showImage === 'boolean'
+        ? candidate.showImage
+        : fallback.showImage,
+    content,
+    offsets:
+      candidate.offsets && typeof candidate.offsets === 'object'
+        ? (structuredClone(candidate.offsets) as CoverBlock['offsets'])
+        : {},
+    sizes:
+      candidate.sizes && typeof candidate.sizes === 'object'
+        ? (structuredClone(candidate.sizes) as CoverBlock['sizes'])
+        : {},
+    image:
+      candidate.image && typeof candidate.image === 'object'
+        ? (structuredClone(candidate.image) as CoverBlock['image'])
+        : fallback.image,
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
+function extractPayloadString(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    throw new Error('Вставьте код лендинга или блока (JSON).');
+  }
+
+  const importParamMatch = trimmed.match(/[?#&]import=([^&#\s]+)/);
+  const token = importParamMatch ? decodeURIComponent(importParamMatch[1]) : trimmed;
+
+  if (token.startsWith(CODE_PREFIX)) {
+    try {
+      return base64UrlToUtf8(token.slice(CODE_PREFIX.length));
+    } catch {
+      throw new Error(
+        'Не удалось расшифровать код лендинга. Проверьте, что код скопирован полностью.',
+      );
+    }
+  }
+
+  return token;
+}
+
+export function decodeLandingCode(rawInput: string): {
+  kind: LandingKind;
+  title: string;
+  blocks: CoverBlock[];
+} {
+  const jsonText = extractPayloadString(rawInput);
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch {
+    throw new Error('Некорректный JSON. Проверьте синтаксис вставленного кода.');
+  }
+
+  if (Array.isArray(parsed)) {
+    const blocks = parsed.map(sanitizeBlock);
+    return {
+      kind: 'course',
+      title: 'Импортированный лендинг',
+      blocks: blocks.length > 0 ? blocks : [createCover()],
+    };
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Код не содержит данных лендинга или блока.');
+  }
+
+  const obj = parsed as Record<string, unknown>;
+
+  // Поддержка импорта одного отдельного блока
+  if (!Array.isArray(obj.blocks) && (obj.type === 'cover' || obj.content)) {
+    return {
+      kind: 'course',
+      title:
+        typeof obj.name === 'string' && obj.name.trim()
+          ? obj.name.trim()
+          : 'Импортированный блок',
+      blocks: [sanitizeBlock(obj)],
+    };
+  }
+
+  if (!Array.isArray(obj.blocks)) {
+    throw new Error('В JSON отсутствует поле blocks.');
+  }
+
+  const rawKind = (obj.type ?? obj.kind) as LandingKind;
+  const kind: LandingKind = VALID_KINDS.includes(rawKind) ? rawKind : 'course';
+
+  const rawTitle = obj.name ?? obj.title;
+  const title =
+    typeof rawTitle === 'string' && rawTitle.trim()
+      ? rawTitle.trim()
+      : 'Импортированный лендинг';
+
+  const blocks = obj.blocks.map(sanitizeBlock);
+
+  return {
+    kind,
+    title,
+    blocks,
+  };
+}

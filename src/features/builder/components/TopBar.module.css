@@ -31,12 +31,42 @@
   white-space: nowrap;
 }
 
-.title {
+.title,
+.titleButton {
   font-size: 15px;
   font-weight: 700;
   color: #15141a;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.titleButton {
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  max-width: 340px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.titleButton:hover {
+  background: #f4f3f8;
+  border-color: #e6e6ec;
+}
+
+.titleInput {
+  height: 30px;
+  width: 260px;
+  padding: 0 8px;
+  border: 1px solid #15141a;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  color: #15141a;
+  outline: none;
 }
 
 .status {
@@ -87,11 +117,14 @@
   color: #15141a;
 }
 
-.historyBtn {
+.historyBtn,
+.interactiveBtn {
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.historyBtn:hover:not(:disabled) {
+.historyBtn:hover:not(:disabled),
+.interactiveBtn:hover:not(:disabled) {
   background: #f4f3f8;
   border-color: #d7d5e2;
 }
