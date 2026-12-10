@@ -175,6 +175,30 @@
   object-fit: cover;
 }
 .cv-block[data-layout='center'] .cv-image-box { margin: 0 auto; }
+.cv-block[data-hidden='true']::before,
+.cv-block[data-hidden='true'] .cv-inner {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.2s;
+}
+
+.cv-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: #5a586c;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
 
 @media (max-width: 800px) {
   .cv-inner { padding-inline: 20px; }
