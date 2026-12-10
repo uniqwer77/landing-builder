@@ -1,5 +1,5 @@
-import type { ReactNode  } from 'react';
-import { ArrowRight, PenTool, EyeOff } from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
+import { ArrowRight, PenTool } from 'lucide-react';
 import type { CoverBlock, ElementId, TextId } from './types';
 import { cx } from './cx';
 import './cover.css';
@@ -37,31 +37,30 @@ export function CoverSection({ block, renderText, renderElement, renderImage, to
 
   const image =
     renderImage ??
-    ((b) => (
-      <div className='cv-block'>
-        <div className='cv-image-box' style={{ width: b.image.width, height: b.image.height }}>
-          {b.image.src && <img src={b.image.src} alt="" />}
+    ((b) => {
+      const width = b.sizes.image?.width ?? b.image.width;
+      const height = b.sizes.image?.height ?? b.image.height;
+      const style = {
+        '--img-w': typeof width === 'number' ? `${width}px` : width,
+        '--img-h': typeof height === 'number' ? `${height}px` : height,
+      } as CSSProperties;
+      return (
+        <div className='cv-image-box' style={style}>
+          {b.image.src && <img src={b.image.src} alt="" draggable={false} />}
         </div>
-      </div>
-    ));
+      );
+    });
 
   return (
     <section
       className='cv-block'
       data-block-id={block.id}
       data-theme={block.theme}
-      data-hidden={block.hidden ? 'true' : undefined}
       data-layout={block.layout}
       data-spacing={block.spacing}
       data-image={block.showImage}
     >
       {toolbar}
-      {block.hidden && (
-        <div className='cv-hidden-badge'>
-          <EyeOff size={14} />
-          Скрыт
-        </div>
-      )}
 
       <div className='cv-inner'>
         <div className='cv-col'>
@@ -82,14 +81,10 @@ export function CoverSection({ block, renderText, renderElement, renderImage, to
           {item('secondaryButton',
             <div className={cx('cv-btn', 'cv-ghost')}>{text('secondaryButton', 'cv-btn-text')}</div>,
           )}
-          {item('badges',
-            <ul className={'cv-badges'}>
-              {block.badges.map((b) => <li key={b}>{b}</li>)}
-            </ul>,
-          )}
+          {item('badges', text('badges', 'cv-badges'))}
         </div>
 
-        {block.showImage && image(block)}
+        {block.showImage && item('image', image(block))}
       </div>
     </section>
   );
