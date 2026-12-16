@@ -1,5 +1,6 @@
 import { createCover } from '../../../core/coverDefaults';
-import type { CoverBlock } from '../../../core/types';
+import { DEFAULT_SITE_STYLE, normalizeHexColor } from '../../../core/siteStyle';
+import type { CoverBlock, SiteStyle } from '../../../core/types';
 import calendar12 from './assets/calendar-12.svg';
 import calendar20 from './assets/calendar-20.svg';
 import cap12 from './assets/cap-12.svg';
@@ -64,6 +65,16 @@ export function getLandingTypeOption(kind: LandingKind): LandingTypeOption {
     LANDING_TYPE_OPTIONS.find((item) => item.kind === kind) ??
     LANDING_TYPE_OPTIONS[3]
   );
+}
+
+export function createDefaultSiteStyle(kind: LandingKind = 'course'): SiteStyle {
+  return {
+    ...DEFAULT_SITE_STYLE,
+    accentColor: normalizeHexColor(
+      getLandingTypeOption(kind).accentColor,
+      DEFAULT_SITE_STYLE.accentColor,
+    ),
+  };
 }
 
 export function createStarterBlocks(
@@ -164,6 +175,7 @@ export function createSeedLandings(): LandingRecord[] {
       kind: 'course',
       title: 'Курс «Дизайн интерфейсов»',
       blocks: [courseCover],
+      siteStyle: createDefaultSiteStyle('course'),
       updatedAt: seedTs,
     },
     {
@@ -171,6 +183,7 @@ export function createSeedLandings(): LandingRecord[] {
       kind: 'event',
       title: 'IT-фестиваль для детей',
       blocks: [eventCover],
+      siteStyle: createDefaultSiteStyle('event'),
       updatedAt: seedTs,
     },
     {
@@ -178,6 +191,7 @@ export function createSeedLandings(): LandingRecord[] {
       kind: 'school',
       title: 'Школа цифровых профессий',
       blocks: [schoolCover],
+      siteStyle: createDefaultSiteStyle('school'),
       updatedAt: seedTs,
     },
     {
@@ -185,6 +199,7 @@ export function createSeedLandings(): LandingRecord[] {
       kind: 'catalog',
       title: 'Каталог курсов',
       blocks: [catalogCover],
+      siteStyle: createDefaultSiteStyle('catalog'),
       updatedAt: seedTs,
     },
   ];

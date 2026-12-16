@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowRight, PenTool, EyeOff } from 'lucide-react';
-import type { CoverBlock, ElementId, TextId } from './types';
+import { buildSiteStyleVars } from './siteStyle';
+import type { CoverBlock, ElementId, SiteStyle, TextId } from './types';
 import { cx } from './cx';
 import './cover.css';
 
@@ -13,11 +14,12 @@ export interface CoverSlots {
   ) => ReactNode;
   renderImage?: (block: CoverBlock) => ReactNode;
   toolbar?: ReactNode;
+  siteStyle?: SiteStyle;
 }
 
 interface Props extends CoverSlots { block: CoverBlock }
 
-export function CoverSection({ block, renderText, renderElement, renderImage, toolbar }: Props) {
+export function CoverSection({ block, renderText, renderElement, renderImage, toolbar, siteStyle }: Props) {
   const text =
     renderText ??
     ((id, className) => (
@@ -54,6 +56,7 @@ export function CoverSection({ block, renderText, renderElement, renderImage, to
   return (
     <section
       className='cv-block'
+      style={siteStyle ? buildSiteStyleVars(siteStyle) : undefined}
       data-block-id={block.id}
       data-theme={block.theme}
       data-hidden={block.hidden ? 'true' : undefined}
