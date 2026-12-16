@@ -3,6 +3,7 @@
   display: flex; align-items: center; gap: 2px; padding: 6px 8px;
   border-radius: 12px; background: #fff; color: #15141a;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  font-family: 'Onest', 'Manrope', system-ui, sans-serif;
   font-size: 13px; font-weight: 600; line-height: 1; text-align: left; cursor: default;
 }
 .title { display: flex; align-items: center; gap: 6px; padding: 0 6px; font-weight: 800; color: #4b3fd1; }
