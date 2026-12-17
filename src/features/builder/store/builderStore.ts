@@ -23,6 +23,9 @@ import type {
   LandingBlock,
   LeadFormBlock,
   Offset,
+  PricingBlock,
+  PricingPackage,
+  PricingStat,
   SiteStyle,
   Size,
 } from '../../../../core/types';
@@ -45,7 +48,8 @@ export function clampZoom(value: number): number {
 
 export type BlockPatch =
   | Partial<Omit<CoverBlock, 'id' | 'type'>>
-  | Partial<Omit<LeadFormBlock, 'id' | 'type'>>;
+  | Partial<Omit<LeadFormBlock, 'id' | 'type'>>
+  | Partial<Omit<PricingBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -82,6 +86,18 @@ interface BuilderState {
   updateBlock: (id: string, patch: BlockPatch, coalesceKey?: string) => void;
   updateContent: (id: string, key: AnyTextId, html: string) => void;
   updateLeadFormPerk: (id: string, index: number, html: string) => void;
+  updatePricingStat: (
+    id: string,
+    statId: string,
+    patch: Partial<Omit<PricingStat, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updatePricingPackage: (
+    id: string,
+    pkgId: string,
+    patch: Partial<Omit<PricingPackage, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
   resetBlockBoxes: (id: string, device?: DeviceMode) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
@@ -342,6 +358,66 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateLeadFormPerk', id, index },
+        ),
+
+      updatePricingStat: (id, statId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'pricing') return s;
+            const current = target.stats.find((st) => st.id === statId);
+            if (!current) return s;
+            if (
+              (patch.label === undefined || patch.label === current.label) &&
+              (patch.value === undefined || patch.value === current.value)
+            ) {
+              return s;
+            }
+            const nextStats = target.stats.map((st) =>
+              st.id === statId ? { ...st, ...patch } : st,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'pricing' ? { ...b, stats: nextStats } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updatePricingStat', id, statId, patch },
+        ),
+
+      updatePricingPackage: (id, pkgId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'pricing') return s;
+            const current = target.packages.find((p) => p.id === pkgId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextPackages = target.packages.map((p) =>
+              p.id === pkgId ? { ...p, ...patch } : p,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'pricing' ? { ...b, packages: nextPackages } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updatePricingPackage', id, pkgId, patch },
         ),
 
       setElementBox: (id, el, box) =>

@@ -207,6 +207,11 @@ function relativeLuminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }
 
+export function getContrastColor(hex: string): '#141418' | '#FFFFFF' {
+  const rgb = hexToRgb(hex);
+  return relativeLuminance(rgb) > 0.52 ? '#141418' : '#FFFFFF';
+}
+
 export function isDarkColor(hex: string): boolean {
   return relativeLuminance(hexToRgb(hex)) < 0.32;
 }

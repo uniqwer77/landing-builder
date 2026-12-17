@@ -2,6 +2,7 @@ import { useBuilderStore } from '../store/builderStore';
 import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
 import styles from './cover/CoverSettings.module.css';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
+import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -17,6 +18,8 @@ export function BlockSettingsPanel() {
   switch (block.type) {
     case 'leadForm':
       return <LeadFormSettingsPanel block={block} />;
+    case 'pricing':
+      return <PricingSettingsPanel block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

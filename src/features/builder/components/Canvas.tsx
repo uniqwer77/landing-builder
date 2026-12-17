@@ -3,6 +3,7 @@ import { cx } from '../../../../core/cx';
 import { buildSiteStyleVars } from '../../../../core/siteStyle';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
+import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -98,6 +99,8 @@ export function Canvas() {
                   <DropSlot index={i} />
                   {block.type === 'leadForm' ? (
                     <LeadFormBlockView block={block} index={i} total={blocks.length} />
+                  ) : block.type === 'pricing' ? (
+                    <PricingBlockView block={block} index={i} total={blocks.length} />
                   ) : (
                     <CoverBlockView block={block} index={i} total={blocks.length} />
                   )}
