@@ -1,0 +1,678 @@
+/* Стили блока «Лид-форма». Общие для редактора и опубликованной страницы. */
+
+.lf-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--lf-bg);
+  color: var(--lf-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --lf-card-accent: var(--site-accent, #7c3aed);
+  --lf-card-accent-fg: var(--site-accent-contrast, #ffffff);
+  --lf-card-accent-rgb: var(--site-accent-rgb, 124, 58, 237);
+  --lf-card-radius: calc(var(--site-radius, 14px) * 20 / 14);
+  --lf-btn-radius: calc(var(--site-radius, 14px) * 12 / 14);
+  --lf-input-radius: calc(var(--site-radius, 14px) * 11 / 14);
+}
+
+.lf-block[data-theme='dark'] {
+  --lf-bg: #14141a;
+  --lf-fg: #ffffff;
+  --lf-sub: rgba(255, 255, 255, 0.82);
+  --lf-section-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --lf-section-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
+  --lf-eyebrow-color: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --lf-glow-color: var(--site-accent, #7c3aed);
+  --lf-card-shadow: none;
+}
+
+.lf-block[data-theme='light'] {
+  --lf-bg: #f6f6f9;
+  --lf-bg: color-mix(in srgb, var(--site-light-bg, #ffffff) 96%, #141469 4%);
+  --lf-fg: var(--site-light-fg, #17171c);
+  --lf-sub: rgba(23, 23, 28, 0.82);
+  --lf-sub: color-mix(in srgb, var(--lf-fg) 82%, transparent);
+  --lf-section-accent: var(--site-accent, #7c3aed);
+  --lf-section-accent-fg: var(--site-accent-contrast, #ffffff);
+  --lf-eyebrow-color: var(--site-accent, #7c3aed);
+  --lf-glow-color: var(--site-accent, #7c3aed);
+  --lf-card-shadow: 0 12px 36px rgba(20, 20, 32, 0.04);
+}
+
+.lf-block[data-theme='accent'] {
+  --lf-bg: var(--site-accent, #7c3aed);
+  --lf-fg: var(--site-accent-contrast, #ffffff);
+  --lf-sub: rgba(255, 255, 255, 0.82);
+  --lf-sub: color-mix(in srgb, var(--lf-fg) 82%, transparent);
+  --lf-section-accent: rgba(255, 255, 255, 0.2);
+  --lf-section-accent-fg: var(--site-accent-contrast, #ffffff);
+  --lf-eyebrow-color: var(--site-accent-contrast, #ffffff);
+  --lf-glow-color: var(--site-accent, #7c3aed);
+  --lf-card-shadow: 0 20px 52px rgba(14, 8, 36, 0.16);
+}
+
+.lf-glow {
+  position: absolute;
+  left: -100px;
+  bottom: -200px;
+  z-index: -1;
+  width: 480px;
+  height: 480px;
+  border-radius: 240px;
+  background: var(--lf-glow-color);
+  opacity: 0.2;
+  filter: blur(75px);
+  pointer-events: none;
+}
+
+.lf-block[data-spacing='compact'] { --lf-pad: 48px; }
+.lf-block[data-spacing='normal'] { --lf-pad: 84px; }
+.lf-block[data-spacing='spacious'] { --lf-pad: 120px; }
+
+.lf-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--lf-pad) 146px;
+}
+
+.lf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.lf-block[data-layout='card'] .lf-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 56px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.lf-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.lf-block[data-layout='card'] .lf-info {
+  align-items: center;
+  text-align: center;
+}
+
+/* Слоты элементов (общие для статической сборки и редактора) */
+.lf-item-slot {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.lf-block[data-layout='card'] .lf-item-slot {
+  justify-content: center;
+}
+
+.lf-item-box {
+  max-width: 100%;
+}
+
+.lf-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.lf-item-slot[data-resized='true'] .lf-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Отступы между элементами инфо-колонки по макету Figma */
+.lf-info > [data-cv-el='title'] {
+  margin-top: 14px;
+}
+
+.lf-info > [data-cv-el='title']:first-child {
+  margin-top: 0;
+}
+
+.lf-info > [data-cv-el='subtitle'] {
+  margin-top: 18px;
+}
+
+.lf-info > [data-cv-el='perks'] {
+  margin-top: 28px;
+}
+
+.lf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lf-eyebrow-color);
+}
+
+.lf-eyebrow-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.lf-eyebrow-icon img {
+  display: block;
+}
+
+.lf-block[data-theme='accent'] .lf-eyebrow-icon img {
+  filter: brightness(0) invert(1);
+}
+
+.lf-eyebrow-text {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 19.5px;
+  letter-spacing: 0.26px;
+}
+
+.lf-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--lf-fg);
+}
+
+.lf-subtitle {
+  max-width: 420px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--lf-sub);
+}
+
+.lf-block[data-layout='card'] .lf-subtitle {
+  max-width: 460px;
+}
+
+.lf-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: 100%;
+  text-align: left;
+}
+
+.lf-block[data-layout='card'] .lf-perks {
+  align-items: center;
+}
+
+.lf-perk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 26px;
+}
+
+.lf-perk-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--lf-section-accent);
+  flex-shrink: 0;
+}
+
+.lf-perk-icon img {
+  display: block;
+}
+
+.lf-perk-text {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 23.25px;
+  color: var(--lf-fg);
+}
+
+/* Карточка формы */
+.lf-card-slot {
+  width: 100%;
+  min-width: 0;
+}
+
+.lf-card {
+  width: 100%;
+  padding: 34px 32px 43px;
+  border-radius: var(--lf-card-radius, 20px);
+  background: #ffffff;
+  color: #17171c;
+  box-shadow: var(--lf-card-shadow);
+  text-align: left;
+}
+
+.lf-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.lf-form-head {
+  margin-bottom: 22px;
+}
+
+.lf-form-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #17171c;
+}
+
+.lf-form-subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #7a7a86;
+}
+
+.lf-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.lf-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.lf-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19.5px;
+  color: #4a4a55;
+}
+
+.lf-req {
+  color: var(--lf-card-accent, #7c3aed);
+  font-weight: 600;
+}
+
+.lf-input {
+  display: block;
+  width: 100%;
+  height: 50px;
+  padding: 0 13.67px;
+  border: 1.333px solid #e6e6ec;
+  border-radius: var(--lf-input-radius, 11px);
+  background: #ffffff;
+  color: #17171c;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 18.6px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lf-textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 13px 13.67px;
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.lf-input::placeholder {
+  color: #8e8e99;
+  opacity: 1;
+}
+
+.lf-input:focus {
+  border-color: var(--lf-card-accent, #7c3aed);
+  box-shadow: 0 0 0 3px rgba(var(--lf-card-accent-rgb, 124, 58, 237), 0.14);
+}
+
+.lf-field[data-invalid='true'] .lf-input {
+  border-color: #e5484d;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.12);
+}
+
+.lf-field-error {
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #dc2626;
+}
+
+.lf-field-error[hidden] {
+  display: none;
+}
+
+/* Чекбоксы согласий */
+.lf-consents {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 15px;
+}
+
+.lf-consent-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.lf-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lf-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0 4px;
+  border: 1px solid #ccccd4;
+  border-radius: 3px;
+  background: #ffffff;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.lf-checkbox:focus-visible {
+  outline: none;
+  border-color: var(--lf-card-accent, #7c3aed);
+  box-shadow: 0 0 0 3px rgba(var(--lf-card-accent-rgb, 124, 58, 237), 0.18);
+}
+
+.lf-checkbox:checked {
+  background: var(--lf-card-accent, #7c3aed);
+  border-color: var(--lf-card-accent, #7c3aed);
+}
+
+.lf-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--lf-card-accent-fg, #ffffff);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.lf-consent-wrap[data-invalid='true'] .lf-checkbox {
+  border-color: #e5484d;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.14);
+}
+
+.lf-consent-text {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 18.125px;
+  color: #7a7a86;
+}
+
+.lf-consent-link {
+  color: var(--lf-card-accent, #7c3aed);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lf-consent-link:hover {
+  text-decoration: underline;
+}
+
+.lf-consent-error {
+  margin: 4px 0 0 35px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #dc2626;
+}
+
+.lf-consent-error[hidden] {
+  display: none;
+}
+
+/* Кнопка отправки и примечание */
+.lf-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 18px;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: var(--lf-btn-radius, 12px);
+  background: var(--lf-card-accent, #7c3aed);
+  color: var(--lf-card-accent-fg, #ffffff);
+  font-family: inherit;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 19.8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.lf-submit-text {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 19.8px;
+}
+
+.lp-site .lf-submit:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.lp-site .lf-submit:active {
+  transform: translateY(0);
+}
+
+.lf-privacy {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 16.675px;
+  color: #9a9aa6;
+  text-align: center;
+}
+
+/* Режим редактора: инпуты на холсте не перехватывают перетаскивание карточки */
+.lf-card[data-editor-mode='true'] .lf-input,
+.lf-card[data-editor-mode='true'] .lf-checkbox {
+  pointer-events: none;
+}
+
+.lf-card[data-editor-mode='true'] .lf-consent {
+  cursor: default;
+}
+
+.lf-card[data-editor-mode='true'] .lf-submit {
+  cursor: default;
+}
+
+/* Состояние после успешной отправки заявки */
+.lf-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  padding: 24px 8px;
+  text-align: center;
+}
+
+.lf-success[hidden],
+.lf-form[hidden] {
+  display: none;
+}
+
+.lf-success-badge {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: rgba(var(--lf-card-accent-rgb, 124, 58, 237), 0.12);
+  color: var(--lf-card-accent, #7c3aed);
+}
+
+.lf-success-title {
+  margin: 0 0 10px;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #17171c;
+}
+
+.lf-success-msg {
+  max-width: 340px;
+  margin: 0 0 26px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #5a5a66;
+}
+
+.lf-reset-btn {
+  padding: 12px 22px;
+  border: 1.333px solid #e6e6ec;
+  border-radius: var(--lf-btn-radius, 12px);
+  background: #ffffff;
+  color: #17171c;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.lf-reset-btn:hover {
+  background: #f6f6f9;
+  border-color: #d4d4de;
+}
+
+/* Текст из Tiptap приходит в <p>: убираем браузерные отступы */
+.lf-block p {
+  margin: 0;
+}
+
+/* Скрытый блок на холсте */
+.lf-block[data-hidden='true'] .lf-glow,
+.lf-block[data-hidden='true'] .lf-wrap {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.2s;
+}
+
+.lf-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #5a586c;
+  font-family: 'Onest', 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* Адаптив под планшет (768px) */
+@container (max-width: 900px) {
+  .lf-block[data-spacing='compact'] { --lf-pad: 40px; }
+  .lf-block[data-spacing='normal'] { --lf-pad: 64px; }
+  .lf-block[data-spacing='spacious'] { --lf-pad: 88px; }
+
+  .lf-wrap {
+    padding: var(--lf-pad) 40px;
+  }
+
+  .lf-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .lf-block[data-layout='card'] .lf-grid {
+    gap: 44px;
+  }
+
+  .lf-subtitle {
+    max-width: 100%;
+  }
+}
+
+/* Адаптив под мобильный экран (414px) по макету Figma */
+@container (max-width: 520px) {
+  .lf-block[data-spacing='compact'] { --lf-pad: 36px; }
+  .lf-block[data-spacing='normal'] { --lf-pad: 52px; }
+  .lf-block[data-spacing='spacious'] { --lf-pad: 72px; }
+
+  .lf-wrap {
+    padding: var(--lf-pad) 22px;
+  }
+
+  .lf-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    max-width: 100%;
+  }
+
+  .lf-block[data-layout='card'] .lf-grid {
+    gap: 38px;
+    max-width: 100%;
+  }
+
+  .lf-title {
+    font-size: 29px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .lf-subtitle {
+    max-width: 100%;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .lf-card {
+    padding: 26px 22px 35px;
+  }
+}

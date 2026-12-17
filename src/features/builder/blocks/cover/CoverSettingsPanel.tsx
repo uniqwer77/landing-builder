@@ -4,7 +4,7 @@ import { RichField } from '../../editor/RichField';
 import { Field, Section, Segmented, Switch } from '../../ui/controls';
 import { COVER_PRESETS, findPreset } from './presets';
 import { hasDeviceBoxOverrides } from '../../../../../core/responsive';
-import type { Spacing, Theme } from '../../../../../core/types';
+import type { Spacing, TextId, Theme } from '../../../../../core/types';
 import styles from './CoverSettings.module.css';
 
 const DEVICE_LABELS: Record<DeviceMode, string> = {
@@ -20,7 +20,7 @@ export function CoverSettingsPanel() {
   const updateContent = useBuilderStore((s) => s.updateContent);
   const resetBlockBoxes = useBuilderStore((s) => s.resetBlockBoxes);
 
-  if (!block) {
+  if (!block || block.type !== 'cover') {
     return (
       <aside className={styles.panel}>
         <p className={styles.empty}>Выберите блок на холсте, чтобы изменить его настройки.</p>
@@ -29,7 +29,7 @@ export function CoverSettingsPanel() {
   }
 
   const active = findPreset(block);
-  const field = (key: Parameters<typeof updateContent>[1]) => (
+  const field = (key: TextId) => (
     <RichField key={`${block.id}:${key}`} value={block.content[key]} onChange={(html) => updateContent(block.id, key, html)} />
   );
 

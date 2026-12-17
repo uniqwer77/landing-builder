@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CoverSettingsPanel } from '../features/builder/blocks/cover/CoverSettingsPanel';
+import { BlockSettingsPanel } from '../features/builder/blocks/BlockSettingsPanel';
 import { Canvas } from '../features/builder/components/Canvas';
 import { TopBar } from '../features/builder/components/TopBar';
 import { LeftSidebar } from '../features/builder/leftSidebar/LeftSidebar';
@@ -105,7 +105,7 @@ export default function App() {
           <main className={styles.stage}>
             <Canvas />
           </main>
-          {siteStyleOpen ? <SiteStylePanel /> : <CoverSettingsPanel />}
+          {siteStyleOpen ? <SiteStylePanel /> : <BlockSettingsPanel />}
         </div>
       </div>
 

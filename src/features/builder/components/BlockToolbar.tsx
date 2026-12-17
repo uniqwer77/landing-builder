@@ -1,17 +1,54 @@
-import { ArrowDown, ArrowLeftRight, ArrowUp, Copy,  GraduationCap, Trash2, Eye, EyeOff  } from 'lucide-react';
-import { useBuilderStore } from '../store/builderStore';
+import {
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowUp,
+  Copy,
+  Eye,
+  EyeOff,
+  Trash2,
+} from 'lucide-react';
+import type { LandingBlock } from '../../../../core/types';
 import { COVER_PRESETS, findPreset } from '../blocks/cover/presets';
-import type { CoverBlock } from '../../../../core/types';
+import {
+  buildLeadFormPresetPatch,
+  findLeadFormPreset,
+  LEAD_FORM_PRESETS,
+} from '../blocks/leadForm/presets';
+import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
+import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
 
-interface Props { block: CoverBlock; index: number; total: number }
+interface Props {
+  block: LandingBlock;
+  index: number;
+  total: number;
+}
 
 export function BlockToolbar({ block, index, total }: Props) {
   const { updateBlock, moveBlock, duplicateBlock, toggleBlockHidden, removeBlock } =
     useBuilderStore.getState();
 
-  const preset = findPreset(block);
-  const nextPreset = COVER_PRESETS[(COVER_PRESETS.indexOf(preset) + 1) % COVER_PRESETS.length];
+  const meta = CATALOG_BY_TYPE[block.type];
+  const Icon = meta.icon;
+
+  const isLeadForm = block.type === 'leadForm';
+  const currentLabel = isLeadForm
+    ? findLeadFormPreset(block).label
+    : findPreset(block).label;
+
+  const cyclePreset = () => {
+    if (block.type === 'leadForm') {
+      const current = findLeadFormPreset(block);
+      const next =
+        LEAD_FORM_PRESETS[(LEAD_FORM_PRESETS.indexOf(current) + 1) % LEAD_FORM_PRESETS.length];
+      updateBlock(block.id, buildLeadFormPresetPatch(block, next));
+    } else {
+      const current = findPreset(block);
+      const next =
+        COVER_PRESETS[(COVER_PRESETS.indexOf(current) + 1) % COVER_PRESETS.length];
+      updateBlock(block.id, { layout: next.layout, theme: next.theme });
+    }
+  };
 
   return (
     <div
@@ -19,18 +56,26 @@ export function BlockToolbar({ block, index, total }: Props) {
       onPointerDown={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.preventDefault()}
     >
-      <span className={styles.title}><GraduationCap size={14} /> Обложка</span>
+      <span className={styles.title}>
+        <Icon size={14} /> {meta.title}
+      </span>
       <i className={styles.sep} />
-      <button title="Выше" disabled={index === 0} onClick={() => moveBlock(block.id, -1)}><ArrowUp size={15} /></button>
-      <button title="Ниже" disabled={index === total - 1} onClick={() => moveBlock(block.id, 1)}><ArrowDown size={15} /></button>
-      <button
-        className={styles.variant}
-        title="Следующая вариация"
-        onClick={() => updateBlock(block.id, { layout: nextPreset.layout, theme: nextPreset.theme })}
-      >
-        <ArrowLeftRight size={15} /> {preset.label}
+      <button title="Выше" disabled={index === 0} onClick={() => moveBlock(block.id, -1)}>
+        <ArrowUp size={15} />
       </button>
-      <button title="Дублировать" onClick={() => duplicateBlock(block.id)}><Copy size={15} /></button>
+      <button
+        title="Ниже"
+        disabled={index === total - 1}
+        onClick={() => moveBlock(block.id, 1)}
+      >
+        <ArrowDown size={15} />
+      </button>
+      <button className={styles.variant} title="Следующая вариация" onClick={cyclePreset}>
+        <ArrowLeftRight size={15} /> {currentLabel}
+      </button>
+      <button title="Дублировать" onClick={() => duplicateBlock(block.id)}>
+        <Copy size={15} />
+      </button>
       <button
         title={block.hidden ? 'Показать' : 'Скрыть'}
         data-active={block.hidden ? 'true' : undefined}
@@ -38,7 +83,9 @@ export function BlockToolbar({ block, index, total }: Props) {
       >
         {block.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
       </button>
-      <button title="Удалить" onClick={() => removeBlock(block.id)}><Trash2 size={15} /></button>
+      <button title="Удалить" onClick={() => removeBlock(block.id)}>
+        <Trash2 size={15} />
+      </button>
     </div>
   );
 }

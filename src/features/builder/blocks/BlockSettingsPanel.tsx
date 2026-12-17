@@ -1,0 +1,24 @@
+import { useBuilderStore } from '../store/builderStore';
+import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
+import styles from './cover/CoverSettings.module.css';
+import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
+
+export function BlockSettingsPanel() {
+  const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
+
+  if (!block) {
+    return (
+      <aside className={styles.panel}>
+        <p className={styles.empty}>Выберите блок на холсте, чтобы изменить его настройки.</p>
+      </aside>
+    );
+  }
+
+  switch (block.type) {
+    case 'leadForm':
+      return <LeadFormSettingsPanel block={block} />;
+    case 'cover':
+    default:
+      return <CoverSettingsPanel />;
+  }
+}

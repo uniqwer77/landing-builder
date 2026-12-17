@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, Loader2, X } from 'lucide-react';
-import type { CoverBlock, SiteStyle } from '../../../../core/types';
+import type { LandingBlock, SiteStyle } from '../../../../core/types';
 import {
   simulateBackendLandingBuild,
   type LandingBuildResult,
@@ -9,7 +9,7 @@ import styles from './LandingPreview.module.css';
 
 interface LandingPreviewProps {
   title: string;
-  blocks: CoverBlock[];
+  blocks: LandingBlock[];
   siteStyle: SiteStyle;
   onClose: () => void;
 }
