@@ -14,6 +14,11 @@ import {
   findLeadFormPreset,
   LEAD_FORM_PRESETS,
 } from '../blocks/leadForm/presets';
+import {
+  buildPricingPresetPatch,
+  findPricingPreset,
+  PRICING_PRESETS,
+} from '../blocks/pricing/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -31,10 +36,12 @@ export function BlockToolbar({ block, index, total }: Props) {
   const meta = CATALOG_BY_TYPE[block.type];
   const Icon = meta.icon;
 
-  const isLeadForm = block.type === 'leadForm';
-  const currentLabel = isLeadForm
-    ? findLeadFormPreset(block).label
-    : findPreset(block).label;
+  const currentLabel =
+    block.type === 'leadForm'
+      ? findLeadFormPreset(block).label
+      : block.type === 'pricing'
+        ? findPricingPreset(block).label
+        : findPreset(block).label;
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -42,6 +49,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const next =
         LEAD_FORM_PRESETS[(LEAD_FORM_PRESETS.indexOf(current) + 1) % LEAD_FORM_PRESETS.length];
       updateBlock(block.id, buildLeadFormPresetPatch(block, next));
+    } else if (block.type === 'pricing') {
+      const current = findPricingPreset(block);
+      const next =
+        PRICING_PRESETS[(PRICING_PRESETS.indexOf(current) + 1) % PRICING_PRESETS.length];
+      updateBlock(block.id, buildPricingPresetPatch(next));
     } else {
       const current = findPreset(block);
       const next =

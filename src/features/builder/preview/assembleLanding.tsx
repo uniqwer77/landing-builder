@@ -1,10 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CoverSection } from '../../../../core/CoverSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
+import { PricingSection } from '../../../../core/PricingSection';
 import coverCss from '../../../../core/cover.css?inline';
 import { DEVICE_WIDTHS, normalizeBlockResponsive } from '../../../../core/responsive';
 import leadFormCss from '../../../../core/leadForm.css?inline';
 import { LEAD_FORM_INLINE_SCRIPT } from '../../../../core/leadFormRuntime';
+import pricingCss from '../../../../core/pricing.css?inline';
+import { PRICING_INLINE_SCRIPT } from '../../../../core/pricingRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
 import type { LandingBlock, SiteStyle } from '../../../../core/types';
 
@@ -57,6 +60,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
             {visibleBlocks.map((block) =>
               block.type === 'leadForm' ? (
                 <LeadFormSection key={block.id} block={block} />
+              ) : block.type === 'pricing' ? (
+                <PricingSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -147,6 +152,7 @@ html, body {
 }
 ${coverCss}
 ${leadFormCss}
+${pricingCss}
     </style>
   </head>
   <body>
@@ -187,6 +193,7 @@ ${leadFormCss}
         });
       })();
       ${LEAD_FORM_INLINE_SCRIPT}
+      ${PRICING_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

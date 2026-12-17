@@ -13,8 +13,12 @@ export type LeadFormTextId =
 
 export type LeadFormElementId = 'eyebrow' | 'title' | 'subtitle' | 'perks' | 'formCard';
 
-export type AnyTextId = TextId | LeadFormTextId;
-export type AnyElementId = ElementId | LeadFormElementId;
+export type PricingTextId = 'eyebrow' | 'title' | 'subtitle' | 'buttonText' | 'buttonNote';
+
+export type PricingElementId = 'eyebrow' | 'title' | 'subtitle' | 'stats' | 'packages' | 'cta';
+
+export type AnyTextId = TextId | LeadFormTextId | PricingTextId;
+export type AnyElementId = ElementId | LeadFormElementId | PricingElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -38,6 +42,25 @@ export type Spacing = 'compact' | 'normal' | 'spacious';
 export type LeadFormLayout = 'split' | 'card';
 export type LeadFormTheme = 'dark' | 'light' | 'accent';
 export type LeadFormFieldType = 'name' | 'phone' | 'email' | 'text' | 'textarea';
+
+export type PricingTheme = 'light' | 'dark';
+export type PricingContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface PricingStat {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export interface PricingPackage {
+  id: string;
+  name: string;
+  price: string;
+  oldPrice: string;
+  discount: string;
+  note: string;
+  featured: boolean;
+}
 
 export interface LeadFormField {
   id: string;
@@ -107,4 +130,21 @@ export interface LeadFormBlock {
   hidden: boolean;
 }
 
-export type LandingBlock = CoverBlock | LeadFormBlock;
+export interface PricingBlock {
+  id: string;
+  type: 'pricing';
+  theme: PricingTheme;
+  spacing: Spacing;
+  contentWidth: PricingContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  showStats: boolean;
+  content: Record<PricingTextId, string>;
+  stats: PricingStat[];
+  packages: PricingPackage[];
+  offsets: Partial<Record<PricingElementId, Offset>>;
+  sizes: Partial<Record<PricingElementId, Size>>;
+  hidden: boolean;
+}
+
+export type LandingBlock = CoverBlock | LeadFormBlock | PricingBlock;

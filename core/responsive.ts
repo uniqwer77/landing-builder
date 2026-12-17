@@ -9,6 +9,8 @@ import type {
   LeadFormBlock,
   LeadFormElementId,
   Offset,
+  PricingBlock,
+  PricingElementId,
   ResponsiveBoxes,
   Size,
 } from './types';
@@ -42,6 +44,17 @@ export const LEAD_FORM_ELEMENT_IDS: readonly LeadFormElementId[] = [
 ] as const;
 
 const LEAD_FORM_ELEMENT_ID_SET = new Set<string>(LEAD_FORM_ELEMENT_IDS);
+
+export const PRICING_ELEMENT_IDS: readonly PricingElementId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'stats',
+  'packages',
+  'cta',
+] as const;
+
+const PRICING_ELEMENT_ID_SET = new Set<string>(PRICING_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -132,6 +145,20 @@ export function sanitizeLeadFormSizeMap(raw: unknown): Partial<Record<LeadFormEl
   >;
 }
 
+export function sanitizePricingOffsetMap(
+  raw: unknown,
+): Partial<Record<PricingElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => PRICING_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<PricingElementId, Offset>
+  >;
+}
+
+export function sanitizePricingSizeMap(raw: unknown): Partial<Record<PricingElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => PRICING_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<PricingElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -176,10 +203,10 @@ interface AnyBoxMap {
 
 /**
  * Универсальный доступ к позициям и размерам элементов блока:
- * у обложки они хранятся по устройствам в `responsive`, у лид-формы — плоско в `offsets`/`sizes`.
+ * у обложки они хранятся по устройствам в `responsive`, у лид-формы и пакетов цен — плоско в `offsets`/`sizes`.
  */
 function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
-  if (block.type === 'leadForm') {
+  if (block.type === 'leadForm' || block.type === 'pricing') {
     return { offsets: block.offsets, sizes: block.sizes };
   }
   const branch = block.responsive?.[device];
@@ -194,6 +221,7 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
  */
 export function normalizeBlockResponsive(block: CoverBlock): CoverBlock;
 export function normalizeBlockResponsive(block: LeadFormBlock): LeadFormBlock;
+export function normalizeBlockResponsive(block: PricingBlock): PricingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -201,6 +229,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeLeadFormOffsetMap(block.offsets),
       sizes: sanitizeLeadFormSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'pricing') {
+    return {
+      ...block,
+      offsets: sanitizePricingOffsetMap(block.offsets),
+      sizes: sanitizePricingSizeMap(block.sizes),
     };
   }
   return {
@@ -249,6 +284,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'pricing') {
+    const key = el as PricingElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
   const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
@@ -272,7 +316,7 @@ export function setElementBoxForDevice(
 }
 
 export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): LandingBlock {
-  if (block.type === 'leadForm') {
+  if (block.type === 'leadForm' || block.type === 'pricing') {
     return { ...block, offsets: {}, sizes: {} };
   }
 

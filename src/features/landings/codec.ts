@@ -1,7 +1,8 @@
 import { createCover } from '../../../core/coverDefaults';
 import { sanitizeResponsiveBoxes } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
-import { sanitizeSiteStyle } from '../../../core/siteStyle';
+import { createPricing } from '../../../core/pricingDefaults';
+import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
   CoverBlock,
   LandingBlock,
@@ -13,6 +14,12 @@ import type {
   LeadFormLayout,
   LeadFormTextId,
   LeadFormTheme,
+  PricingBlock,
+  PricingContentWidth,
+  PricingPackage,
+  PricingStat,
+  PricingTextId,
+  PricingTheme,
   SiteStyle,
   Spacing,
   TextId,
@@ -29,6 +36,8 @@ const VALID_SPACINGS: Spacing[] = ['compact', 'normal', 'spacious'];
 const VALID_LF_LAYOUTS: LeadFormLayout[] = ['split', 'card'];
 const VALID_LF_THEMES: LeadFormTheme[] = ['dark', 'light', 'accent'];
 const VALID_LF_FIELD_TYPES: LeadFormFieldType[] = ['name', 'phone', 'email', 'text', 'textarea'];
+const VALID_PRICING_THEMES: PricingTheme[] = ['light', 'dark'];
+const VALID_PRICING_WIDTHS: PricingContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 
 const TEXT_KEYS: TextId[] = [
   'eyebrow',
@@ -72,6 +81,14 @@ const LF_TEXT_KEYS: LeadFormTextId[] = [
   'formSubtitle',
   'submitButton',
   'privacyNote',
+];
+
+const PRICING_TEXT_KEYS: PricingTextId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'buttonText',
+  'buttonNote',
 ];
 
 export interface ExportedLandingJson {
@@ -299,11 +316,110 @@ function sanitizeCoverBlock(candidate: Record<string, unknown>): CoverBlock {
   };
 }
 
+function sanitizePricingStats(raw: unknown, fallback: PricingStat[]): PricingStat[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: PricingStat[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `stat-${crypto.randomUUID().slice(0, 8)}`,
+      label: typeof obj.label === 'string' ? obj.label : '',
+      value: typeof obj.value === 'string' ? obj.value : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizePricingPackages(
+  raw: unknown,
+  fallback: PricingPackage[],
+): PricingPackage[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: PricingPackage[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `pkg-${crypto.randomUUID().slice(0, 8)}`,
+      name: typeof obj.name === 'string' ? obj.name : 'Новый пакет',
+      price: typeof obj.price === 'string' ? obj.price : '0 ₽',
+      oldPrice: typeof obj.oldPrice === 'string' ? obj.oldPrice : '',
+      discount: typeof obj.discount === 'string' ? obj.discount : '',
+      note: typeof obj.note === 'string' ? obj.note : '',
+      featured: typeof obj.featured === 'boolean' ? obj.featured : false,
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizePricingBlock(candidate: Record<string, unknown>): PricingBlock {
+  const fallback = createPricing();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of PRICING_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'pricing',
+    theme: VALID_PRICING_THEMES.includes(candidate.theme as PricingTheme)
+      ? (candidate.theme as PricingTheme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_PRICING_WIDTHS.includes(candidate.contentWidth as PricingContentWidth)
+      ? (candidate.contentWidth as PricingContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    showStats:
+      typeof candidate.showStats === 'boolean' ? candidate.showStats : fallback.showStats,
+    content,
+    stats: sanitizePricingStats(candidate.stats, fallback.stats),
+    packages: sanitizePricingPackages(candidate.packages, fallback.packages),
+    offsets:
+      candidate.offsets && typeof candidate.offsets === 'object'
+        ? (structuredClone(candidate.offsets) as PricingBlock['offsets'])
+        : {},
+    sizes:
+      candidate.sizes && typeof candidate.sizes === 'object'
+        ? (structuredClone(candidate.sizes) as PricingBlock['sizes'])
+        : {},
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
   if (candidate.type === 'leadForm') {
     return sanitizeLeadFormBlock(candidate);
+  }
+  if (candidate.type === 'pricing') {
+    return sanitizePricingBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -373,7 +489,7 @@ export function decodeLandingCode(rawInput: string): {
   // Поддержка импорта одного отдельного блока
   if (
     !Array.isArray(obj.blocks) &&
-    (obj.type === 'cover' || obj.type === 'leadForm' || obj.content)
+    (obj.type === 'cover' || obj.type === 'leadForm' || obj.type === 'pricing' || obj.content)
   ) {
     return {
       kind: 'course',

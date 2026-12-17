@@ -258,7 +258,9 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
   const primaryBtnText = htmlToLines(
     firstVisible.type === 'leadForm'
       ? firstVisible.content.submitButton
-      : firstVisible.content.primaryButton,
+      : firstVisible.type === 'pricing'
+        ? firstVisible.content.buttonText
+        : firstVisible.content.primaryButton,
   ).join(' ');
 
   return {
