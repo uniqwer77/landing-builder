@@ -1,20 +1,17 @@
-.app { display: flex; flex-direction: column; height: 100dvh; }
-/* .body {
-  flex: 1; min-height: 0;
-  display: grid; grid-template-columns: minmax(0, 1fr) 320px;
-} */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
 .body {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr) auto;
   flex: 1;
   min-height: 0;
 }
-.body[data-preview='true'] { grid-template-columns: minmax(0, 1fr); }
-.stage { overflow: auto; padding: 14px; background: #e6e6ec; }
-.body[data-preview='true'] .stage { padding: 0; }
-.exit {
-  position: fixed; top: 16px; right: 16px; z-index: 100;
-  padding: 10px 16px; border: 0; border-radius: 10px;
-  background: #15141a; color: #fff; font-weight: 700; cursor: pointer;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+
+.stage {
+  overflow: auto;
+  background: #e6e6ec;
 }

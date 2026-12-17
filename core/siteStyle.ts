@@ -15,42 +15,42 @@ export const SITE_PALETTES: SitePalette[] = [
     label: 'Фиолетовая',
     accentColor: '#7C3AED',
     textColor: '#141418',
-    backgroundColor: '#141418',
+    backgroundColor: '#FFFFFF',
   },
   {
     id: 'blue',
     label: 'Синяя',
     accentColor: '#2A6FDB',
     textColor: '#141418',
-    backgroundColor: '#141418',
+    backgroundColor: '#FFFFFF',
   },
   {
     id: 'green',
     label: 'Зелёная',
     accentColor: '#1F8A5B',
     textColor: '#141418',
-    backgroundColor: '#141418',
+    backgroundColor: '#FFFFFF',
   },
   {
     id: 'coral',
     label: 'Коралловая',
     accentColor: '#FF6A3D',
     textColor: '#141418',
-    backgroundColor: '#141418',
+    backgroundColor: '#FFFFFF',
   },
   {
     id: 'dark',
     label: 'Тёмная',
     accentColor: '#141418',
     textColor: '#141418',
-    backgroundColor: '#141418',
+    backgroundColor: '#FFFFFF',
   },
   {
     id: 'warm',
     label: 'Тёплая',
     accentColor: '#D58A3A',
     textColor: '#141418',
-    backgroundColor: '#141418',
+    backgroundColor: '#FFFFFF',
   },
 ];
 
@@ -67,8 +67,8 @@ export const SITE_FONTS = [
 
 export const DEFAULT_SITE_STYLE: SiteStyle = {
   accentColor: '#7C3AED',
-  textColor: '#FFFFFF',
-  backgroundColor: '#141418',
+  textColor: '#15141A',
+  backgroundColor: '#FFFFFF',
   headingFont: 'Onest',
   bodyFont: 'Golos Text',
   borderRadius: 14,
@@ -82,24 +82,36 @@ export function clampBorderRadius(value: number): number {
   return Math.min(MAX_BORDER_RADIUS, Math.max(MIN_BORDER_RADIUS, Math.round(value)));
 }
 
-export function normalizeHexColor(input: string, fallback = '#7C3AED'): string {
+const HEX_COLOR_RE = /^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$/;
+
+/** Возвращает цвет в формате #RRGGBB или null, если строка не является hex-цветом. */
+function expandHexColor(input: string): string | null {
   const cleaned = input.trim().replace(/^#/, '');
-  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+  if (!HEX_COLOR_RE.test(cleaned)) return null;
+  if (cleaned.length === 3) {
     const expanded = cleaned
       .split('')
       .map((ch) => ch + ch)
       .join('');
     return `#${expanded.toUpperCase()}`;
   }
-  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
-    return `#${cleaned.toUpperCase()}`;
-  }
-  return fallback.toUpperCase();
+  return `#${cleaned.toUpperCase()}`;
 }
 
 export function isValidHexColor(input: string): boolean {
-  const cleaned = input.trim().replace(/^#/, '');
-  return /^[0-9a-fA-F]{3}$/.test(cleaned) || /^[0-9a-fA-F]{6}$/.test(cleaned);
+  return expandHexColor(input) !== null;
+}
+
+export function normalizeHexColor(
+  input: string,
+  fallback = DEFAULT_SITE_STYLE.accentColor,
+): string {
+  return (
+    expandHexColor(input) ??
+    expandHexColor(fallback) ??
+    expandHexColor(DEFAULT_SITE_STYLE.accentColor) ??
+    '#7C3AED'
+  );
 }
 
 export function sanitizeSiteStyle(raw: unknown, fallback: SiteStyle = DEFAULT_SITE_STYLE): SiteStyle {
@@ -215,7 +227,6 @@ export function buildSiteStyleVars(style: SiteStyle): CSSProperties {
 
   const accentLum = relativeLuminance(accentRgb);
   const bgLum = relativeLuminance(bgRgb);
-  const textLum = relativeLuminance(textRgb);
 
   const accentContrast = accentLum > 0.52 ? '#141418' : '#FFFFFF';
   const isVeryDarkAccent = accentLum < 0.08;
@@ -237,69 +248,22 @@ export function buildSiteStyleVars(style: SiteStyle): CSSProperties {
       : mixRgb(accentRgb, [20, 20, 24], 0.1);
 
   const isDarkPageBg = bgLum < 0.32;
-  const isDefaultDarkBg = bg === '#141418';
-  const hasCustomTextColor = text !== getDefaultTextColor(bg);
-  const isVeryLightAccent = accentLum > 0.78;
-  const accentOnLight = isVeryLightAccent ? '#141418' : accent;
-  const accentOnLightFg = isVeryLightAccent ? '#FFFFFF' : accentContrast;
-  const accentGlowLightRgb = isVeryLightAccent
-    ? '20, 20, 24'
-    : `${accentRgb[0]}, ${accentRgb[1]}, ${accentRgb[2]}`;
-
-  const pageFg = text;
-  const pageMuted =
-    isDarkPageBg && text === '#FFFFFF'
-      ? isDefaultDarkBg
-        ? '#C8C6D2'
-        : 'rgba(255, 255, 255, 0.72)'
-      : !isDarkPageBg && text === '#15141A'
-        ? '#5A586C'
-        : mixRgb(textRgb, bgRgb, 0.28);
-  const pageAccent = isDarkPageBg ? accentOnDark : accentOnLight;
-  const pageAccentFg = hasCustomTextColor
-    ? text
+  const defaultTextColor = getDefaultTextColor(bg);
+  const hasCustomTextColor = text.toUpperCase() !== defaultTextColor;
+  const lightBlockFg = hasCustomTextColor ? text : defaultTextColor;
+  const lightBlockMuted = hasCustomTextColor
+    ? mixRgb(textRgb, bgRgb, 0.28)
     : isDarkPageBg
-      ? accentOnDarkFg
-      : accentOnLightFg;
-  const pageAccentText = hasCustomTextColor
-    ? text
-    : isDarkPageBg
-      ? accentTextDark
-      : accentTextLight;
-  const pageGhostBg = isDarkPageBg
-    ? isDefaultDarkBg
-      ? '#222227'
-      : 'rgba(255, 255, 255, 0.08)'
-    : bg === '#FFFFFF'
+      ? 'rgba(255, 255, 255, 0.72)'
+      : '#5A586C';
+  const lightGhostBg = isDarkPageBg
+    ? 'rgba(255, 255, 255, 0.08)'
+    : bg.toUpperCase() === '#FFFFFF'
       ? '#FFFFFF'
       : mixRgb(bgRgb, [255, 255, 255], 0.55);
-  const pageGhostBorder = isDarkPageBg
-    ? isDefaultDarkBg
-      ? '#3B3B44'
-      : 'rgba(255, 255, 255, 0.2)'
+  const lightGhostBorder = isDarkPageBg
+    ? 'rgba(255, 255, 255, 0.2)'
     : mixRgb(bgRgb, [20, 20, 24], 0.14);
-  const pageGlow = isDarkPageBg
-    ? `rgba(${accentGlowDarkRgb}, 0.3)`
-    : `rgba(${accentGlowLightRgb}, 0.14)`;
-  const pageBtnGlow = isDarkPageBg
-    ? `rgba(${accentGlowDarkRgb}, 0.45)`
-    : `rgba(${accentGlowLightRgb}, 0.3)`;
-
-  const lightBg = isDarkPageBg ? '#F5F4FA' : bg;
-  const lightBgRgb = hexToRgb(lightBg);
-  const keepDefaultLightFg = isDarkPageBg && textLum > 0.65;
-  const useCustomTextOnLight = hasCustomTextColor && !keepDefaultLightFg;
-  const lightBlockFg = keepDefaultLightFg ? '#15141A' : text;
-  const lightBlockMuted = keepDefaultLightFg
-    ? '#5A586C'
-    : text === '#15141A'
-      ? '#5A586C'
-      : mixRgb(textRgb, lightBgRgb, 0.28);
-  const lightAccentFg = useCustomTextOnLight ? text : accentOnLightFg;
-  const lightAccentText = useCustomTextOnLight ? text : accentTextLight;
-  const lightGhostBg =
-    lightBg === '#FFFFFF' ? '#FFFFFF' : mixRgb(lightBgRgb, [255, 255, 255], 0.55);
-  const lightGhostBorder = mixRgb(lightBgRgb, [20, 20, 24], 0.14);
 
   return {
     '--site-accent': accent,
@@ -309,22 +273,11 @@ export function buildSiteStyleVars(style: SiteStyle): CSSProperties {
     '--site-accent-on-dark-fg': accentOnDarkFg,
     '--site-accent-text-dark': accentTextDark,
     '--site-accent-glow-dark-rgb': accentGlowDarkRgb,
-    '--site-accent-on-light': accentOnLight,
-    '--site-accent-on-light-fg': lightAccentFg,
-    '--site-accent-glow-light-rgb': accentGlowLightRgb,
-    '--site-accent-text-light': lightAccentText,
+    '--site-accent-text-light': isDarkPageBg ? accentTextDark : accentTextLight,
     '--site-text': text,
     '--site-bg': bg,
-    '--site-page-fg': pageFg,
-    '--site-page-muted': pageMuted,
-    '--site-page-accent': pageAccent,
-    '--site-page-accent-fg': pageAccentFg,
-    '--site-page-accent-text': pageAccentText,
-    '--site-page-ghost-bg': pageGhostBg,
-    '--site-page-ghost-border': pageGhostBorder,
-    '--site-page-glow': pageGlow,
-    '--site-page-btn-glow': pageBtnGlow,
-    '--site-light-bg': lightBg,
+    '--site-page-fg': lightBlockFg,
+    '--site-light-bg': bg,
     '--site-light-fg': lightBlockFg,
     '--site-light-muted': lightBlockMuted,
     '--site-light-ghost-bg': lightGhostBg,

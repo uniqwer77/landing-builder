@@ -101,6 +101,11 @@
   cursor: pointer;
 }
 
-.reset:hover {
+.reset:hover:not(:disabled) {
   background: #eae8f4;
+}
+
+.reset:disabled {
+  opacity: 0.48;
+  cursor: default;
 }

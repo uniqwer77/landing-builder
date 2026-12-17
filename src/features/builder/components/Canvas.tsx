@@ -1,39 +1,108 @@
-import { Fragment, useMemo } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { cx } from '../../../../core/cx';
 import { buildSiteStyleVars } from '../../../../core/siteStyle';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
-import { useBuilderStore } from '../store/builderStore';
+import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
 
 export function Canvas() {
   const blocks = useBuilderStore((s) => s.blocks);
   const siteStyle = useBuilderStore((s) => s.siteStyle);
+  const device = useBuilderStore((s) => s.device);
+  const zoom = useBuilderStore((s) => s.zoom);
   const addBlock = useBuilderStore((s) => s.addBlock);
 
-  const siteVars = useMemo(() => buildSiteStyleVars(siteStyle), [siteStyle]);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const artboardRef = useRef<HTMLDivElement>(null);
+  const [naturalHeight, setNaturalHeight] = useState(0);
 
-  if (blocks.length === 0) {
-    return (
-      <div className={`${styles.siteRoot} ${styles.siteRootEmpty}`} style={siteVars} data-site-root>
-        <div className={styles.empty}>
-          <DropSlot index={0} />
-          <button type="button" onClick={() => addBlock('cover')}>
-            Добавить блок «Обложка»
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const siteVars = useMemo(() => buildSiteStyleVars(siteStyle), [siteStyle]);
+  const viewportWidth = DEVICE_WIDTHS[device];
+  const scale = zoom / 100;
+
+  useLayoutEffect(() => {
+    const el = artboardRef.current;
+    if (!el) return;
+
+    const updateHeight = () => {
+      if (el.offsetHeight > 0) {
+        setNaturalHeight(el.offsetHeight);
+      }
+    };
+
+    updateHeight();
+
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [device, blocks.length]);
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+
+    let wheelAccumulator = 0;
+
+    const onWheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      wheelAccumulator += e.deltaY;
+      if (Math.abs(wheelAccumulator) < 36) return;
+
+      const { zoomIn, zoomOut } = useBuilderStore.getState();
+      if (wheelAccumulator < 0) zoomIn();
+      else zoomOut();
+      wheelAccumulator = 0;
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const scaledWidth = Math.round(viewportWidth * scale);
+  const scaledHeight = naturalHeight > 0 ? Math.round(naturalHeight * scale) : undefined;
 
   return (
-    <div className={styles.siteRoot} style={siteVars} data-site-root>
-      {blocks.map((block, i) => (
-        <Fragment key={block.id}>
-          <DropSlot index={i} />
-          <CoverBlockView block={block} index={i} total={blocks.length} />
-        </Fragment>
-      ))}
-      <DropSlot index={blocks.length} />
+    <div ref={viewportRef} className={styles.canvasViewport} data-device={device}>
+      <div
+        className={styles.scaleTrack}
+        style={{
+          width: `${scaledWidth}px`,
+          height: scaledHeight !== undefined ? `${scaledHeight}px` : undefined,
+        }}
+      >
+        <div
+          ref={artboardRef}
+          className={cx(styles.siteRoot, blocks.length === 0 && styles.siteRootEmpty)}
+          style={{
+            ...siteVars,
+            width: `${viewportWidth}px`,
+            transform: scale !== 1 ? `scale(${scale})` : undefined,
+          }}
+          data-site-root
+          data-device={device}
+        >
+          {blocks.length === 0 ? (
+            <div className={styles.empty}>
+              <DropSlot index={0} />
+              <button type="button" onClick={() => addBlock('cover')}>
+                Добавить блок «Обложка»
+              </button>
+            </div>
+          ) : (
+            <>
+              {blocks.map((block, i) => (
+                <Fragment key={block.id}>
+                  <DropSlot index={i} />
+                  <CoverBlockView block={block} index={i} total={blocks.length} />
+                </Fragment>
+              ))}
+              <DropSlot index={blocks.length} />
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

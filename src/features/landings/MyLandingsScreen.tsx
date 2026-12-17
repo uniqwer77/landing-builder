@@ -8,7 +8,7 @@ import plusDarkIcon from './assets/plus-dark.svg';
 import plusWhiteIcon from './assets/plus-white.svg';
 import trashIcon from './assets/trash.svg';
 import { ExportCodeModal } from './ExportCodeModal';
-import { ImportCodeModal, type ImportTargetMode } from './ImportCodeModal';
+import { ImportCodeModal } from './ImportCodeModal';
 import styles from './landings.module.css';
 import {
   deriveLandingPreview,
@@ -90,7 +90,7 @@ export function MyLandingsScreen({
     onOpenLanding?.(created);
   };
 
-  const handleImport = (rawCode: string, _target: ImportTargetMode) => {
+  const handleImport = (rawCode: string) => {
     const imported = importLandingFromCode(rawCode, false);
     setActiveModal(null);
     showToast({

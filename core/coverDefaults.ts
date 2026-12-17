@@ -1,3 +1,4 @@
+import { createEmptyResponsiveBoxes } from './responsive';
 import type { CoverBlock } from './types';
 
 export const createCover = (): CoverBlock => ({
@@ -16,8 +17,7 @@ export const createCover = (): CoverBlock => ({
     secondaryButton: '<p>Скачать программу</p>',
     badges: '<p>Старт 1 июля</p><p>Рассрочка 0%</p><p>Помощь с работой</p>',
   },
-  offsets: {},
-  sizes: {},
+  responsive: createEmptyResponsiveBoxes(),
   image: {
     width: 400,
     height: 500 

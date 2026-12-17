@@ -1,13 +1,17 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import {
-  DEFAULT_SITE_STYLE,
-  getDefaultTextColor,
-  normalizeHexColor,
-  sanitizeSiteStyle,
-} from '../../../../core/siteStyle';
+  DEVICE_WIDTHS,
+  getElementBoxForDevice,
+  hasDeviceBoxOverrides,
+  normalizeBlockResponsive,
+  resetDeviceBoxes,
+  setElementBoxForDevice,
+} from '../../../../core/responsive';
+import { DEFAULT_SITE_STYLE, sanitizeSiteStyle } from '../../../../core/siteStyle';
 import type {
   CoverBlock,
+  DeviceMode,
   ElementBox,
   ElementId,
   Offset,
@@ -18,6 +22,19 @@ import type {
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
 import { pushHistory, redoHistory, resetCoalescing, undoHistory } from './history';
+
+export { DEVICE_WIDTHS, type DeviceMode };
+
+export const MIN_ZOOM = 50;
+export const MAX_ZOOM = 150;
+export const ZOOM_STEP = 10;
+export const DEFAULT_ZOOM = 100;
+
+export function clampZoom(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_ZOOM;
+  const rounded = Math.round(value / ZOOM_STEP) * ZOOM_STEP;
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, rounded));
+}
 
 type BlockPatch = Partial<Omit<CoverBlock, 'id' | 'type'>>;
 
@@ -31,11 +48,18 @@ interface BuilderState {
   siteStyle: SiteStyle;
   siteStyleOpen: boolean;
   selectedBlockId: string | null;
+  device: DeviceMode;
+  zoom: number;
   preview: boolean;
   past: BuilderSnapshot[];
   future: BuilderSnapshot[];
 
   selectBlock: (id: string | null) => void;
+  setDevice: (device: DeviceMode) => void;
+  setZoom: (zoom: number) => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resetZoom: () => void;
   setPreview: (v: boolean) => void;
   setSiteStyleOpen: (open: boolean) => void;
   toggleSiteStyleOpen: () => void;
@@ -47,6 +71,7 @@ interface BuilderState {
   updateBlock: (id: string, patch: BlockPatch, coalesceKey?: string) => void;
   updateContent: (id: string, key: TextId, html: string) => void;
   setElementBox: (id: string, el: ElementId, box: ElementBox) => void;
+  resetBlockBoxes: (id: string, device?: DeviceMode) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
   moveBlockTo: (id: string, to: number) => void;
   duplicateBlock: (id: string) => void;
@@ -96,6 +121,8 @@ export const useBuilderStore = create<BuilderState>()(
       siteStyle: { ...DEFAULT_SITE_STYLE },
       siteStyleOpen: false,
       selectedBlockId: initial.id,
+      device: 'desktop',
+      zoom: DEFAULT_ZOOM,
       preview: false,
       past: [],
       future: [],
@@ -109,6 +136,18 @@ export const useBuilderStore = create<BuilderState>()(
           undefined,
           'selectBlock',
         ),
+      setDevice: (device) => set({ device }, undefined, 'setDevice'),
+      setZoom: (zoom) => set({ zoom: clampZoom(zoom) }, undefined, 'setZoom'),
+      zoomIn: () =>
+        set((s) => ({ zoom: clampZoom(s.zoom + ZOOM_STEP) }), undefined, 'zoomIn'),
+      zoomOut: () =>
+        set((s) => ({ zoom: clampZoom(s.zoom - ZOOM_STEP) }), undefined, 'zoomOut'),
+      resetZoom: () =>
+        set(
+          (s) => ({ zoom: s.zoom === 100 ? DEFAULT_ZOOM : 100 }),
+          undefined,
+          'resetZoom',
+        ),
       setPreview: (preview) => set({ preview }, undefined, 'setPreview'),
       setSiteStyleOpen: (siteStyleOpen) => set({ siteStyleOpen }, undefined, 'setSiteStyleOpen'),
       toggleSiteStyleOpen: () =>
@@ -117,19 +156,7 @@ export const useBuilderStore = create<BuilderState>()(
       updateSiteStyle: (patch, coalesceKey) =>
         set(
           (s) => {
-            const merged: Partial<SiteStyle> = { ...s.siteStyle, ...patch };
-            if (patch.backgroundColor !== undefined && patch.textColor === undefined) {
-              const nextBg = normalizeHexColor(patch.backgroundColor, s.siteStyle.backgroundColor);
-              const prevAutoText = getDefaultTextColor(s.siteStyle.backgroundColor);
-              const nextAutoText = getDefaultTextColor(nextBg);
-              if (
-                prevAutoText !== nextAutoText &&
-                s.siteStyle.textColor.toUpperCase() === prevAutoText
-              ) {
-                merged.textColor = nextAutoText;
-              }
-            }
-            const nextStyle = sanitizeSiteStyle(merged, s.siteStyle);
+            const nextStyle = sanitizeSiteStyle({ ...s.siteStyle, ...patch }, s.siteStyle);
             if (sameSiteStyle(s.siteStyle, nextStyle)) return s;
             return commit(s, { siteStyle: nextStyle }, {}, coalesceKey);
           },
@@ -139,12 +166,15 @@ export const useBuilderStore = create<BuilderState>()(
 
       loadLanding: (blocks, siteStyle) => {
         resetCoalescing(); // первая правка нового лендинга не должна слиться со старой
+        const normalizedBlocks = blocks.map(normalizeBlockResponsive);
         set(
           {
-            blocks,
+            blocks: normalizedBlocks,
             siteStyle: sanitizeSiteStyle(siteStyle, DEFAULT_SITE_STYLE),
             siteStyleOpen: false,
-            selectedBlockId: blocks[0]?.id ?? null,
+            selectedBlockId: normalizedBlocks[0]?.id ?? null,
+            device: 'desktop',
+            zoom: DEFAULT_ZOOM,
             preview: false,
             past: [],
             future: [],
@@ -236,20 +266,34 @@ export const useBuilderStore = create<BuilderState>()(
           (s) => {
             const block = s.blocks.find((b) => b.id === id);
             if (!block) return s;
-            const offset = box.offset ?? block.offsets[el];
-            const size = box.size ?? block.sizes[el];
+            const current = getElementBoxForDevice(block, s.device, el);
+            const offset = box.offset ?? current.offset;
+            const size = box.size ?? current.size;
             // Жест без реальных изменений не должен попадать в историю
-            if (sameOffset(block.offsets[el], offset) && sameSize(block.sizes[el], size)) return s;
+            if (sameOffset(current.offset, offset) && sameSize(current.size, size)) return s;
             return commit(s, {
-              blocks: patchBlock(s.blocks, id, (b) => ({
-                ...b,
-                offsets: offset ? { ...b.offsets, [el]: offset } : b.offsets,
-                sizes: size ? { ...b.sizes, [el]: size } : b.sizes,
-              })),
+              blocks: patchBlock(s.blocks, id, (b) =>
+                setElementBoxForDevice(b, s.device, el, { offset, size }),
+              ),
             });
           },
           undefined,
           { type: 'setElementBox', id, el, box },
+        ),
+
+      resetBlockBoxes: (id, targetDevice) =>
+        set(
+          (s) => {
+            const block = s.blocks.find((b) => b.id === id);
+            if (!block) return s;
+            const device = targetDevice ?? s.device;
+            if (!hasDeviceBoxOverrides(block, device)) return s;
+            return commit(s, {
+              blocks: patchBlock(s.blocks, id, (b) => resetDeviceBoxes(b, device)),
+            });
+          },
+          undefined,
+          { type: 'resetBlockBoxes', id, targetDevice },
         ),
 
       moveBlock: (id, dir) =>

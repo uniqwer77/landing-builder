@@ -1,0 +1,117 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  width: 100vw;
+  height: 100dvh;
+  background: #ffffff;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+.controls {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 210;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(21, 20, 26, 0.88);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0.86;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.controls:hover,
+.controls:focus-within {
+  opacity: 1;
+}
+
+.openTabBtn,
+.exitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  font-family: 'Onest', 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.openTabBtn {
+  width: 34px;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.exitBtn {
+  padding: 0 12px 0 10px;
+}
+
+.openTabBtn:hover,
+.exitBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.buildingState {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #141418;
+  color: #ffffff;
+  font-family: 'Onest', 'Manrope', system-ui, sans-serif;
+}
+
+.buildingCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 36px;
+  text-align: center;
+}
+
+.spinner {
+  color: #8d4dff;
+  animation: spin 0.75s linear infinite;
+}
+
+.buildingTitle {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.buildingSub {
+  margin: 0;
+  font-size: 13px;
+  color: #9a98a8;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
