@@ -15,42 +15,42 @@ export const SITE_PALETTES: SitePalette[] = [
     label: 'Фиолетовая',
     accentColor: '#7C3AED',
     textColor: '#141418',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#141418',
   },
   {
     id: 'blue',
     label: 'Синяя',
     accentColor: '#2A6FDB',
     textColor: '#141418',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#141418',
   },
   {
     id: 'green',
     label: 'Зелёная',
     accentColor: '#1F8A5B',
     textColor: '#141418',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#141418',
   },
   {
     id: 'coral',
     label: 'Коралловая',
     accentColor: '#FF6A3D',
     textColor: '#141418',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#141418',
   },
   {
     id: 'dark',
     label: 'Тёмная',
     accentColor: '#141418',
     textColor: '#141418',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#141418',
   },
   {
     id: 'warm',
     label: 'Тёплая',
     accentColor: '#D58A3A',
     textColor: '#141418',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#141418',
   },
 ];
 
@@ -67,8 +67,8 @@ export const SITE_FONTS = [
 
 export const DEFAULT_SITE_STYLE: SiteStyle = {
   accentColor: '#7C3AED',
-  textColor: '#15141A',
-  backgroundColor: '#FFFFFF',
+  textColor: '#FFFFFF',
+  backgroundColor: '#141418',
   headingFont: 'Onest',
   bodyFont: 'Golos Text',
   borderRadius: 14,
@@ -227,6 +227,7 @@ export function buildSiteStyleVars(style: SiteStyle): CSSProperties {
 
   const accentLum = relativeLuminance(accentRgb);
   const bgLum = relativeLuminance(bgRgb);
+  const textLum = relativeLuminance(textRgb);
 
   const accentContrast = accentLum > 0.52 ? '#141418' : '#FFFFFF';
   const isVeryDarkAccent = accentLum < 0.08;
@@ -248,22 +249,84 @@ export function buildSiteStyleVars(style: SiteStyle): CSSProperties {
       : mixRgb(accentRgb, [20, 20, 24], 0.1);
 
   const isDarkPageBg = bgLum < 0.32;
-  const defaultTextColor = getDefaultTextColor(bg);
-  const hasCustomTextColor = text.toUpperCase() !== defaultTextColor;
-  const lightBlockFg = hasCustomTextColor ? text : defaultTextColor;
-  const lightBlockMuted = hasCustomTextColor
-    ? mixRgb(textRgb, bgRgb, 0.28)
+  const isDefaultDarkBg = bg === '#141418';
+  const hasCustomTextColor = text !== getDefaultTextColor(bg);
+  const isVeryLightAccent = accentLum > 0.78;
+  const accentOnLight = isVeryLightAccent ? '#141418' : accent;
+  const accentOnLightFg = isVeryLightAccent ? '#FFFFFF' : accentContrast;
+  const accentGlowLightRgb = isVeryLightAccent
+    ? '20, 20, 24'
+    : `${accentRgb[0]}, ${accentRgb[1]}, ${accentRgb[2]}`;
+
+  const pageFg = text;
+  const pageMuted =
+    isDarkPageBg && text === '#FFFFFF'
+      ? isDefaultDarkBg
+        ? '#C8C6D2'
+        : 'rgba(255, 255, 255, 0.72)'
+      : !isDarkPageBg && text === '#15141A'
+        ? '#5A586C'
+        : mixRgb(textRgb, bgRgb, 0.28);
+  const pageAccent = isDarkPageBg ? accentOnDark : accentOnLight;
+  const pageAccentFg = hasCustomTextColor
+    ? text
     : isDarkPageBg
-      ? 'rgba(255, 255, 255, 0.72)'
-      : '#5A586C';
-  const lightGhostBg = isDarkPageBg
-    ? 'rgba(255, 255, 255, 0.08)'
-    : bg.toUpperCase() === '#FFFFFF'
+      ? accentOnDarkFg
+      : accentOnLightFg;
+  const pageAccentText = hasCustomTextColor
+    ? text
+    : isDarkPageBg
+      ? accentTextDark
+      : accentTextLight;
+  const pageGhostBg = isDarkPageBg
+    ? isDefaultDarkBg
+      ? '#222227'
+      : 'rgba(255, 255, 255, 0.08)'
+    : bg === '#FFFFFF'
       ? '#FFFFFF'
       : mixRgb(bgRgb, [255, 255, 255], 0.55);
-  const lightGhostBorder = isDarkPageBg
-    ? 'rgba(255, 255, 255, 0.2)'
+  const pageGhostBorder = isDarkPageBg
+    ? isDefaultDarkBg
+      ? '#3B3B44'
+      : 'rgba(255, 255, 255, 0.2)'
     : mixRgb(bgRgb, [20, 20, 24], 0.14);
+  const pageGlow = isDarkPageBg
+    ? `rgba(${accentGlowDarkRgb}, 0.3)`
+    : `rgba(${accentGlowLightRgb}, 0.14)`;
+  const pageBtnGlow = isDarkPageBg
+    ? `rgba(${accentGlowDarkRgb}, 0.45)`
+    : `rgba(${accentGlowLightRgb}, 0.3)`;
+
+  // Светлая тема блока: на дефолтном тёмном фоне страницы (#141418) используем отдельную
+  // светло-сиреневую подложку, а на любом пользовательском фоне блок следует выбранному
+  // цвету страницы — так настройка «Фон страницы» действует на все темы блоков.
+  const useFallbackLightBg = isDefaultDarkBg;
+  const lightBg = useFallbackLightBg ? '#F5F4FA' : bg;
+  const lightBgRgb = hexToRgb(lightBg);
+  const keepDefaultLightFg = useFallbackLightBg && textLum > 0.65;
+  const useCustomTextOnLight = hasCustomTextColor && !keepDefaultLightFg;
+  const lightBlockFg = keepDefaultLightFg ? '#15141A' : text;
+  const lightBlockMuted = keepDefaultLightFg
+    ? '#5A586C'
+    : text === '#15141A'
+      ? '#5A586C'
+      : mixRgb(textRgb, lightBgRgb, 0.28);
+  const lightAccentFg = useCustomTextOnLight ? text : accentOnLightFg;
+  const lightAccentText = useCustomTextOnLight ? text : accentTextLight;
+  const lightGhostBg =
+    lightBg === '#FFFFFF' ? '#FFFFFF' : mixRgb(lightBgRgb, [255, 255, 255], 0.55);
+  const lightGhostBorder = mixRgb(lightBgRgb, [20, 20, 24], 0.14);
+
+  // Если светлая тема рисуется на том же фоне, что и страница, берём палитру страницы
+  // (акценты, «призрачные» элементы и свечение), иначе — светлые варианты токенов.
+  const lightBlockSharesPage = !useFallbackLightBg;
+  const lightAccent = lightBlockSharesPage ? pageAccent : accentOnLight;
+  const lightAccentFgFinal = lightBlockSharesPage ? pageAccentFg : lightAccentFg;
+  const lightAccentTextFinal = lightBlockSharesPage ? pageAccentText : lightAccentText;
+  const lightGhostBgFinal = lightBlockSharesPage ? pageGhostBg : lightGhostBg;
+  const lightGhostBorderFinal = lightBlockSharesPage ? pageGhostBorder : lightGhostBorder;
+  const lightGlow = lightBlockSharesPage ? pageGlow : `rgba(${accentGlowLightRgb}, 0.14)`;
+  const lightBtnGlow = lightBlockSharesPage ? pageBtnGlow : `rgba(${accentGlowLightRgb}, 0.3)`;
 
   return {
     '--site-accent': accent,
@@ -273,15 +336,28 @@ export function buildSiteStyleVars(style: SiteStyle): CSSProperties {
     '--site-accent-on-dark-fg': accentOnDarkFg,
     '--site-accent-text-dark': accentTextDark,
     '--site-accent-glow-dark-rgb': accentGlowDarkRgb,
-    '--site-accent-text-light': isDarkPageBg ? accentTextDark : accentTextLight,
+    '--site-accent-on-light': lightAccent,
+    '--site-accent-on-light-fg': lightAccentFgFinal,
+    '--site-accent-glow-light-rgb': accentGlowLightRgb,
+    '--site-accent-text-light': lightAccentTextFinal,
     '--site-text': text,
     '--site-bg': bg,
-    '--site-page-fg': lightBlockFg,
-    '--site-light-bg': bg,
+    '--site-page-fg': pageFg,
+    '--site-page-muted': pageMuted,
+    '--site-page-accent': pageAccent,
+    '--site-page-accent-fg': pageAccentFg,
+    '--site-page-accent-text': pageAccentText,
+    '--site-page-ghost-bg': pageGhostBg,
+    '--site-page-ghost-border': pageGhostBorder,
+    '--site-page-glow': pageGlow,
+    '--site-page-btn-glow': pageBtnGlow,
+    '--site-light-bg': lightBg,
     '--site-light-fg': lightBlockFg,
     '--site-light-muted': lightBlockMuted,
-    '--site-light-ghost-bg': lightGhostBg,
-    '--site-light-ghost-border': lightGhostBorder,
+    '--site-light-ghost-bg': lightGhostBgFinal,
+    '--site-light-ghost-border': lightGhostBorderFinal,
+    '--site-light-glow': lightGlow,
+    '--site-light-btn-glow': lightBtnGlow,
     '--site-font-heading': getFontStack(style.headingFont),
     '--site-font-body': getFontStack(style.bodyFont),
     '--site-radius': `${radius}px`,
