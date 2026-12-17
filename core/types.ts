@@ -1,5 +1,6 @@
 export type TextId = 'eyebrow' | 'title' | 'subtitle' | 'primaryButton' | 'secondaryButton' | 'badges';
 export type ElementId = TextId | 'image';
+export type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
 export interface Offset { x: number; y: number }
 
@@ -8,6 +9,13 @@ export interface ElementBox {
   offset?: Offset;
   size?: Size;
 }
+
+export interface DeviceBoxMap {
+  offsets: Partial<Record<ElementId, Offset>>;
+  sizes: Partial<Record<ElementId, Size>>;
+}
+
+export type ResponsiveBoxes = Partial<Record<DeviceMode, DeviceBoxMap>>;
 
 export type Layout = 'split' | 'center';
 export type Theme = 'dark' | 'light';
@@ -36,8 +44,7 @@ export interface CoverBlock {
   spacing: Spacing;
   showImage: boolean;
   content: Record<TextId, string>;
-  offsets: Partial<Record<ElementId, Offset>>;
-  sizes: Partial<Record<ElementId, Size>>;
+  responsive: ResponsiveBoxes;
   image: ImageData;
   hidden: boolean;
 }

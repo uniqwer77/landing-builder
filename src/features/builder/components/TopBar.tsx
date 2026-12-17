@@ -12,8 +12,20 @@ import {
   Undo2,
 } from 'lucide-react';
 import { ExportCodeModal, useLandingsStore } from '../../landings';
-import { useBuilderStore } from '../store/builderStore';
+import {
+  DEVICE_WIDTHS,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  useBuilderStore,
+  type DeviceMode,
+} from '../store/builderStore';
 import styles from './TopBar.module.css';
+
+const DEVICE_OPTIONS: { mode: DeviceMode; label: string; Icon: typeof Monitor }[] = [
+  { mode: 'desktop', label: 'Десктоп', Icon: Monitor },
+  { mode: 'tablet', label: 'Планшет', Icon: Tablet },
+  { mode: 'mobile', label: 'Мобильный', Icon: Smartphone },
+];
 
 export function TopBar() {
   const canUndo = useBuilderStore((s) => s.past.length > 0);
@@ -21,7 +33,18 @@ export function TopBar() {
   const blocks = useBuilderStore((s) => s.blocks);
   const siteStyle = useBuilderStore((s) => s.siteStyle);
   const siteStyleOpen = useBuilderStore((s) => s.siteStyleOpen);
-  const { undo, redo, toggleSiteStyleOpen } = useBuilderStore.getState();
+  const device = useBuilderStore((s) => s.device);
+  const zoom = useBuilderStore((s) => s.zoom);
+  const {
+    undo,
+    redo,
+    setDevice,
+    zoomIn,
+    zoomOut,
+    resetZoom,
+    setPreview,
+    toggleSiteStyleOpen,
+  } = useBuilderStore.getState();
 
   const activeLanding = useLandingsStore((s) =>
     s.landings.find((item) => item.id === s.activeLandingId),
@@ -119,47 +142,50 @@ export function TopBar() {
             <Redo2 size={16} />
           </button>
 
-          <button
-            type="button"
-            className={`${styles.iconBtn} ${styles.activeDevice}`}
-            aria-label="Десктоп"
-            aria-pressed="true"
-            disabled
-          >
-            <Monitor size={16} />
-          </button>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            aria-label="Планшет"
-            disabled
-          >
-            <Tablet size={16} />
-          </button>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            aria-label="Мобильный"
-            disabled
-          >
-            <Smartphone size={16} />
-          </button>
+          {DEVICE_OPTIONS.map(({ mode, label, Icon }) => {
+            const isActive = device === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                className={`${styles.iconBtn} ${styles.interactiveBtn} ${isActive ? styles.activeDevice : ''}`}
+                title={`${label} (${DEVICE_WIDTHS[mode]} px)`}
+                aria-label={label}
+                aria-pressed={isActive}
+                onClick={() => setDevice(mode)}
+              >
+                <Icon size={16} />
+              </button>
+            );
+          })}
 
           <div className={styles.zoom}>
             <button
               type="button"
               className={styles.zoomBtn}
+              title="Уменьшить масштаб"
               aria-label="Уменьшить масштаб"
-              disabled
+              disabled={zoom <= MIN_ZOOM}
+              onClick={zoomOut}
             >
               <Minus size={13} />
             </button>
-            <span className={styles.zoomValue}>80%</span>
+            <button
+              type="button"
+              className={styles.zoomValue}
+              title={zoom === 100 ? 'Подогнать масштаб (100%)' : 'Масштаб 100%'}
+              aria-label={`Масштаб ${zoom}%`}
+              onClick={resetZoom}
+            >
+              {zoom}%
+            </button>
             <button
               type="button"
               className={styles.zoomBtn}
+              title="Увеличить масштаб"
               aria-label="Увеличить масштаб"
-              disabled
+              disabled={zoom >= MAX_ZOOM}
+              onClick={zoomIn}
             >
               <Plus size={13} />
             </button>
@@ -184,7 +210,12 @@ export function TopBar() {
           >
             <Link size={17} />
           </button>
-          <button type="button" className={styles.btn} disabled>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.interactiveBtn}`}
+            title="Собрать и открыть превью лендинга"
+            onClick={() => setPreview(true)}
+          >
             <Eye size={17} />
             <span>Превью</span>
           </button>

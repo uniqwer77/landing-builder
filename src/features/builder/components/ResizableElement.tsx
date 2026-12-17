@@ -1,9 +1,12 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Rnd } from 'react-rnd';
-import type { ElementBox, Offset, Size } from '../../../../core/types';
+import type { ElementBox, ElementId, Offset, Size } from '../../../../core/types';
+import { useBuilderStore } from '../store/builderStore';
 import styles from './ResizableElement.module.css';
 
 interface Props {
+  viewportKey?: string;
+  elementId?: ElementId;
   offset?: Offset;
   size?: Size;
   disabled?: boolean;
@@ -66,6 +69,8 @@ function useShiftKey() {
 }
 
 export function ResizableElement({
+  viewportKey,
+  elementId,
   offset,
   size,
   disabled,
@@ -83,6 +88,8 @@ export function ResizableElement({
   const [frozen, setFrozen] = useState<Size | undefined>();
   const startSize = useRef<Size | undefined>(undefined);
   const shiftKey = useShiftKey();
+  const zoom = useBuilderStore((s) => s.zoom);
+  const scale = zoom / 100;
 
   const width = size?.width ?? frozen?.width ?? (fullWidth ? '100%' : 'auto');
   const height = size?.height ?? frozen?.height ?? 'auto';
@@ -93,17 +100,21 @@ export function ResizableElement({
   return (
     <div
       className={styles.slot}
+      data-cv-el={elementId}
       data-resized={size || resizing ? 'true' : undefined}
       style={{ justifyContent: align === 'center' ? 'center' : 'flex-start' }}
     >
-      <Rnd
-        className={styles.element}
-        style={{
-          position: 'relative',
-          zIndex: raised ? 30 : undefined,
-          touchAction: disabled ? undefined : 'none',
-        }}
-        bounds={bounds}
+      <div className={styles.anchor} data-full={fullWidth ? 'true' : undefined}>
+        <Rnd
+          key={viewportKey}
+          className={styles.element}
+          style={{
+            position: 'relative',
+            zIndex: raised ? 30 : undefined,
+            touchAction: disabled ? undefined : 'none',
+          }}
+          scale={scale}
+          bounds={bounds}
         position={{ x, y }}
         size={{ width, height }}
         minWidth={minWidth}
@@ -136,8 +147,9 @@ export function ResizableElement({
           onChange(box);
         }}
       >
-        <div className={styles.content}>{children}</div>
-      </Rnd>
+          <div className={styles.content}>{children}</div>
+        </Rnd>
+      </div>
     </div>
   );
 }

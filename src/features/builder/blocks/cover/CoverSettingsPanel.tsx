@@ -1,15 +1,24 @@
 import { GraduationCap, RotateCcw } from 'lucide-react';
-import { useBuilderStore } from '../../store/builderStore';
+import { useBuilderStore, type DeviceMode } from '../../store/builderStore';
 import { RichField } from '../../editor/RichField';
 import { Field, Section, Segmented, Switch } from '../../ui/controls';
 import { COVER_PRESETS, findPreset } from './presets';
+import { hasDeviceBoxOverrides } from '../../../../../core/responsive';
 import type { Spacing, Theme } from '../../../../../core/types';
 import styles from './CoverSettings.module.css';
 
+const DEVICE_LABELS: Record<DeviceMode, string> = {
+  desktop: 'Десктоп',
+  tablet: 'Планшет',
+  mobile: 'Мобильный',
+};
+
 export function CoverSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
+  const device = useBuilderStore((s) => s.device);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
+  const resetBlockBoxes = useBuilderStore((s) => s.resetBlockBoxes);
 
   if (!block) {
     return (
@@ -82,8 +91,13 @@ export function CoverSettingsPanel() {
             onChange={(spacing) => updateBlock(block.id, { spacing })}
           />
         </Field>
-        <button className={styles.reset} onClick={() => updateBlock(block.id, { offsets: {}, sizes: {} })}>
-          <RotateCcw size={14} /> Сбросить положение и размер элементов
+        <button
+          type="button"
+          className={styles.reset}
+          disabled={!hasDeviceBoxOverrides(block, device)}
+          onClick={() => resetBlockBoxes(block.id, device)}
+        >
+          <RotateCcw size={14} /> Сбросить положение и размер ({DEVICE_LABELS[device]})
         </button>
       </Section>
     </aside>

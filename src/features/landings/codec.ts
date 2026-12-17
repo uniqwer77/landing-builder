@@ -1,14 +1,7 @@
 import { createCover } from '../../../core/coverDefaults';
+import { sanitizeResponsiveBoxes } from '../../../core/responsive';
 import { sanitizeSiteStyle } from '../../../core/siteStyle';
-import type {
-  CoverBlock,
-  ElementId,
-  Layout,
-  SiteStyle,
-  Spacing,
-  TextId,
-  Theme,
-} from '../../../core/types';
+import type { CoverBlock, Layout, SiteStyle, Spacing, TextId, Theme } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
 import type { LandingKind, LandingRecord } from './types';
 
@@ -25,52 +18,12 @@ const TEXT_KEYS: TextId[] = [
   'secondaryButton',
   'badges',
 ];
-const ELEMENT_IDS: ElementId[] = [...TEXT_KEYS, 'image'];
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function sanitizeOffsets(raw: unknown): CoverBlock['offsets'] {
-  if (!isPlainObject(raw)) return {};
-  const result: CoverBlock['offsets'] = {};
-  for (const id of ELEMENT_IDS) {
-    const entry = raw[id];
-    if (
-      isPlainObject(entry) &&
-      typeof entry.x === 'number' &&
-      Number.isFinite(entry.x) &&
-      typeof entry.y === 'number' &&
-      Number.isFinite(entry.y)
-    ) {
-      result[id] = { x: entry.x, y: entry.y };
-    }
-  }
-  return result;
-}
-
-function sanitizeSizes(raw: unknown): CoverBlock['sizes'] {
-  if (!isPlainObject(raw)) return {};
-  const result: CoverBlock['sizes'] = {};
-  for (const id of ELEMENT_IDS) {
-    const entry = raw[id];
-    if (
-      isPlainObject(entry) &&
-      typeof entry.width === 'number' &&
-      Number.isFinite(entry.width) &&
-      typeof entry.height === 'number' &&
-      Number.isFinite(entry.height)
-    ) {
-      result[id] = { width: entry.width, height: entry.height };
-    }
-  }
-  return result;
-}
-
-function sanitizeImage(
-  raw: unknown,
-  fallback: CoverBlock['image'],
-): CoverBlock['image'] {
+function sanitizeImage(raw: unknown, fallback: CoverBlock['image']): CoverBlock['image'] {
   if (!isPlainObject(raw)) return { ...fallback };
   const next: CoverBlock['image'] = { ...fallback };
   if (typeof raw.src === 'string') {
@@ -174,6 +127,8 @@ function sanitizeBlock(raw: unknown): CoverBlock {
     }
   }
 
+  const responsive = sanitizeResponsiveBoxes(candidate.responsive);
+
   return {
     id: crypto.randomUUID(),
     type: 'cover',
@@ -191,8 +146,7 @@ function sanitizeBlock(raw: unknown): CoverBlock {
         ? candidate.showImage
         : fallback.showImage,
     content,
-    offsets: sanitizeOffsets(candidate.offsets),
-    sizes: sanitizeSizes(candidate.sizes),
+    responsive,
     image: sanitizeImage(candidate.image, fallback.image),
     hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
   };

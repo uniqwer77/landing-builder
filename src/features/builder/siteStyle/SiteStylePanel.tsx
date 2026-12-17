@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import {
   clampBorderRadius,
@@ -25,13 +25,6 @@ interface HexColorFieldProps {
 function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFieldProps) {
   const [draft, setDraft] = useState(value);
   const [focused, setFocused] = useState(false);
-  const skipCommitOnBlurRef = useRef(false);
-
-  useEffect(() => {
-    if (!focused) {
-      setDraft(value);
-    }
-  }, [value, focused]);
 
   const commitDraft = (raw: string) => {
     if (isValidHexColor(raw)) {
@@ -57,7 +50,6 @@ function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFiel
           spellCheck={false}
           autoComplete="off"
           onFocus={() => {
-            skipCommitOnBlurRef.current = false;
             setDraft(value);
             setFocused(true);
           }}
@@ -71,19 +63,13 @@ function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFiel
           }}
           onBlur={() => {
             setFocused(false);
-            if (skipCommitOnBlurRef.current) {
-              skipCommitOnBlurRef.current = false;
-              return;
-            }
             commitDraft(draft);
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               commitDraft(draft);
-              skipCommitOnBlurRef.current = true;
               (e.target as HTMLInputElement).blur();
             } else if (e.key === 'Escape') {
-              skipCommitOnBlurRef.current = true;
               setDraft(value);
               (e.target as HTMLInputElement).blur();
             }
@@ -120,13 +106,6 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
   const [draft, setDraft] = useState(String(value));
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const skipCommitOnBlurRef = useRef(false);
-
-  useEffect(() => {
-    if (!focused) {
-      setDraft(String(value));
-    }
-  }, [value, focused]);
 
   const commitDraft = (rawDigits: string) => {
     if (rawDigits === '') {
@@ -136,12 +115,6 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
     const clamped = clampBorderRadius(Number.parseInt(rawDigits, 10));
     onChange(clamped);
     setDraft(String(clamped));
-  };
-
-  const applyStep = (delta: number) => {
-    const next = clampBorderRadius(value + delta);
-    onChange(next);
-    setDraft(String(next));
   };
 
   const displayDigits = focused ? draft : String(value);
@@ -177,7 +150,6 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
               value={displayDigits}
               autoComplete="off"
               onFocus={() => {
-                skipCommitOnBlurRef.current = false;
                 setDraft(String(value));
                 setFocused(true);
               }}
@@ -191,23 +163,19 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
               }}
               onBlur={() => {
                 setFocused(false);
-                if (skipCommitOnBlurRef.current) {
-                  skipCommitOnBlurRef.current = false;
-                  return;
-                }
                 commitDraft(draft);
               }}
               onKeyDown={(e) => {
                 if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                   e.preventDefault();
                   const delta = (e.shiftKey ? 4 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
-                  applyStep(delta);
+                  const next = clampBorderRadius(value + delta);
+                  onChange(next);
+                  setDraft(String(next));
                 } else if (e.key === 'Enter') {
                   commitDraft(draft);
-                  skipCommitOnBlurRef.current = true;
                   (e.target as HTMLInputElement).blur();
                 } else if (e.key === 'Escape') {
-                  skipCommitOnBlurRef.current = true;
                   setDraft(String(value));
                   (e.target as HTMLInputElement).blur();
                 }
@@ -225,7 +193,7 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
             aria-label="Уменьшить скругление"
             disabled={value <= MIN_BORDER_RADIUS}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => applyStep(-2)}
+            onClick={() => onChange(clampBorderRadius(value - 2))}
           >
             −
           </button>
@@ -235,7 +203,7 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
             aria-label="Увеличить скругление"
             disabled={value >= MAX_BORDER_RADIUS}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => applyStep(2)}
+            onClick={() => onChange(clampBorderRadius(value + 2))}
           >
             +
           </button>
@@ -322,6 +290,14 @@ export function SiteStylePanel() {
           onChange={(backgroundColor, key) => updateSiteStyle({ backgroundColor }, key)}
         />
 
+        <HexColorField
+          id="site-style-text-color"
+          label="Цвет шрифта"
+          value={siteStyle.textColor}
+          coalesceKey="siteStyle:text"
+          onChange={(textColor, key) => updateSiteStyle({ textColor }, key)}
+        />
+
         <p className={styles.hint}>Блоки без собственного цвета берут акцент сайта.</p>
 
         <h3 className={styles.sectionTitle}>Шрифты</h3>
@@ -367,14 +343,6 @@ export function SiteStylePanel() {
             <ChevronDown size={14} className={styles.selectChevron} />
           </div>
         </div>
-
-        <HexColorField
-          id="site-style-text-color"
-          label="Цвет шрифта"
-          value={siteStyle.textColor}
-          coalesceKey="siteStyle:text"
-          onChange={(textColor, key) => updateSiteStyle({ textColor }, key)}
-        />
 
         <div className={styles.fontPreview} aria-label="Пример шрифта">
           <p

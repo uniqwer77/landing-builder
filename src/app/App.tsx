@@ -3,6 +3,7 @@ import { CoverSettingsPanel } from '../features/builder/blocks/cover/CoverSettin
 import { Canvas } from '../features/builder/components/Canvas';
 import { TopBar } from '../features/builder/components/TopBar';
 import { LeftSidebar } from '../features/builder/leftSidebar/LeftSidebar';
+import { LandingPreview } from '../features/builder/preview/LandingPreview';
 import { SiteStylePanel } from '../features/builder/siteStyle/SiteStylePanel';
 import { useBuilderStore } from '../features/builder/store/builderStore';
 import { MyLandingsScreen, useLandingsStore } from '../features/landings';
@@ -10,7 +11,14 @@ import styles from './app.module.css';
 
 export default function App() {
   const activeLandingId = useLandingsStore((s) => s.activeLandingId);
+  const activeLandingTitle = useLandingsStore(
+    (s) => s.landings.find((item) => item.id === s.activeLandingId)?.title ?? 'Лендинг',
+  );
   const siteStyleOpen = useBuilderStore((s) => s.siteStyleOpen);
+  const preview = useBuilderStore((s) => s.preview);
+  const blocks = useBuilderStore((s) => s.blocks);
+  const siteStyle = useBuilderStore((s) => s.siteStyle);
+  const setPreview = useBuilderStore((s) => s.setPreview);
 
   // Автоматический импорт при переходе по шаринг-ссылке (#import=LB1:...)
   useEffect(() => {
@@ -20,7 +28,7 @@ export default function App() {
       try {
         useLandingsStore.getState().importLandingFromCode(hash, true);
       } catch {
-        // Игнорируем битый хэш, оставаясь на текущей странице
+        // Игнорируем битый хэш, оставаясь на главной странице
       } finally {
         window.history.replaceState(null, '', `${pathname}${search}`);
       }
@@ -62,9 +70,15 @@ export default function App() {
     if (!activeLandingId) return;
 
     const onKey = (e: KeyboardEvent) => {
+      if (useBuilderStore.getState().preview) return;
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
         return;
       }
       const { undo, redo } = useBuilderStore.getState();
@@ -83,15 +97,26 @@ export default function App() {
   }
 
   return (
-    <div className={styles.app}>
-      <TopBar />
-      <div className={styles.body}>
-        <LeftSidebar />
-        <main className={styles.stage}>
-          <Canvas />
-        </main>
-        {siteStyleOpen ? <SiteStylePanel /> : <CoverSettingsPanel />}
+    <>
+      <div className={styles.app} inert={preview || undefined}>
+        <TopBar />
+        <div className={styles.body}>
+          <LeftSidebar />
+          <main className={styles.stage}>
+            <Canvas />
+          </main>
+          {siteStyleOpen ? <SiteStylePanel /> : <CoverSettingsPanel />}
+        </div>
       </div>
-    </div>
+
+      {preview && (
+        <LandingPreview
+          title={activeLandingTitle}
+          blocks={blocks}
+          siteStyle={siteStyle}
+          onClose={() => setPreview(false)}
+        />
+      )}
+    </>
   );
 }

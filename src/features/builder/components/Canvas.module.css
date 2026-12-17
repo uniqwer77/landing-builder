@@ -1,14 +1,32 @@
+.canvasViewport {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 100%;
+  width: fit-content;
+  min-height: 100%;
+  padding: 20px;
+}
+
+.scaleTrack {
+  position: relative;
+  flex-shrink: 0;
+}
+
 .siteRoot {
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  background: var(--site-bg, #141418);
-  color: var(--site-page-fg, #ffffff);
+  container-type: inline-size;
+  background: var(--site-bg, #ffffff);
+  color: var(--site-page-fg, #141418);
   font-family: var(--site-font-body, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  box-shadow:
+    0 10px 32px rgba(20, 20, 32, 0.08),
+    0 1px 3px rgba(20, 20, 32, 0.05);
+  transform-origin: top left;
 }
 
 .siteRootEmpty {
-  height: 100%;
+  display: grid;
+  min-height: 560px;
 }
 
 .siteRoot :where(h1, h2, h3, h4, h5, h6, [data-site-heading]) {
@@ -22,15 +40,16 @@
 .empty {
   display: grid;
   place-items: center;
-  height: 100%;
+  min-height: 560px;
+  padding: 24px;
 }
 
 .empty button {
   padding: 14px 22px;
   border: 0;
   border-radius: var(--site-radius, 12px);
-  background: var(--site-page-accent, var(--site-accent, #7c3aed));
-  color: var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff));
+  background: var(--site-accent, #7c3aed);
+  color: var(--site-accent-contrast, #ffffff);
   font-family: var(--site-font-body, inherit);
   font-weight: 700;
   cursor: pointer;
