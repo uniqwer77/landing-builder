@@ -25,6 +25,7 @@ interface HexColorFieldProps {
 function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFieldProps) {
   const [draft, setDraft] = useState(value);
   const [focused, setFocused] = useState(false);
+  const skipCommitOnBlurRef = useRef(false);
 
   const commitDraft = (raw: string) => {
     if (isValidHexColor(raw)) {
@@ -50,6 +51,7 @@ function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFiel
           spellCheck={false}
           autoComplete="off"
           onFocus={() => {
+            skipCommitOnBlurRef.current = false;
             setDraft(value);
             setFocused(true);
           }}
@@ -63,13 +65,19 @@ function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFiel
           }}
           onBlur={() => {
             setFocused(false);
+            if (skipCommitOnBlurRef.current) {
+              skipCommitOnBlurRef.current = false;
+              return;
+            }
             commitDraft(draft);
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               commitDraft(draft);
+              skipCommitOnBlurRef.current = true;
               (e.target as HTMLInputElement).blur();
             } else if (e.key === 'Escape') {
+              skipCommitOnBlurRef.current = true;
               setDraft(value);
               (e.target as HTMLInputElement).blur();
             }
@@ -106,6 +114,7 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
   const [draft, setDraft] = useState(String(value));
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const skipCommitOnBlurRef = useRef(false);
 
   const commitDraft = (rawDigits: string) => {
     if (rawDigits === '') {
@@ -150,6 +159,7 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
               value={displayDigits}
               autoComplete="off"
               onFocus={() => {
+                skipCommitOnBlurRef.current = false;
                 setDraft(String(value));
                 setFocused(true);
               }}
@@ -163,6 +173,10 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
               }}
               onBlur={() => {
                 setFocused(false);
+                if (skipCommitOnBlurRef.current) {
+                  skipCommitOnBlurRef.current = false;
+                  return;
+                }
                 commitDraft(draft);
               }}
               onKeyDown={(e) => {
@@ -174,8 +188,10 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
                   setDraft(String(next));
                 } else if (e.key === 'Enter') {
                   commitDraft(draft);
+                  skipCommitOnBlurRef.current = true;
                   (e.target as HTMLInputElement).blur();
                 } else if (e.key === 'Escape') {
+                  skipCommitOnBlurRef.current = true;
                   setDraft(String(value));
                   (e.target as HTMLInputElement).blur();
                 }

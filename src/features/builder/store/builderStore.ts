@@ -8,7 +8,12 @@ import {
   resetDeviceBoxes,
   setElementBoxForDevice,
 } from '../../../../core/responsive';
-import { DEFAULT_SITE_STYLE, sanitizeSiteStyle } from '../../../../core/siteStyle';
+import {
+  DEFAULT_SITE_STYLE,
+  getDefaultTextColor,
+  normalizeHexColor,
+  sanitizeSiteStyle,
+} from '../../../../core/siteStyle';
 import type {
   AnyElementId,
   AnyTextId,
@@ -178,7 +183,21 @@ export const useBuilderStore = create<BuilderState>()(
       updateSiteStyle: (patch, coalesceKey) =>
         set(
           (s) => {
-            const nextStyle = sanitizeSiteStyle({ ...s.siteStyle, ...patch }, s.siteStyle);
+            const merged: Partial<SiteStyle> = { ...s.siteStyle, ...patch };
+            // При смене фона на противоположный (тёмный ↔ светлый) автоматически
+            // подбираем цвет текста, если пользователь его ещё не переопределял.
+            if (patch.backgroundColor !== undefined && patch.textColor === undefined) {
+              const nextBg = normalizeHexColor(patch.backgroundColor, s.siteStyle.backgroundColor);
+              const prevAutoText = getDefaultTextColor(s.siteStyle.backgroundColor);
+              const nextAutoText = getDefaultTextColor(nextBg);
+              if (
+                prevAutoText !== nextAutoText &&
+                s.siteStyle.textColor.toUpperCase() === prevAutoText
+              ) {
+                merged.textColor = nextAutoText;
+              }
+            }
+            const nextStyle = sanitizeSiteStyle(merged, s.siteStyle);
             if (sameSiteStyle(s.siteStyle, nextStyle)) return s;
             return commit(s, { siteStyle: nextStyle }, {}, coalesceKey);
           },
