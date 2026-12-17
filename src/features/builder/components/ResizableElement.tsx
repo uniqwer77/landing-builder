@@ -1,12 +1,12 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Rnd } from 'react-rnd';
-import type { ElementBox, ElementId, Offset, Size } from '../../../../core/types';
+import type { AnyElementId, ElementBox, Offset, Size } from '../../../../core/types';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './ResizableElement.module.css';
 
 interface Props {
   viewportKey?: string;
-  elementId?: ElementId;
+  elementId?: AnyElementId;
   offset?: Offset;
   size?: Size;
   disabled?: boolean;

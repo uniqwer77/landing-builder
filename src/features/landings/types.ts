@@ -1,4 +1,4 @@
-import type { CoverBlock, SiteStyle } from '../../../core/types';
+import type { LandingBlock, SiteStyle } from '../../../core/types';
 
 export type LandingKind = 'course' | 'event' | 'school' | 'catalog';
 
@@ -17,7 +17,7 @@ export interface LandingRecord {
   id: string;
   kind: LandingKind;
   title: string;
-  blocks: CoverBlock[];
+  blocks: LandingBlock[];
   siteStyle?: SiteStyle;
   updatedAt: number;
 }

@@ -1,9 +1,13 @@
 import type {
+  AnyElementId,
   CoverBlock,
   DeviceBoxMap,
   DeviceMode,
   ElementBox,
   ElementId,
+  LandingBlock,
+  LeadFormBlock,
+  LeadFormElementId,
   Offset,
   ResponsiveBoxes,
   Size,
@@ -29,6 +33,16 @@ export const ELEMENT_IDS: readonly ElementId[] = [
 
 const ELEMENT_ID_SET = new Set<string>(ELEMENT_IDS);
 
+export const LEAD_FORM_ELEMENT_IDS: readonly LeadFormElementId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'perks',
+  'formCard',
+] as const;
+
+const LEAD_FORM_ELEMENT_ID_SET = new Set<string>(LEAD_FORM_ELEMENT_IDS);
+
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
 }
@@ -41,12 +55,15 @@ export function createEmptyResponsiveBoxes(): Record<DeviceMode, DeviceBoxMap> {
   };
 }
 
-export function sanitizeOffsetMap(raw: unknown): Partial<Record<ElementId, Offset>> {
-  const result: Partial<Record<ElementId, Offset>> = {};
+function sanitizeOffsetsBy(
+  raw: unknown,
+  accepts: (key: string) => boolean,
+): Partial<Record<string, Offset>> {
+  const result: Partial<Record<string, Offset>> = {};
   if (!raw || typeof raw !== 'object') return result;
 
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (!ELEMENT_ID_SET.has(key) || !value || typeof value !== 'object') continue;
+    if (!accepts(key) || !value || typeof value !== 'object') continue;
     const obj = value as Record<string, unknown>;
     if (
       typeof obj.x === 'number' &&
@@ -54,19 +71,22 @@ export function sanitizeOffsetMap(raw: unknown): Partial<Record<ElementId, Offse
       typeof obj.y === 'number' &&
       Number.isFinite(obj.y)
     ) {
-      result[key as ElementId] = { x: Math.round(obj.x), y: Math.round(obj.y) };
+      result[key] = { x: Math.round(obj.x), y: Math.round(obj.y) };
     }
   }
 
   return result;
 }
 
-export function sanitizeSizeMap(raw: unknown): Partial<Record<ElementId, Size>> {
-  const result: Partial<Record<ElementId, Size>> = {};
+function sanitizeSizesBy(
+  raw: unknown,
+  accepts: (key: string) => boolean,
+): Partial<Record<string, Size>> {
+  const result: Partial<Record<string, Size>> = {};
   if (!raw || typeof raw !== 'object') return result;
 
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (!ELEMENT_ID_SET.has(key) || !value || typeof value !== 'object') continue;
+    if (!accepts(key) || !value || typeof value !== 'object') continue;
     const obj = value as Record<string, unknown>;
     if (
       typeof obj.width === 'number' &&
@@ -76,7 +96,7 @@ export function sanitizeSizeMap(raw: unknown): Partial<Record<ElementId, Size>> 
       Number.isFinite(obj.height) &&
       obj.height > 0
     ) {
-      result[key as ElementId] = {
+      result[key] = {
         width: Math.max(1, Math.round(obj.width)),
         height: Math.max(1, Math.round(obj.height)),
       };
@@ -84,6 +104,32 @@ export function sanitizeSizeMap(raw: unknown): Partial<Record<ElementId, Size>> 
   }
 
   return result;
+}
+
+export function sanitizeOffsetMap(raw: unknown): Partial<Record<ElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => ELEMENT_ID_SET.has(key)) as Partial<
+    Record<ElementId, Offset>
+  >;
+}
+
+export function sanitizeSizeMap(raw: unknown): Partial<Record<ElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => ELEMENT_ID_SET.has(key)) as Partial<
+    Record<ElementId, Size>
+  >;
+}
+
+export function sanitizeLeadFormOffsetMap(
+  raw: unknown,
+): Partial<Record<LeadFormElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => LEAD_FORM_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<LeadFormElementId, Offset>
+  >;
+}
+
+export function sanitizeLeadFormSizeMap(raw: unknown): Partial<Record<LeadFormElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => LEAD_FORM_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<LeadFormElementId, Size>
+  >;
 }
 
 /**
@@ -123,17 +169,19 @@ export function sanitizeResponsiveBoxes(
   };
 }
 
-/**
- * Приводит карту позиций и размеров блока к валидному виду для всех 3 устройств.
- */
-export function normalizeBlockResponsive(block: CoverBlock): CoverBlock {
-  return {
-    ...block,
-    responsive: sanitizeResponsiveBoxes(block.responsive),
-  };
+interface AnyBoxMap {
+  offsets: Partial<Record<AnyElementId, Offset>>;
+  sizes: Partial<Record<AnyElementId, Size>>;
 }
 
-export function getDeviceBoxes(block: CoverBlock, device: DeviceMode): DeviceBoxMap {
+/**
+ * Универсальный доступ к позициям и размерам элементов блока:
+ * у обложки они хранятся по устройствам в `responsive`, у лид-формы — плоско в `offsets`/`sizes`.
+ */
+function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
+  if (block.type === 'leadForm') {
+    return { offsets: block.offsets, sizes: block.sizes };
+  }
   const branch = block.responsive?.[device];
   return {
     offsets: branch?.offsets ?? {},
@@ -141,32 +189,70 @@ export function getDeviceBoxes(block: CoverBlock, device: DeviceMode): DeviceBox
   };
 }
 
+/**
+ * Приводит карту позиций и размеров блока к валидному виду для всех 3 устройств.
+ */
+export function normalizeBlockResponsive(block: CoverBlock): CoverBlock;
+export function normalizeBlockResponsive(block: LeadFormBlock): LeadFormBlock;
+export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
+export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
+  if (block.type === 'leadForm') {
+    return {
+      ...block,
+      offsets: sanitizeLeadFormOffsetMap(block.offsets),
+      sizes: sanitizeLeadFormSizeMap(block.sizes),
+    };
+  }
+  return {
+    ...block,
+    responsive: sanitizeResponsiveBoxes(block.responsive),
+  };
+}
+
+export function getDeviceBoxes(block: LandingBlock, device: DeviceMode): DeviceBoxMap {
+  const boxes = getAnyBoxes(block, device);
+  return {
+    offsets: boxes.offsets as DeviceBoxMap['offsets'],
+    sizes: boxes.sizes as DeviceBoxMap['sizes'],
+  };
+}
+
 export function getElementBoxForDevice(
-  block: CoverBlock,
+  block: LandingBlock,
   device: DeviceMode,
-  el: ElementId,
+  el: AnyElementId,
 ): ElementBox {
-  const boxes = getDeviceBoxes(block, device);
+  const boxes = getAnyBoxes(block, device);
   return {
     offset: boxes.offsets[el],
     size: boxes.sizes[el],
   };
 }
 
-export function hasDeviceBoxOverrides(block: CoverBlock, device: DeviceMode): boolean {
-  const boxes = getDeviceBoxes(block, device);
+export function hasDeviceBoxOverrides(block: LandingBlock, device: DeviceMode): boolean {
+  const boxes = getAnyBoxes(block, device);
   return Object.keys(boxes.offsets).length > 0 || Object.keys(boxes.sizes).length > 0;
 }
 
 export function setElementBoxForDevice(
-  block: CoverBlock,
+  block: LandingBlock,
   device: DeviceMode,
-  el: ElementId,
+  el: AnyElementId,
   box: ElementBox,
-): CoverBlock {
+): LandingBlock {
+  if (block.type === 'leadForm') {
+    const key = el as LeadFormElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
+  const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
-  const nextOffsets = box.offset ? { ...current.offsets, [el]: box.offset } : current.offsets;
-  const nextSizes = box.size ? { ...current.sizes, [el]: box.size } : current.sizes;
+  const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
+  const nextSizes = box.size ? { ...current.sizes, [element]: box.size } : current.sizes;
   const nextDeviceMap: DeviceBoxMap = {
     offsets: nextOffsets,
     sizes: nextSizes,
@@ -185,7 +271,11 @@ export function setElementBoxForDevice(
   };
 }
 
-export function resetDeviceBoxes(block: CoverBlock, device: DeviceMode): CoverBlock {
+export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): LandingBlock {
+  if (block.type === 'leadForm') {
+    return { ...block, offsets: {}, sizes: {} };
+  }
+
   const empty = createEmptyDeviceBoxMap();
   const baseResponsive: ResponsiveBoxes = {
     desktop: getDeviceBoxes(block, 'desktop'),

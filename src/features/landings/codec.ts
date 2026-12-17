@@ -1,7 +1,23 @@
 import { createCover } from '../../../core/coverDefaults';
 import { sanitizeResponsiveBoxes } from '../../../core/responsive';
+import { createLeadForm } from '../../../core/leadFormDefaults';
 import { sanitizeSiteStyle } from '../../../core/siteStyle';
-import type { CoverBlock, Layout, SiteStyle, Spacing, TextId, Theme } from '../../../core/types';
+import type {
+  CoverBlock,
+  LandingBlock,
+  Layout,
+  LeadFormBlock,
+  LeadFormConsent,
+  LeadFormField,
+  LeadFormFieldType,
+  LeadFormLayout,
+  LeadFormTextId,
+  LeadFormTheme,
+  SiteStyle,
+  Spacing,
+  TextId,
+  Theme,
+} from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
 import type { LandingKind, LandingRecord } from './types';
 
@@ -10,6 +26,10 @@ const VALID_KINDS: LandingKind[] = ['course', 'event', 'school', 'catalog'];
 const VALID_LAYOUTS: Layout[] = ['split', 'center'];
 const VALID_THEMES: Theme[] = ['dark', 'light'];
 const VALID_SPACINGS: Spacing[] = ['compact', 'normal', 'spacious'];
+const VALID_LF_LAYOUTS: LeadFormLayout[] = ['split', 'card'];
+const VALID_LF_THEMES: LeadFormTheme[] = ['dark', 'light', 'accent'];
+const VALID_LF_FIELD_TYPES: LeadFormFieldType[] = ['name', 'phone', 'email', 'text', 'textarea'];
+
 const TEXT_KEYS: TextId[] = [
   'eyebrow',
   'title',
@@ -44,12 +64,22 @@ function sanitizeImage(raw: unknown, fallback: CoverBlock['image']): CoverBlock[
   return next;
 }
 
+const LF_TEXT_KEYS: LeadFormTextId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'formTitle',
+  'formSubtitle',
+  'submitButton',
+  'privacyNote',
+];
+
 export interface ExportedLandingJson {
   app: 'lp-editor';
   version: 1;
   name: string;
   type: LandingKind;
-  blocks: CoverBlock[];
+  blocks: LandingBlock[];
   siteStyle?: SiteStyle;
 }
 
@@ -110,11 +140,128 @@ export function buildLandingShareUrl(
   return `${base}#import=${code}`;
 }
 
-function sanitizeBlock(raw: unknown): CoverBlock {
-  const fallback = createCover();
-  if (!raw || typeof raw !== 'object') return fallback;
+function sanitizeLeadFormFields(raw: unknown, fallback: LeadFormField[]): LeadFormField[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: LeadFormField[] = [];
 
-  const candidate = raw as Record<string, unknown>;
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const type: LeadFormFieldType = VALID_LF_FIELD_TYPES.includes(obj.type as LeadFormFieldType)
+      ? (obj.type as LeadFormFieldType)
+      : 'text';
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `field-${crypto.randomUUID().slice(0, 8)}`,
+      type,
+      label: typeof obj.label === 'string' ? obj.label : 'Поле',
+      placeholder: typeof obj.placeholder === 'string' ? obj.placeholder : '',
+      required: typeof obj.required === 'boolean' ? obj.required : false,
+      enabled: typeof obj.enabled === 'boolean' ? obj.enabled : true,
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeLeadFormConsents(raw: unknown, fallback: LeadFormConsent[]): LeadFormConsent[] {
+  if (!Array.isArray(raw)) return fallback;
+  const sanitized: LeadFormConsent[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `consent-${crypto.randomUUID().slice(0, 8)}`,
+      text: typeof obj.text === 'string' ? obj.text : '',
+      linkText: typeof obj.linkText === 'string' ? obj.linkText : '',
+      linkHref: typeof obj.linkHref === 'string' ? obj.linkHref : '#',
+      required: typeof obj.required === 'boolean' ? obj.required : false,
+      enabled: typeof obj.enabled === 'boolean' ? obj.enabled : true,
+      defaultChecked: typeof obj.defaultChecked === 'boolean' ? obj.defaultChecked : false,
+    });
+  }
+
+  return sanitized;
+}
+
+function sanitizeLeadFormBlock(candidate: Record<string, unknown>): LeadFormBlock {
+  const fallback = createLeadForm();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of LF_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const perks = Array.isArray(candidate.perks)
+    ? candidate.perks.filter((item): item is string => typeof item === 'string')
+    : fallback.perks;
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'leadForm',
+    layout: VALID_LF_LAYOUTS.includes(candidate.layout as LeadFormLayout)
+      ? (candidate.layout as LeadFormLayout)
+      : fallback.layout,
+    theme: VALID_LF_THEMES.includes(candidate.theme as LeadFormTheme)
+      ? (candidate.theme as LeadFormTheme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    showEyebrow:
+      typeof candidate.showEyebrow === 'boolean'
+        ? candidate.showEyebrow
+        : fallback.showEyebrow,
+    showPerks:
+      typeof candidate.showPerks === 'boolean'
+        ? candidate.showPerks
+        : fallback.showPerks,
+    showPrivacyNote:
+      typeof candidate.showPrivacyNote === 'boolean'
+        ? candidate.showPrivacyNote
+        : fallback.showPrivacyNote,
+    content,
+    perks,
+    fields: sanitizeLeadFormFields(candidate.fields, fallback.fields),
+    consents: sanitizeLeadFormConsents(candidate.consents, fallback.consents),
+    successTitle:
+      typeof candidate.successTitle === 'string'
+        ? candidate.successTitle
+        : fallback.successTitle,
+    successMessage:
+      typeof candidate.successMessage === 'string'
+        ? candidate.successMessage
+        : fallback.successMessage,
+    redirectUrl:
+      typeof candidate.redirectUrl === 'string'
+        ? candidate.redirectUrl
+        : fallback.redirectUrl,
+    offsets:
+      candidate.offsets && typeof candidate.offsets === 'object'
+        ? (structuredClone(candidate.offsets) as LeadFormBlock['offsets'])
+        : {},
+    sizes:
+      candidate.sizes && typeof candidate.sizes === 'object'
+        ? (structuredClone(candidate.sizes) as LeadFormBlock['sizes'])
+        : {},
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
+function sanitizeCoverBlock(candidate: Record<string, unknown>): CoverBlock {
+  const fallback = createCover();
   const rawContent =
     candidate.content && typeof candidate.content === 'object'
       ? (candidate.content as Record<string, unknown>)
@@ -152,6 +299,15 @@ function sanitizeBlock(raw: unknown): CoverBlock {
   };
 }
 
+function sanitizeBlock(raw: unknown): LandingBlock {
+  if (!raw || typeof raw !== 'object') return createCover();
+  const candidate = raw as Record<string, unknown>;
+  if (candidate.type === 'leadForm') {
+    return sanitizeLeadFormBlock(candidate);
+  }
+  return sanitizeCoverBlock(candidate);
+}
+
 function extractPayloadString(input: string): string {
   const trimmed = input.trim();
   if (!trimmed) {
@@ -186,7 +342,7 @@ function extractPayloadString(input: string): string {
 export function decodeLandingCode(rawInput: string): {
   kind: LandingKind;
   title: string;
-  blocks: CoverBlock[];
+  blocks: LandingBlock[];
   siteStyle: SiteStyle;
 } {
   const jsonText = extractPayloadString(rawInput);
@@ -215,7 +371,10 @@ export function decodeLandingCode(rawInput: string): {
   const obj = parsed as Record<string, unknown>;
 
   // Поддержка импорта одного отдельного блока
-  if (!Array.isArray(obj.blocks) && (obj.type === 'cover' || obj.content)) {
+  if (
+    !Array.isArray(obj.blocks) &&
+    (obj.type === 'cover' || obj.type === 'leadForm' || obj.content)
+  ) {
     return {
       kind: 'course',
       title:

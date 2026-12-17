@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { cx } from '../../../../core/cx';
 import { buildSiteStyleVars } from '../../../../core/siteStyle';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
+import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -95,7 +96,11 @@ export function Canvas() {
               {blocks.map((block, i) => (
                 <Fragment key={block.id}>
                   <DropSlot index={i} />
-                  <CoverBlockView block={block} index={i} total={blocks.length} />
+                  {block.type === 'leadForm' ? (
+                    <LeadFormBlockView block={block} index={i} total={blocks.length} />
+                  ) : (
+                    <CoverBlockView block={block} index={i} total={blocks.length} />
+                  )}
                 </Fragment>
               ))}
               <DropSlot index={blocks.length} />

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { sanitizeSiteStyle } from '../../../../core/siteStyle';
-import type { CoverBlock, SiteStyle } from '../../../../core/types';
+import type { LandingBlock, SiteStyle } from '../../../../core/types';
 import { useBuilderStore } from '../../builder/store/builderStore';
 import { decodeLandingCode } from '../codec';
 import { createDefaultSiteStyle, createSeedLandings, createStarterBlocks } from '../mockLandings';
@@ -26,10 +26,10 @@ interface LandingsState {
   restoreDeletedLanding: () => void;
   clearDeletedSnapshot: () => void;
   renameLanding: (id: string, title: string) => void;
-  syncActiveLandingBlocks: (blocks: CoverBlock[], siteStyle?: SiteStyle) => void;
+  syncActiveLandingBlocks: (blocks: LandingBlock[], siteStyle?: SiteStyle) => void;
 }
 
-function cloneBlocksWithFreshIds(blocks: CoverBlock[]): CoverBlock[] {
+function cloneBlocksWithFreshIds(blocks: LandingBlock[]): LandingBlock[] {
   return blocks.map((b) => ({
     ...structuredClone(b),
     id: crypto.randomUUID(),

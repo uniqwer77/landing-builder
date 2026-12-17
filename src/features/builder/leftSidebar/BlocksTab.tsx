@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import { CATALOG } from './catalog';
+import { CATALOG, type BlockType } from './catalog';
 import { startDrag, endDrag } from '../dnd/dnd';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './LeftSidebar.module.css';
+
+const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set(['cover', 'leadForm']);
 
 export function BlocksTab() {
   const addBlock = useBuilderStore((s) => s.addBlock);
@@ -42,7 +44,7 @@ export function BlocksTab() {
           {!collapsed[category] && (
             <div className={styles.grid}>
               {items.map(({ type, title, hint, icon: Icon }) => {
-                const isDisabled = type !== 'cover';
+                const isDisabled = !ENABLED_BLOCK_TYPES.has(type);
                 return (
                   <div
                     key={type}

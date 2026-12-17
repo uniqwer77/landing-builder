@@ -1,13 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CoverSection } from '../../../../core/CoverSection';
+import { LeadFormSection } from '../../../../core/LeadFormSection';
 import coverCss from '../../../../core/cover.css?inline';
 import { DEVICE_WIDTHS, normalizeBlockResponsive } from '../../../../core/responsive';
+import leadFormCss from '../../../../core/leadForm.css?inline';
+import { LEAD_FORM_INLINE_SCRIPT } from '../../../../core/leadFormRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
-import type { CoverBlock, SiteStyle } from '../../../../core/types';
+import type { LandingBlock, SiteStyle } from '../../../../core/types';
 
 export interface LandingBuildPayload {
   title: string;
-  blocks: CoverBlock[];
+  blocks: LandingBlock[];
   siteStyle: SiteStyle;
 }
 
@@ -35,7 +38,6 @@ function escapeHtml(value: string): string {
  * используя только рантайм-ядро (`core/`) без редакторских обёрток (Tiptap, react-rnd, тулбаров).
  */
 export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBuildResult {
-  // Имитация JSON-сериализации при отправке состояния редактора на бэкенд
   const payload = JSON.parse(JSON.stringify(rawPayload)) as LandingBuildPayload;
   const safeStyle = sanitizeSiteStyle(payload.siteStyle);
   const visibleBlocks = payload.blocks
@@ -52,9 +54,13 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
     visibleBlocks.length > 0
       ? renderToStaticMarkup(
           <main className="lp-site">
-            {visibleBlocks.map((block) => (
-              <CoverSection key={block.id} block={block} />
-            ))}
+            {visibleBlocks.map((block) =>
+              block.type === 'leadForm' ? (
+                <LeadFormSection key={block.id} block={block} />
+              ) : (
+                <CoverSection key={block.id} block={block} />
+              ),
+            )}
           </main>,
         )
       : renderToStaticMarkup(
@@ -140,6 +146,7 @@ html, body {
   opacity: 0.72;
 }
 ${coverCss}
+${leadFormCss}
     </style>
   </head>
   <body>
@@ -179,6 +186,7 @@ ${coverCss}
           }
         });
       })();
+      ${LEAD_FORM_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

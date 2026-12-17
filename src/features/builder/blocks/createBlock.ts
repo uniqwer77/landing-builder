@@ -1,11 +1,13 @@
 import { createCover } from '../../../../core/coverDefaults';
-import type { CoverBlock } from '../../../../core/types';
+import { createLeadForm } from '../../../../core/leadFormDefaults';
+import type { LandingBlock } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
-export function createBlock(type: BlockType): CoverBlock {
+export function createBlock(type: BlockType): LandingBlock {
   switch (type) {
+    case 'leadForm':
+      return createLeadForm();
     case 'cover':
-      return createCover();
     default:
       return createCover();
   }
