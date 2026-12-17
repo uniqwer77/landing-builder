@@ -20,6 +20,11 @@ export interface LandingRecord {
   blocks: LandingBlock[];
   siteStyle?: SiteStyle;
   updatedAt: number;
+  /** Поля бэкенда — появляются после POST /api/landings. */
+  serverId?: string;
+  slug?: string;
+  revision?: number;
+  publishedRevision?: number | null;
 }
 
 export interface LandingPreviewData {

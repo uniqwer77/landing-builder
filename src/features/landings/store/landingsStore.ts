@@ -2,9 +2,11 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { sanitizeSiteStyle } from '../../../../core/siteStyle';
 import type { LandingBlock, SiteStyle } from '../../../../core/types';
+import { createLanding as createLandingOnServer } from '../../../api/landings';
 import { useBuilderStore } from '../../builder/store/builderStore';
-import { decodeLandingCode } from '../codec';
+import { decodeLandingCode, toLandingDocument } from '../codec';
 import { createDefaultSiteStyle, createSeedLandings, createStarterBlocks } from '../mockLandings';
+import { buildLandingSlug } from '../slug';
 import type { LandingKind, LandingRecord } from '../types';
 
 interface DeletedSnapshot {
@@ -92,10 +94,12 @@ export const useLandingsStore = create<LandingsState>()(
       createLanding: ({ kind, title, openInBuilder = true }) => {
         const trimmedTitle = title.trim() || 'Новый лендинг';
         const siteStyle = createDefaultSiteStyle(kind);
+        const slug = buildLandingSlug(trimmedTitle);
         const newLanding: LandingRecord = {
           id: crypto.randomUUID(),
           kind,
           title: trimmedTitle,
+          slug,
           blocks: createStarterBlocks(kind, trimmedTitle),
           siteStyle,
           updatedAt: Date.now(),
@@ -111,6 +115,32 @@ export const useLandingsStore = create<LandingsState>()(
             .getState()
             .loadLanding(structuredClone(newLanding.blocks), structuredClone(siteStyle));
         }
+
+        void createLandingOnServer({
+          slug,
+          content: toLandingDocument(newLanding),
+        })
+          .then((draft) => {
+            set((s) => ({
+              landings: s.landings.map((item) =>
+                item.id === newLanding.id
+                  ? {
+                      ...item,
+                      serverId: draft.id,
+                      slug: draft.slug,
+                      revision: draft.revision,
+                      publishedRevision: draft.publishedRevision,
+                    }
+                  : item,
+              ),
+            }));
+          })
+          .catch((error: unknown) => {
+            console.warn(
+              'POST /api/landings недоступен, лендинг сохранён только локально:',
+              error,
+            );
+          });
 
         return newLanding;
       },
