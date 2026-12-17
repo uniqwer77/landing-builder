@@ -26,6 +26,7 @@ import type {
   Theme,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
+import type { LandingContent } from '../../api/types';
 import type { LandingKind, LandingRecord } from './types';
 
 const CODE_PREFIX = 'LB1:';
@@ -120,10 +121,10 @@ function base64UrlToUtf8(b64url: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-export function formatLandingExportJson(
+export function toLandingExportPayload(
   landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks' | 'siteStyle'>,
-): string {
-  const payload: ExportedLandingJson = {
+): ExportedLandingJson {
+  return {
     app: 'lp-editor',
     version: 1,
     name: landing.title,
@@ -131,21 +132,55 @@ export function formatLandingExportJson(
     blocks: landing.blocks,
     ...(landing.siteStyle ? { siteStyle: landing.siteStyle } : {}),
   };
-  return JSON.stringify(payload, null, 2);
+}
+
+export function formatLandingExportJson(
+  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks' | 'siteStyle'>,
+): string {
+  return JSON.stringify(toLandingExportPayload(landing), null, 2);
+}
+
+const SERVER_LANDING_TYPES: Record<LandingKind, string> = {
+  course: 'course',
+  event: 'event',
+  school: 'school',
+  catalog: 'group',
+};
+
+const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
+  cover: 'hero',
+  leadForm: 'promo',
+  pricing: 'promo',
+};
+
+/** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
+export function toLandingDocument(
+  landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks' | 'siteStyle'>,
+): LandingContent {
+  return {
+    name: landing.title,
+    type: SERVER_LANDING_TYPES[landing.kind],
+    theme: landing.siteStyle ? { ...landing.siteStyle } : {},
+    schemaVersion: 1,
+    blocks: landing.blocks.map((block) => {
+      const props: Record<string, unknown> = { ...block, editorType: block.type };
+      delete props.id;
+      delete props.type;
+      delete props.hidden;
+      return {
+        id: block.id,
+        type: SERVER_BLOCK_TYPES[block.type],
+        props,
+        hidden: block.hidden,
+      };
+    }),
+  };
 }
 
 export function encodeLandingCode(
   landing: Pick<LandingRecord, 'kind' | 'title' | 'blocks' | 'siteStyle'>,
 ): string {
-  const payload: ExportedLandingJson = {
-    app: 'lp-editor',
-    version: 1,
-    name: landing.title,
-    type: landing.kind,
-    blocks: landing.blocks,
-    ...(landing.siteStyle ? { siteStyle: landing.siteStyle } : {}),
-  };
-  return `${CODE_PREFIX}${utf8ToBase64Url(JSON.stringify(payload))}`;
+  return `${CODE_PREFIX}${utf8ToBase64Url(JSON.stringify(toLandingExportPayload(landing)))}`;
 }
 
 export function buildLandingShareUrl(
