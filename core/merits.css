@@ -1,0 +1,537 @@
+/* Стили блока «Заслуги · «Кстати»». Общие для редактора и опубликованной страницы. */
+
+.merits-block {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--merits-bg);
+  color: var(--merits-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --merits-bg: var(--site-bg, #ffffff);
+  --merits-fg: var(--site-page-fg, #17171c);
+  --merits-muted: var(--site-page-muted, #5a5a66);
+  --merits-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --merits-accent-fg: var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff));
+  --merits-surface: color-mix(in srgb, var(--merits-fg) 6%, var(--merits-bg));
+  --merits-card-bg: var(--site-page-ghost-bg, var(--merits-bg));
+  --merits-border: var(--site-page-ghost-border, color-mix(in srgb, var(--merits-fg) 12%, transparent));
+  --merits-radius: var(--site-radius, 18px);
+}
+
+/* Вертикальные отступы */
+.merits-block[data-spacing='compact'] {
+  --merits-pad-top: 52px;
+  --merits-pad-bottom: 52px;
+}
+
+.merits-block[data-spacing='normal'] {
+  --merits-pad-top: 84px;
+  --merits-pad-bottom: 84px;
+}
+
+.merits-block[data-spacing='spacious'] {
+  --merits-pad-top: 118px;
+  --merits-pad-bottom: 118px;
+}
+
+.merits-block[data-title-pos='top'][data-spacing='compact'] {
+  --merits-pad-top: 60px;
+  --merits-pad-bottom: 52px;
+}
+
+.merits-block[data-title-pos='top'][data-spacing='normal'] {
+  --merits-pad-top: 98px;
+  --merits-pad-bottom: 84px;
+}
+
+.merits-block[data-title-pos='top'][data-spacing='spacious'] {
+  --merits-pad-top: 132px;
+  --merits-pad-bottom: 118px;
+}
+
+/* Ширина контента */
+.merits-block[data-width='narrow'] {
+  --merits-max: 780px;
+  --merits-side-pad: 40px;
+}
+
+.merits-block[data-width='normal'] {
+  --merits-max: 1068px;
+  --merits-side-pad: 56px;
+}
+
+.merits-block[data-width='wide'] {
+  --merits-max: 1120px;
+  --merits-side-pad: 30px;
+}
+
+.merits-block[data-width='full'] {
+  --merits-max: 100%;
+  --merits-side-pad: 24px;
+}
+
+.merits-wrap {
+  width: 100%;
+  padding: var(--merits-pad-top) var(--merits-side-pad) var(--merits-pad-bottom);
+}
+
+.merits-inner {
+  width: 100%;
+  max-width: var(--merits-max);
+  margin: 0 auto;
+}
+
+/* Основная сетка: заголовок слева vs заголовок сверху */
+.merits-block[data-title-pos='left'] .merits-main {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  column-gap: 40px;
+  align-items: start;
+}
+
+.merits-block[data-title-pos='left'] .merits-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+
+.merits-block[data-title-pos='left'] .merits-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--merits-accent);
+  text-align: left;
+  word-break: break-word;
+}
+
+.merits-block[data-title-pos='left'] .merits-subtitle {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--merits-muted);
+  text-align: left;
+  word-break: break-word;
+}
+
+.merits-block[data-title-pos='top'] .merits-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.merits-block[data-title-pos='top'] .merits-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.merits-block[data-title-pos='top'] .merits-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--merits-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.merits-block[data-title-pos='top'] .merits-subtitle {
+  max-width: 600px;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--merits-muted);
+  text-align: center;
+  word-break: break-word;
+}
+
+.merits-head > [data-cv-el='subtitle'] {
+  margin-top: 12px;
+}
+
+/* Список регалий */
+.merits-list-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Стиль карточек: Плашки (cards) */
+.merits-block[data-card-style='cards'] .merits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.merits-block[data-card-style='cards'] .merits-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 100px;
+  padding: 26px 30px;
+  border-radius: var(--merits-radius);
+  background: var(--merits-surface);
+}
+
+.merits-block[data-card-style='cards'] .merits-item-text {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--merits-fg);
+  word-break: break-word;
+}
+
+/* Стиль карточек: Список (list) */
+.merits-block[data-card-style='list'] .merits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.merits-block[data-card-style='list'] .merits-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 84px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--merits-border);
+}
+
+.merits-block[data-card-style='list'] .merits-item-text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--merits-fg);
+  word-break: break-word;
+}
+
+/* Стиль карточек: Плитки (tiles) */
+.merits-block[data-card-style='tiles'] .merits-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.merits-block[data-card-style='tiles'] .merits-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 26px;
+  border: 1px solid var(--merits-border);
+  border-radius: var(--merits-radius);
+  background: var(--merits-card-bg);
+}
+
+.merits-block[data-card-style='tiles'] .merits-item:first-child {
+  border-color: var(--merits-accent);
+}
+
+.merits-block[data-card-style='tiles'] .merits-item-text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--merits-fg);
+  word-break: break-word;
+}
+
+/* Тело регалии и необязательный заголовок */
+.merits-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.merits-item-heading {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--merits-fg);
+  word-break: break-word;
+}
+
+.merits-item-text-sub {
+  font-weight: 500 !important;
+  color: var(--merits-muted) !important;
+}
+
+/* Иконки регалий */
+.merits-item-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+}
+
+.merits-block[data-icon-style='tint'] .merits-item-icon {
+  background: color-mix(in srgb, var(--merits-accent) 16%, transparent);
+  color: var(--merits-accent);
+}
+
+.merits-block[data-icon-style='solid'] .merits-item-icon {
+  background: var(--merits-accent);
+  color: var(--merits-accent-fg);
+}
+
+.merits-block[data-icon-style='plain'] .merits-item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--merits-accent);
+}
+
+/* Логотипы компаний */
+.merits-logos-wrap {
+  width: 100%;
+  margin-top: 46px;
+}
+
+.merits-logos-row {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+}
+
+.merits-logos-label-col {
+  flex: none;
+  width: 130px;
+}
+
+.merits-logos-label {
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--merits-muted);
+  word-break: break-word;
+}
+
+.merits-logos-list {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 34px;
+  min-width: 0;
+}
+
+.merits-logo-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 74px;
+  padding: 0 20px;
+  border: 1px solid var(--merits-border);
+  border-radius: 12px;
+  background: var(--merits-card-bg);
+}
+
+.merits-logo-name {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--merits-muted);
+  white-space: nowrap;
+}
+
+.merits-logo-img {
+  display: block;
+  max-width: 140px;
+  max-height: 36px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Слоты элементов (общие для статической сборки и редактора) */
+.merits-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.merits-item-slot[data-align='center'] {
+  justify-content: center;
+}
+
+.merits-item-box {
+  max-width: 100%;
+}
+
+.merits-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.merits-item-slot[data-resized='true'] .merits-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Текст из Tiptap приходит в <p>: убираем браузерные отступы */
+.merits-block p {
+  margin: 0;
+}
+
+/* Скрытый блок на холсте */
+.merits-block[data-hidden='true'] .merits-wrap {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.2s;
+}
+
+.merits-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #5a586c;
+  font-family: 'Onest', 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* Адаптив под планшет (768px) */
+@container (max-width: 900px) {
+  .merits-block[data-spacing='compact'] {
+    --merits-pad-top: 44px;
+    --merits-pad-bottom: 44px;
+  }
+
+  .merits-block[data-spacing='normal'] {
+    --merits-pad-top: 68px;
+    --merits-pad-bottom: 68px;
+  }
+
+  .merits-block[data-spacing='spacious'] {
+    --merits-pad-top: 96px;
+    --merits-pad-bottom: 96px;
+  }
+
+  .merits-wrap {
+    padding: var(--merits-pad-top) 32px var(--merits-pad-bottom);
+  }
+
+  .merits-block[data-title-pos='left'] .merits-main {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+  }
+
+  .merits-block[data-title-pos='left'] .merits-title {
+    font-size: 38px;
+  }
+
+  .merits-block[data-title-pos='top'] .merits-title {
+    font-size: 36px;
+  }
+
+  .merits-logos-list {
+    gap: 24px;
+  }
+}
+
+/* Адаптив под мобильный экран (414px) по макету Figma */
+@container (max-width: 520px) {
+  .merits-block[data-spacing='compact'] {
+    --merits-pad-top: 38px;
+    --merits-pad-bottom: 38px;
+  }
+
+  .merits-block[data-spacing='normal'] {
+    --merits-pad-top: 52px;
+    --merits-pad-bottom: 52px;
+  }
+
+  .merits-block[data-spacing='spacious'] {
+    --merits-pad-top: 76px;
+    --merits-pad-bottom: 76px;
+  }
+
+  .merits-block[data-title-pos='top'][data-spacing='normal'] {
+    --merits-pad-top: 66px;
+    --merits-pad-bottom: 52px;
+  }
+
+  .merits-wrap {
+    padding: var(--merits-pad-top) 22px var(--merits-pad-bottom);
+  }
+
+  .merits-block[data-title-pos='left'] .merits-main {
+    row-gap: 20px;
+  }
+
+  .merits-block[data-title-pos='left'] .merits-title {
+    font-size: 32px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .merits-block[data-title-pos='top'] .merits-head {
+    margin-bottom: 44px;
+  }
+
+  .merits-block[data-title-pos='top'] .merits-title {
+    font-size: 30px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .merits-block[data-card-style='cards'] .merits-item {
+    min-height: 84px;
+    padding: 18px 20px;
+    gap: 14px;
+  }
+
+  .merits-block[data-card-style='cards'] .merits-item-text,
+  .merits-block[data-card-style='list'] .merits-item-text,
+  .merits-block[data-card-style='tiles'] .merits-item-text {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .merits-block[data-card-style='tiles'] .merits-list {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .merits-logos-row {
+    gap: 30px;
+  }
+
+  .merits-logos-list {
+    gap: 22px;
+  }
+}

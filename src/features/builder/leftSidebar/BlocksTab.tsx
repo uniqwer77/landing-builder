@@ -14,6 +14,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'grid',
   'platform',
   'stats',
+  'merits',
 ]);
 
 export function BlocksTab() {

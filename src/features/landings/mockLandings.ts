@@ -254,7 +254,9 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
 
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
-    firstVisible.type === 'cta' || firstVisible.type === 'stats'
+    firstVisible.type === 'cta' ||
+    firstVisible.type === 'stats' ||
+    firstVisible.type === 'merits'
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(
@@ -271,7 +273,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
         ? firstVisible.content.buttonText
         : firstVisible.type === 'carousel' ||
             firstVisible.type === 'grid' ||
-            firstVisible.type === 'stats'
+            firstVisible.type === 'stats' ||
+            firstVisible.type === 'merits'
           ? 'Оставить заявку'
           : firstVisible.content.primaryButton,
   ).join(' ');

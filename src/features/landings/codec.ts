@@ -9,6 +9,8 @@ import {
   sanitizeCourseGridSizeMap,
   sanitizeCtaOffsetMap,
   sanitizeCtaSizeMap,
+  sanitizeMeritsOffsetMap,
+  sanitizeMeritsSizeMap,
   sanitizePlatformOffsetMap,
   sanitizePlatformSizeMap,
   sanitizeResponsiveBoxes,
@@ -16,6 +18,7 @@ import {
   sanitizeStatsSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
+import { createMerits } from '../../../core/meritsDefaults';
 import { createPlatform } from '../../../core/platformDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
 import { createStats } from '../../../core/statsDefaults';
@@ -48,6 +51,15 @@ import type {
   LeadFormLayout,
   LeadFormTextId,
   LeadFormTheme,
+  MeritsBlock,
+  MeritsCardStyle,
+  MeritsContentWidth,
+  MeritsIconId,
+  MeritsIconStyle,
+  MeritsItem,
+  MeritsLogo,
+  MeritsTextId,
+  MeritsTitlePosition,
   PlatformBlock,
   PlatformBullet,
   PlatformContentWidth,
@@ -155,6 +167,21 @@ const PLATFORM_TEXT_KEYS: PlatformTextId[] = ['eyebrow', 'title', 'description',
 const VALID_STATS_THEMES: StatsTheme[] = ['accent', 'dark', 'light'];
 const VALID_STATS_WIDTHS: StatsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const STATS_TEXT_KEYS: StatsTextId[] = ['title', 'subtitle'];
+const VALID_MERITS_CARD_STYLES: MeritsCardStyle[] = ['cards', 'list', 'tiles'];
+const VALID_MERITS_ICON_STYLES: MeritsIconStyle[] = ['tint', 'solid', 'plain'];
+const VALID_MERITS_TITLE_POSITIONS: MeritsTitlePosition[] = ['left', 'top'];
+const VALID_MERITS_WIDTHS: MeritsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const VALID_MERITS_ICONS: MeritsIconId[] = [
+  'award',
+  'shield',
+  'trophy',
+  'star',
+  'zap',
+  'check',
+  'rocket',
+  'cap',
+];
+const MERITS_TEXT_KEYS: MeritsTextId[] = ['title', 'subtitle', 'logosLabel'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -220,6 +247,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   grid: 'promo',
   platform: 'promo',
   stats: 'promo',
+  merits: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -913,6 +941,100 @@ function sanitizeStatsBlock(candidate: Record<string, unknown>): StatsBlock {
   };
 }
 
+function sanitizeMeritsItems(raw: unknown, fallback: MeritsItem[]): MeritsItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: MeritsItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `merit-${crypto.randomUUID().slice(0, 8)}`,
+      icon: VALID_MERITS_ICONS.includes(obj.icon as MeritsIconId)
+        ? (obj.icon as MeritsIconId)
+        : 'award',
+      heading: typeof obj.heading === 'string' ? obj.heading : '',
+      text: typeof obj.text === 'string' ? obj.text : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeMeritsLogos(raw: unknown, fallback: MeritsLogo[]): MeritsLogo[] {
+  if (!Array.isArray(raw)) return fallback;
+  const sanitized: MeritsLogo[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `logo-${crypto.randomUUID().slice(0, 8)}`,
+      name: typeof obj.name === 'string' ? obj.name : '',
+      image: typeof obj.image === 'string' ? obj.image : '',
+    });
+  }
+
+  return sanitized;
+}
+
+function sanitizeMeritsBlock(candidate: Record<string, unknown>): MeritsBlock {
+  const fallback = createMerits();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of MERITS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'merits',
+    cardStyle: VALID_MERITS_CARD_STYLES.includes(candidate.cardStyle as MeritsCardStyle)
+      ? (candidate.cardStyle as MeritsCardStyle)
+      : fallback.cardStyle,
+    iconStyle: VALID_MERITS_ICON_STYLES.includes(candidate.iconStyle as MeritsIconStyle)
+      ? (candidate.iconStyle as MeritsIconStyle)
+      : fallback.iconStyle,
+    titlePosition: VALID_MERITS_TITLE_POSITIONS.includes(
+      candidate.titlePosition as MeritsTitlePosition,
+    )
+      ? (candidate.titlePosition as MeritsTitlePosition)
+      : fallback.titlePosition,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_MERITS_WIDTHS.includes(candidate.contentWidth as MeritsContentWidth)
+      ? (candidate.contentWidth as MeritsContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    showLogos:
+      typeof candidate.showLogos === 'boolean' ? candidate.showLogos : fallback.showLogos,
+    content,
+    items: sanitizeMeritsItems(candidate.items, fallback.items),
+    logos: sanitizeMeritsLogos(candidate.logos, fallback.logos),
+    offsets: sanitizeMeritsOffsetMap(candidate.offsets),
+    sizes: sanitizeMeritsSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -936,6 +1058,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'stats') {
     return sanitizeStatsBlock(candidate);
+  }
+  if (candidate.type === 'merits') {
+    return sanitizeMeritsBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1013,6 +1138,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'grid' ||
       obj.type === 'platform' ||
       obj.type === 'stats' ||
+      obj.type === 'merits' ||
       obj.content)
   ) {
     return {

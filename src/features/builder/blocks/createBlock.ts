@@ -3,6 +3,7 @@ import { createCourseGrid } from '../../../../core/courseGridDefaults';
 import { createCover } from '../../../../core/coverDefaults';
 import { createCta } from '../../../../core/ctaDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
+import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
 import { createStats } from '../../../../core/statsDefaults';
@@ -25,6 +26,8 @@ export function createBlock(type: BlockType): LandingBlock {
       return createPlatform();
     case 'stats':
       return createStats();
+    case 'merits':
+      return createMerits();
     case 'cover':
     default:
       return createCover();

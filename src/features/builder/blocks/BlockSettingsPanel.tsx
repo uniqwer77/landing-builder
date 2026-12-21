@@ -5,6 +5,7 @@ import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
 import styles from './cover/CoverSettings.module.css';
 import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
+import { MeritsSettingsPanel } from './merits/MeritsSettingsPanel';
 import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
 import { StatsSettingsPanel } from './stats/StatsSettingsPanel';
@@ -35,6 +36,8 @@ export function BlockSettingsPanel() {
       return <PlatformSettingsPanel key={block.id} block={block} />;
     case 'stats':
       return <StatsSettingsPanel key={block.id} block={block} />;
+    case 'merits':
+      return <MeritsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, BarChart2, Zap, GraduationCap, FileText, MousePointer2, Image, LayoutGrid, Monitor, Play, GalleryHorizontal } from 'lucide-react';
+import { AppWindow, Award, BarChart2, Zap, GraduationCap, FileText, MousePointer2, Image, LayoutGrid, Monitor, Play, GalleryHorizontal } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'media';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'media';
 
 export interface CatalogItem {
   type: BlockType;
@@ -24,6 +24,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'grid',       title: 'Шахматка курсов',  hint: 'Сетка карточек · бейджи · цена',    icon: LayoutGrid,        category: 'Контент' },
   { type: 'platform',   title: 'О платформе',      hint: 'Экран платформы + выгоды',          icon: Monitor,           category: 'Контент' },
   { type: 'stats',      title: 'Числа / достижения', hint: 'Ключевые метрики и факты',        icon: BarChart2,         category: 'Контент' },
+  { type: 'merits',     title: 'Заслуги · «Кстати»', hint: 'Регалии, лицензии и логотипы',    icon: Award,             category: 'Контент' },
   { type: 'media',      title: 'Видео и фото',     hint: 'Ролик + галерея с занятий',         icon: Play,              category: 'Контент' },
 ];
 

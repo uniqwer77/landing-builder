@@ -6,6 +6,7 @@ import { CourseGridBlockView } from '../blocks/courseGrid/CourseGridBlockView';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
 import { CtaBlockView } from '../blocks/cta/CtaBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
+import { MeritsBlockView } from '../blocks/merits/MeritsBlockView';
 import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
 import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
 import { StatsBlockView } from '../blocks/stats/StatsBlockView';
@@ -116,6 +117,8 @@ export function Canvas() {
                     <PlatformBlockView block={block} index={i} total={blocks.length} />
                   ) : block.type === 'stats' ? (
                     <StatsBlockView block={block} index={i} total={blocks.length} />
+                  ) : block.type === 'merits' ? (
+                    <MeritsBlockView block={block} index={i} total={blocks.length} />
                   ) : (
                     <CoverBlockView block={block} index={i} total={blocks.length} />
                   )}

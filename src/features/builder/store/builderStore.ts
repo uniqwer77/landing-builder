@@ -29,6 +29,9 @@ import type {
   ElementBox,
   LandingBlock,
   LeadFormBlock,
+  MeritsBlock,
+  MeritsItem,
+  MeritsLogo,
   Offset,
   PlatformBlock,
   PlatformBullet,
@@ -66,7 +69,8 @@ export type BlockPatch =
   | Partial<Omit<CarouselBlock, 'id' | 'type'>>
   | Partial<Omit<CourseGridBlock, 'id' | 'type'>>
   | Partial<Omit<PlatformBlock, 'id' | 'type'>>
-  | Partial<Omit<StatsBlock, 'id' | 'type'>>;
+  | Partial<Omit<StatsBlock, 'id' | 'type'>>
+  | Partial<Omit<MeritsBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -157,6 +161,18 @@ interface BuilderState {
     id: string,
     metricId: string,
     patch: Partial<Omit<StatsMetric, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateMeritsItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<MeritsItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateMeritsLogo: (
+    id: string,
+    logoId: string,
+    patch: Partial<Omit<MeritsLogo, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -702,6 +718,64 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateStatsMetric', id, metricId, patch },
+        ),
+
+      updateMeritsItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'merits') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'merits' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateMeritsItem', id, itemId, patch },
+        ),
+
+      updateMeritsLogo: (id, logoId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'merits') return s;
+            const current = target.logos.find((l) => l.id === logoId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextLogos = target.logos.map((l) =>
+              l.id === logoId ? { ...l, ...patch } : l,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'merits' ? { ...b, logos: nextLogos } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateMeritsLogo', id, logoId, patch },
         ),
 
       setElementBox: (id, el, box) =>

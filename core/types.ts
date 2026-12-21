@@ -43,6 +43,10 @@ export type StatsTextId = 'title' | 'subtitle';
 
 export type StatsElementId = 'title' | 'subtitle' | 'grid';
 
+export type MeritsTextId = 'title' | 'subtitle' | 'logosLabel';
+
+export type MeritsElementId = 'title' | 'subtitle' | 'list' | 'logos';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -51,7 +55,8 @@ export type AnyTextId =
   | CarouselTextId
   | CourseGridTextId
   | PlatformTextId
-  | StatsTextId;
+  | StatsTextId
+  | MeritsTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -60,7 +65,8 @@ export type AnyElementId =
   | CarouselElementId
   | CourseGridElementId
   | PlatformElementId
-  | StatsElementId;
+  | StatsElementId
+  | MeritsElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -104,6 +110,33 @@ export type PlatformContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
 export type StatsTheme = 'accent' | 'dark' | 'light';
 export type StatsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type MeritsCardStyle = 'cards' | 'list' | 'tiles';
+export type MeritsIconStyle = 'tint' | 'solid' | 'plain';
+export type MeritsTitlePosition = 'left' | 'top';
+export type MeritsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+export type MeritsIconId =
+  | 'award'
+  | 'shield'
+  | 'trophy'
+  | 'star'
+  | 'zap'
+  | 'check'
+  | 'rocket'
+  | 'cap';
+
+export interface MeritsItem {
+  id: string;
+  icon: MeritsIconId;
+  heading: string;
+  text: string;
+}
+
+export interface MeritsLogo {
+  id: string;
+  name: string;
+  image: string;
+}
 
 export interface StatsMetric {
   id: string;
@@ -352,6 +385,25 @@ export interface StatsBlock {
   hidden: boolean;
 }
 
+export interface MeritsBlock {
+  id: string;
+  type: 'merits';
+  cardStyle: MeritsCardStyle;
+  iconStyle: MeritsIconStyle;
+  titlePosition: MeritsTitlePosition;
+  spacing: Spacing;
+  contentWidth: MeritsContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  showLogos: boolean;
+  content: Record<MeritsTextId, string>;
+  items: MeritsItem[];
+  logos: MeritsLogo[];
+  offsets: Partial<Record<MeritsElementId, Offset>>;
+  sizes: Partial<Record<MeritsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -360,4 +412,5 @@ export type LandingBlock =
   | CarouselBlock
   | CourseGridBlock
   | PlatformBlock
-  | StatsBlock;
+  | StatsBlock
+  | MeritsBlock;

@@ -4,6 +4,7 @@ import { CourseGridSection } from '../../../../core/CourseGridSection';
 import { CoverSection } from '../../../../core/CoverSection';
 import { CtaSection } from '../../../../core/CtaSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
+import { MeritsSection } from '../../../../core/MeritsSection';
 import { PlatformSection } from '../../../../core/PlatformSection';
 import { PricingSection } from '../../../../core/PricingSection';
 import { StatsSection } from '../../../../core/StatsSection';
@@ -22,6 +23,7 @@ import { PLATFORM_INLINE_SCRIPT } from '../../../../core/platformRuntime';
 import pricingCss from '../../../../core/pricing.css?inline';
 import { PRICING_INLINE_SCRIPT } from '../../../../core/pricingRuntime';
 import statsCss from '../../../../core/stats.css?inline';
+import meritsCss from '../../../../core/merits.css?inline';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
 import type { LandingBlock, SiteStyle } from '../../../../core/types';
 
@@ -86,6 +88,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <PlatformSection key={block.id} block={block} />
               ) : block.type === 'stats' ? (
                 <StatsSection key={block.id} block={block} />
+              ) : block.type === 'merits' ? (
+                <MeritsSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -182,6 +186,7 @@ ${carouselCss}
 ${courseGridCss}
 ${platformCss}
 ${statsCss}
+${meritsCss}
     </style>
   </head>
   <body>
