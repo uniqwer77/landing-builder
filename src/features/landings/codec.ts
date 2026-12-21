@@ -9,9 +9,12 @@ import {
   sanitizeCourseGridSizeMap,
   sanitizeCtaOffsetMap,
   sanitizeCtaSizeMap,
+  sanitizePlatformOffsetMap,
+  sanitizePlatformSizeMap,
   sanitizeResponsiveBoxes,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
+import { createPlatform } from '../../../core/platformDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -42,6 +45,13 @@ import type {
   LeadFormLayout,
   LeadFormTextId,
   LeadFormTheme,
+  PlatformBlock,
+  PlatformBullet,
+  PlatformContentWidth,
+  PlatformLayout,
+  PlatformScreen,
+  PlatformTextId,
+  PlatformTheme,
   PricingBlock,
   PricingContentWidth,
   PricingPackage,
@@ -130,6 +140,10 @@ const VALID_GRID_THEMES: CourseGridTheme[] = ['auto', 'light'];
 const VALID_GRID_COLUMNS: CourseGridColumns[] = [4, 3, 2];
 const VALID_GRID_WIDTHS: CourseGridContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const GRID_TEXT_KEYS: CourseGridTextId[] = ['eyebrow', 'title', 'subtitle'];
+const VALID_PLATFORM_LAYOUTS: PlatformLayout[] = ['split', 'big', 'carousel', 'gallery'];
+const VALID_PLATFORM_THEMES: PlatformTheme[] = ['light', 'dark'];
+const VALID_PLATFORM_WIDTHS: PlatformContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const PLATFORM_TEXT_KEYS: PlatformTextId[] = ['eyebrow', 'title', 'description', 'buttonText'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -193,6 +207,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   cta: 'promo',
   carousel: 'promo',
   grid: 'promo',
+  platform: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -734,6 +749,94 @@ function sanitizeCourseGridBlock(candidate: Record<string, unknown>): CourseGrid
   };
 }
 
+function sanitizePlatformScreens(
+  raw: unknown,
+  fallback: PlatformScreen[],
+): PlatformScreen[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: PlatformScreen[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `plat-screen-${crypto.randomUUID().slice(0, 8)}`,
+      caption: typeof obj.caption === 'string' ? obj.caption : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizePlatformBullets(
+  raw: unknown,
+  fallback: PlatformBullet[],
+): PlatformBullet[] {
+  if (!Array.isArray(raw)) return fallback;
+  const sanitized: PlatformBullet[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `plat-bullet-${crypto.randomUUID().slice(0, 8)}`,
+      text: typeof obj.text === 'string' ? obj.text : '',
+    });
+  }
+
+  return sanitized;
+}
+
+function sanitizePlatformBlock(candidate: Record<string, unknown>): PlatformBlock {
+  const fallback = createPlatform();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of PLATFORM_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'platform',
+    layout: VALID_PLATFORM_LAYOUTS.includes(candidate.layout as PlatformLayout)
+      ? (candidate.layout as PlatformLayout)
+      : fallback.layout,
+    theme: VALID_PLATFORM_THEMES.includes(candidate.theme as PlatformTheme)
+      ? (candidate.theme as PlatformTheme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_PLATFORM_WIDTHS.includes(candidate.contentWidth as PlatformContentWidth)
+      ? (candidate.contentWidth as PlatformContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    screens: sanitizePlatformScreens(candidate.screens, fallback.screens),
+    bullets: sanitizePlatformBullets(candidate.bullets, fallback.bullets),
+    offsets: sanitizePlatformOffsetMap(candidate.offsets),
+    sizes: sanitizePlatformSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -751,6 +854,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'grid') {
     return sanitizeCourseGridBlock(candidate);
+  }
+  if (candidate.type === 'platform') {
+    return sanitizePlatformBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -826,6 +932,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'cta' ||
       obj.type === 'carousel' ||
       obj.type === 'grid' ||
+      obj.type === 'platform' ||
       obj.content)
   ) {
     return {

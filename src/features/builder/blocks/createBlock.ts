@@ -3,6 +3,7 @@ import { createCourseGrid } from '../../../../core/courseGridDefaults';
 import { createCover } from '../../../../core/coverDefaults';
 import { createCta } from '../../../../core/ctaDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
+import { createPlatform } from '../../../../core/platformDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
 import type { LandingBlock } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
@@ -19,6 +20,8 @@ export function createBlock(type: BlockType): LandingBlock {
       return createCarousel();
     case 'grid':
       return createCourseGrid();
+    case 'platform':
+      return createPlatform();
     case 'cover':
     default:
       return createCover();

@@ -257,11 +257,17 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     firstVisible.type === 'cta'
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
-  const subtitleText = htmlToLines(firstVisible.content.subtitle).join(' ');
+  const subtitleText = htmlToLines(
+    firstVisible.type === 'platform'
+      ? firstVisible.content.description
+      : firstVisible.content.subtitle,
+  ).join(' ');
   const primaryBtnText = htmlToLines(
     firstVisible.type === 'leadForm'
       ? firstVisible.content.submitButton
-      : firstVisible.type === 'pricing' || firstVisible.type === 'cta'
+      : firstVisible.type === 'pricing' ||
+          firstVisible.type === 'cta' ||
+          firstVisible.type === 'platform'
         ? firstVisible.content.buttonText
         : firstVisible.type === 'carousel' || firstVisible.type === 'grid'
           ? 'Оставить заявку'

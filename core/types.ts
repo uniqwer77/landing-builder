@@ -29,20 +29,32 @@ export type CourseGridTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type CourseGridElementId = 'eyebrow' | 'title' | 'subtitle' | 'grid';
 
+export type PlatformTextId = 'eyebrow' | 'title' | 'description' | 'buttonText';
+
+export type PlatformElementId =
+  | 'eyebrow'
+  | 'title'
+  | 'description'
+  | 'bullets'
+  | 'button'
+  | 'media';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
   | PricingTextId
   | CtaTextId
   | CarouselTextId
-  | CourseGridTextId;
+  | CourseGridTextId
+  | PlatformTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
   | PricingElementId
   | CtaElementId
   | CarouselElementId
-  | CourseGridElementId;
+  | CourseGridElementId
+  | PlatformElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -79,6 +91,20 @@ export type CarouselTheme = 'auto' | 'light';
 export type CourseGridTheme = 'auto' | 'light';
 export type CourseGridColumns = 4 | 3 | 2;
 export type CourseGridContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type PlatformLayout = 'split' | 'big' | 'carousel' | 'gallery';
+export type PlatformTheme = 'light' | 'dark';
+export type PlatformContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface PlatformScreen {
+  id: string;
+  caption: string;
+}
+
+export interface PlatformBullet {
+  id: string;
+  text: string;
+}
 
 export interface CourseGridCard {
   id: string;
@@ -278,10 +304,28 @@ export interface CourseGridBlock {
   hidden: boolean;
 }
 
+export interface PlatformBlock {
+  id: string;
+  type: 'platform';
+  layout: PlatformLayout;
+  theme: PlatformTheme;
+  spacing: Spacing;
+  contentWidth: PlatformContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<PlatformTextId, string>;
+  screens: PlatformScreen[];
+  bullets: PlatformBullet[];
+  offsets: Partial<Record<PlatformElementId, Offset>>;
+  sizes: Partial<Record<PlatformElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
   | PricingBlock
   | CtaBlock
   | CarouselBlock
-  | CourseGridBlock;
+  | CourseGridBlock
+  | PlatformBlock;

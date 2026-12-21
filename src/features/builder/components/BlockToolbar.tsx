@@ -30,6 +30,12 @@ import {
   LEAD_FORM_PRESETS,
 } from '../blocks/leadForm/presets';
 import {
+  buildPlatformPresetPatch,
+  findPlatformPreset,
+  getPlatformPresetLabel,
+  PLATFORM_PRESETS,
+} from '../blocks/platform/presets';
+import {
   buildPricingPresetPatch,
   findPricingPreset,
   PRICING_PRESETS,
@@ -62,7 +68,9 @@ export function BlockToolbar({ block, index, total }: Props) {
             ? findCarouselPreset(block).label
             : block.type === 'grid'
               ? findCourseGridPreset(block).label
-              : findPreset(block).label;
+              : block.type === 'platform'
+                ? getPlatformPresetLabel(block)
+                : findPreset(block).label;
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -91,6 +99,11 @@ export function BlockToolbar({ block, index, total }: Props) {
           (COURSE_GRID_PRESETS.indexOf(current) + 1) % COURSE_GRID_PRESETS.length
         ];
       updateBlock(block.id, buildCourseGridPresetPatch(next));
+    } else if (block.type === 'platform') {
+      const current = findPlatformPreset(block);
+      const currentIdx = current ? PLATFORM_PRESETS.indexOf(current) : -1;
+      const next = PLATFORM_PRESETS[(currentIdx + 1) % PLATFORM_PRESETS.length];
+      updateBlock(block.id, buildPlatformPresetPatch(next));
     } else {
       const current = findPreset(block);
       const next =

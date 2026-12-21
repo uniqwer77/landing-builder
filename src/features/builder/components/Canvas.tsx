@@ -6,6 +6,7 @@ import { CourseGridBlockView } from '../blocks/courseGrid/CourseGridBlockView';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
 import { CtaBlockView } from '../blocks/cta/CtaBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
+import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
 import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
@@ -110,6 +111,8 @@ export function Canvas() {
                     <CarouselBlockView block={block} index={i} total={blocks.length} />
                   ) : block.type === 'grid' ? (
                     <CourseGridBlockView block={block} index={i} total={blocks.length} />
+                  ) : block.type === 'platform' ? (
+                    <PlatformBlockView block={block} index={i} total={blocks.length} />
                   ) : (
                     <CoverBlockView block={block} index={i} total={blocks.length} />
                   )}

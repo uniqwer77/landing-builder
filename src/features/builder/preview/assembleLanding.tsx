@@ -4,6 +4,7 @@ import { CourseGridSection } from '../../../../core/CourseGridSection';
 import { CoverSection } from '../../../../core/CoverSection';
 import { CtaSection } from '../../../../core/CtaSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
+import { PlatformSection } from '../../../../core/PlatformSection';
 import { PricingSection } from '../../../../core/PricingSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
@@ -15,6 +16,8 @@ import { CTA_INLINE_SCRIPT } from '../../../../core/ctaRuntime';
 import { DEVICE_WIDTHS, normalizeBlockResponsive } from '../../../../core/responsive';
 import leadFormCss from '../../../../core/leadForm.css?inline';
 import { LEAD_FORM_INLINE_SCRIPT } from '../../../../core/leadFormRuntime';
+import platformCss from '../../../../core/platform.css?inline';
+import { PLATFORM_INLINE_SCRIPT } from '../../../../core/platformRuntime';
 import pricingCss from '../../../../core/pricing.css?inline';
 import { PRICING_INLINE_SCRIPT } from '../../../../core/pricingRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
@@ -77,6 +80,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <CarouselSection key={block.id} block={block} />
               ) : block.type === 'grid' ? (
                 <CourseGridSection key={block.id} block={block} />
+              ) : block.type === 'platform' ? (
+                <PlatformSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -171,6 +176,7 @@ ${pricingCss}
 ${ctaCss}
 ${carouselCss}
 ${courseGridCss}
+${platformCss}
     </style>
   </head>
   <body>
@@ -219,6 +225,7 @@ ${courseGridCss}
       ${CTA_INLINE_SCRIPT}
       ${CAROUSEL_INLINE_SCRIPT}
       ${COURSE_GRID_INLINE_SCRIPT}
+      ${PLATFORM_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

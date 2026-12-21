@@ -5,6 +5,7 @@ import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
 import styles from './cover/CoverSettings.module.css';
 import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
+import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
 
 export function BlockSettingsPanel() {
@@ -29,6 +30,8 @@ export function BlockSettingsPanel() {
       return <CarouselSettingsPanel block={block} />;
     case 'grid':
       return <CourseGridSettingsPanel key={block.id} block={block} />;
+    case 'platform':
+      return <PlatformSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

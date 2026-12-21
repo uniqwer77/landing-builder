@@ -30,6 +30,9 @@ import type {
   LandingBlock,
   LeadFormBlock,
   Offset,
+  PlatformBlock,
+  PlatformBullet,
+  PlatformScreen,
   PricingBlock,
   PricingPackage,
   PricingStat,
@@ -59,7 +62,8 @@ export type BlockPatch =
   | Partial<Omit<PricingBlock, 'id' | 'type'>>
   | Partial<Omit<CtaBlock, 'id' | 'type'>>
   | Partial<Omit<CarouselBlock, 'id' | 'type'>>
-  | Partial<Omit<CourseGridBlock, 'id' | 'type'>>;
+  | Partial<Omit<CourseGridBlock, 'id' | 'type'>>
+  | Partial<Omit<PlatformBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -132,6 +136,18 @@ interface BuilderState {
     id: string,
     cardId: string,
     patch: Partial<Omit<CourseGridCard, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updatePlatformScreen: (
+    id: string,
+    screenId: string,
+    patch: Partial<Omit<PlatformScreen, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updatePlatformBullet: (
+    id: string,
+    bulletId: string,
+    patch: Partial<Omit<PlatformBullet, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -590,6 +606,64 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateCourseGridCard', id, cardId, patch },
+        ),
+
+      updatePlatformScreen: (id, screenId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'platform') return s;
+            const current = target.screens.find((sc) => sc.id === screenId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextScreens = target.screens.map((sc) =>
+              sc.id === screenId ? { ...sc, ...patch } : sc,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'platform' ? { ...b, screens: nextScreens } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updatePlatformScreen', id, screenId, patch },
+        ),
+
+      updatePlatformBullet: (id, bulletId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'platform') return s;
+            const current = target.bullets.find((bl) => bl.id === bulletId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextBullets = target.bullets.map((bl) =>
+              bl.id === bulletId ? { ...bl, ...patch } : bl,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'platform' ? { ...b, bullets: nextBullets } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updatePlatformBullet', id, bulletId, patch },
         ),
 
       setElementBox: (id, el, box) =>
