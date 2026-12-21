@@ -7,6 +7,7 @@ import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
 import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
+import { StatsSettingsPanel } from './stats/StatsSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -32,6 +33,8 @@ export function BlockSettingsPanel() {
       return <CourseGridSettingsPanel key={block.id} block={block} />;
     case 'platform':
       return <PlatformSettingsPanel key={block.id} block={block} />;
+    case 'stats':
+      return <StatsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

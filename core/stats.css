@@ -1,0 +1,358 @@
+/* Стили блока «Числа / достижения». Общие для редактора и опубликованной страницы. */
+
+.stats-block {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--stats-bg);
+  color: var(--stats-title-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --stats-accent: var(--site-accent, #7c3aed);
+  --stats-accent-fg: var(--site-accent-contrast, #ffffff);
+}
+
+/* Темы (вариации блока) */
+.stats-block[data-theme='accent'] {
+  --stats-bg: var(--stats-accent);
+  --stats-title-fg: var(--stats-accent-fg);
+  --stats-num-fg: var(--stats-accent-fg);
+  --stats-muted-fg: var(--stats-accent-fg);
+}
+
+.stats-block[data-theme='dark'] {
+  --stats-bg: #14141a;
+  --stats-title-fg: #ffffff;
+  --stats-num-fg: #ffffff;
+  --stats-muted-fg: #ffffff;
+}
+
+.stats-block[data-theme='light'] {
+  --stats-bg: #f6f6f9;
+  --stats-title-fg: var(--site-light-fg, #17171c);
+  --stats-num-fg: var(--stats-accent);
+  --stats-muted-fg: #5a5a66;
+}
+
+/* Вертикальные отступы */
+.stats-block[data-spacing='compact'] {
+  --stats-pad-top: 56px;
+  --stats-pad-bottom: 48px;
+}
+
+.stats-block[data-spacing='normal'] {
+  --stats-pad-top: 98px;
+  --stats-pad-bottom: 84px;
+}
+
+.stats-block[data-spacing='spacious'] {
+  --stats-pad-top: 132px;
+  --stats-pad-bottom: 118px;
+}
+
+/* Ширина контента */
+.stats-block[data-width='narrow'] {
+  --stats-max: 720px;
+  --stats-grid-max: 720px;
+  --stats-side-pad: 40px;
+}
+
+.stats-block[data-width='normal'] {
+  --stats-max: 1000px;
+  --stats-grid-max: 888px;
+  --stats-side-pad: 40px;
+}
+
+.stats-block[data-width='wide'] {
+  --stats-max: 1120px;
+  --stats-grid-max: 1080px;
+  --stats-side-pad: 24px;
+}
+
+.stats-block[data-width='full'] {
+  --stats-max: 100%;
+  --stats-grid-max: 100%;
+  --stats-side-pad: 24px;
+}
+
+.stats-wrap {
+  width: 100%;
+  padding: var(--stats-pad-top) var(--stats-side-pad) var(--stats-pad-bottom);
+}
+
+.stats-inner {
+  width: 100%;
+  max-width: var(--stats-max);
+  margin: 0 auto;
+}
+
+/* Заголовок и подзаголовок */
+.stats-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.stats-head > [data-cv-el='subtitle'] {
+  margin-top: 14px;
+}
+
+.stats-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--stats-title-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.stats-subtitle {
+  max-width: 600px;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--stats-muted-fg);
+  opacity: 0.86;
+  text-align: center;
+  word-break: break-word;
+}
+
+/* Сетка метрик */
+.stats-grid-wrap {
+  width: 100%;
+  max-width: var(--stats-grid-max);
+  margin: 44px auto 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--stats-cols, 4), minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 32px;
+  width: 100%;
+}
+
+.stats-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.stats-num {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 800;
+  color: var(--stats-num-fg);
+}
+
+.stats-value {
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.stats-suffix {
+  font-size: 29px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.stats-suffix-spaced,
+.stats-suffix[data-spaced='true'] {
+  margin-left: 0.22em;
+}
+
+.stats-label {
+  display: block;
+  max-width: 200px;
+  margin-top: 12px;
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--stats-muted-fg);
+  opacity: 0.86;
+  text-align: center;
+  word-break: break-word;
+}
+
+/* Слоты элементов (общие для статической сборки и редактора) */
+.stats-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.stats-item-box {
+  max-width: 100%;
+}
+
+.stats-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.stats-item-slot[data-resized='true'] .stats-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Текст из Tiptap приходит в <p>: убираем браузерные отступы */
+.stats-block p {
+  margin: 0;
+}
+
+/* Скрытый блок на холсте */
+.stats-block[data-hidden='true'] .stats-wrap {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.2s;
+}
+
+.stats-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #5a586c;
+  font-family: 'Onest', 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* Адаптив под планшет (768px) */
+@container (max-width: 900px) {
+  .stats-block[data-spacing='compact'] {
+    --stats-pad-top: 48px;
+    --stats-pad-bottom: 40px;
+  }
+
+  .stats-block[data-spacing='normal'] {
+    --stats-pad-top: 76px;
+    --stats-pad-bottom: 64px;
+  }
+
+  .stats-block[data-spacing='spacious'] {
+    --stats-pad-top: 104px;
+    --stats-pad-bottom: 92px;
+  }
+
+  .stats-wrap {
+    padding: var(--stats-pad-top) 32px var(--stats-pad-bottom);
+  }
+
+  .stats-title {
+    font-size: 36px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 32px;
+  }
+
+  .stats-grid[data-single='true'] {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-value {
+    font-size: 50px;
+  }
+
+  .stats-suffix {
+    font-size: 25px;
+  }
+}
+
+/* Адаптив под мобильный экран (414px) по макету Figma */
+@container (max-width: 520px) {
+  .stats-block[data-spacing='compact'] {
+    --stats-pad-top: 44px;
+    --stats-pad-bottom: 36px;
+  }
+
+  .stats-block[data-spacing='normal'] {
+    --stats-pad-top: 66px;
+    --stats-pad-bottom: 52px;
+  }
+
+  .stats-block[data-spacing='spacious'] {
+    --stats-pad-top: 88px;
+    --stats-pad-bottom: 72px;
+  }
+
+  .stats-wrap {
+    padding: var(--stats-pad-top) 22px var(--stats-pad-bottom);
+  }
+
+  .stats-title {
+    font-size: 30px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .stats-subtitle {
+    font-size: 15px;
+  }
+
+  .stats-grid-wrap {
+    margin-top: 44px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 28px;
+  }
+
+  .stats-grid[data-single='true'] {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-value {
+    font-size: 42px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .stats-suffix {
+    font-size: 21px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .stats-label {
+    max-width: 177px;
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}

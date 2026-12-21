@@ -12,10 +12,13 @@ import {
   sanitizePlatformOffsetMap,
   sanitizePlatformSizeMap,
   sanitizeResponsiveBoxes,
+  sanitizeStatsOffsetMap,
+  sanitizeStatsSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createPlatform } from '../../../core/platformDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
+import { createStats } from '../../../core/statsDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
   CarouselBlock,
@@ -60,6 +63,11 @@ import type {
   PricingTheme,
   SiteStyle,
   Spacing,
+  StatsBlock,
+  StatsContentWidth,
+  StatsMetric,
+  StatsTextId,
+  StatsTheme,
   TextId,
   Theme,
 } from '../../../core/types';
@@ -144,6 +152,9 @@ const VALID_PLATFORM_LAYOUTS: PlatformLayout[] = ['split', 'big', 'carousel', 'g
 const VALID_PLATFORM_THEMES: PlatformTheme[] = ['light', 'dark'];
 const VALID_PLATFORM_WIDTHS: PlatformContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const PLATFORM_TEXT_KEYS: PlatformTextId[] = ['eyebrow', 'title', 'description', 'buttonText'];
+const VALID_STATS_THEMES: StatsTheme[] = ['accent', 'dark', 'light'];
+const VALID_STATS_WIDTHS: StatsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const STATS_TEXT_KEYS: StatsTextId[] = ['title', 'subtitle'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -208,6 +219,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   carousel: 'promo',
   grid: 'promo',
   platform: 'promo',
+  stats: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -837,6 +849,70 @@ function sanitizePlatformBlock(candidate: Record<string, unknown>): PlatformBloc
   };
 }
 
+function sanitizeStatsMetrics(
+  raw: unknown,
+  fallback: StatsMetric[],
+): StatsMetric[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: StatsMetric[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `metric-${crypto.randomUUID().slice(0, 8)}`,
+      value: typeof obj.value === 'string' ? obj.value : '',
+      suffix: typeof obj.suffix === 'string' ? obj.suffix : '',
+      label: typeof obj.label === 'string' ? obj.label : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeStatsBlock(candidate: Record<string, unknown>): StatsBlock {
+  const fallback = createStats();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of STATS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'stats',
+    theme: VALID_STATS_THEMES.includes(candidate.theme as StatsTheme)
+      ? (candidate.theme as StatsTheme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_STATS_WIDTHS.includes(candidate.contentWidth as StatsContentWidth)
+      ? (candidate.contentWidth as StatsContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    metrics: sanitizeStatsMetrics(candidate.metrics, fallback.metrics),
+    offsets: sanitizeStatsOffsetMap(candidate.offsets),
+    sizes: sanitizeStatsSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -857,6 +933,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'platform') {
     return sanitizePlatformBlock(candidate);
+  }
+  if (candidate.type === 'stats') {
+    return sanitizeStatsBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -933,6 +1012,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'carousel' ||
       obj.type === 'grid' ||
       obj.type === 'platform' ||
+      obj.type === 'stats' ||
       obj.content)
   ) {
     return {

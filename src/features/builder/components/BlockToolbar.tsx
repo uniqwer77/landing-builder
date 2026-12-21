@@ -40,6 +40,11 @@ import {
   findPricingPreset,
   PRICING_PRESETS,
 } from '../blocks/pricing/presets';
+import {
+  buildStatsPresetPatch,
+  findStatsPreset,
+  STATS_PRESETS,
+} from '../blocks/stats/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -70,7 +75,9 @@ export function BlockToolbar({ block, index, total }: Props) {
               ? findCourseGridPreset(block).label
               : block.type === 'platform'
                 ? getPlatformPresetLabel(block)
-                : findPreset(block).label;
+                : block.type === 'stats'
+                  ? findStatsPreset(block).label
+                  : findPreset(block).label;
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -104,6 +111,10 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? PLATFORM_PRESETS.indexOf(current) : -1;
       const next = PLATFORM_PRESETS[(currentIdx + 1) % PLATFORM_PRESETS.length];
       updateBlock(block.id, buildPlatformPresetPatch(next));
+    } else if (block.type === 'stats') {
+      const current = findStatsPreset(block);
+      const next = STATS_PRESETS[(STATS_PRESETS.indexOf(current) + 1) % STATS_PRESETS.length];
+      updateBlock(block.id, buildStatsPresetPatch(next));
     } else {
       const current = findPreset(block);
       const next =

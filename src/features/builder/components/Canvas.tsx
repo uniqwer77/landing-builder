@@ -8,6 +8,7 @@ import { CtaBlockView } from '../blocks/cta/CtaBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
 import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
 import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
+import { StatsBlockView } from '../blocks/stats/StatsBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -113,6 +114,8 @@ export function Canvas() {
                     <CourseGridBlockView block={block} index={i} total={blocks.length} />
                   ) : block.type === 'platform' ? (
                     <PlatformBlockView block={block} index={i} total={blocks.length} />
+                  ) : block.type === 'stats' ? (
+                    <StatsBlockView block={block} index={i} total={blocks.length} />
                   ) : (
                     <CoverBlockView block={block} index={i} total={blocks.length} />
                   )}

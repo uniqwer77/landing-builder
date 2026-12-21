@@ -38,6 +38,8 @@ import type {
   PricingStat,
   SiteStyle,
   Size,
+  StatsBlock,
+  StatsMetric,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -63,7 +65,8 @@ export type BlockPatch =
   | Partial<Omit<CtaBlock, 'id' | 'type'>>
   | Partial<Omit<CarouselBlock, 'id' | 'type'>>
   | Partial<Omit<CourseGridBlock, 'id' | 'type'>>
-  | Partial<Omit<PlatformBlock, 'id' | 'type'>>;
+  | Partial<Omit<PlatformBlock, 'id' | 'type'>>
+  | Partial<Omit<StatsBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -148,6 +151,12 @@ interface BuilderState {
     id: string,
     bulletId: string,
     patch: Partial<Omit<PlatformBullet, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateStatsMetric: (
+    id: string,
+    metricId: string,
+    patch: Partial<Omit<StatsMetric, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -664,6 +673,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updatePlatformBullet', id, bulletId, patch },
+        ),
+
+      updateStatsMetric: (id, metricId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'stats') return s;
+            const current = target.metrics.find((m) => m.id === metricId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextMetrics = target.metrics.map((m) =>
+              m.id === metricId ? { ...m, ...patch } : m,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'stats' ? { ...b, metrics: nextMetrics } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateStatsMetric', id, metricId, patch },
         ),
 
       setElementBox: (id, el, box) =>

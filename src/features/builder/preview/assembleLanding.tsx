@@ -6,6 +6,7 @@ import { CtaSection } from '../../../../core/CtaSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
 import { PlatformSection } from '../../../../core/PlatformSection';
 import { PricingSection } from '../../../../core/PricingSection';
+import { StatsSection } from '../../../../core/StatsSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -20,6 +21,7 @@ import platformCss from '../../../../core/platform.css?inline';
 import { PLATFORM_INLINE_SCRIPT } from '../../../../core/platformRuntime';
 import pricingCss from '../../../../core/pricing.css?inline';
 import { PRICING_INLINE_SCRIPT } from '../../../../core/pricingRuntime';
+import statsCss from '../../../../core/stats.css?inline';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
 import type { LandingBlock, SiteStyle } from '../../../../core/types';
 
@@ -82,6 +84,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <CourseGridSection key={block.id} block={block} />
               ) : block.type === 'platform' ? (
                 <PlatformSection key={block.id} block={block} />
+              ) : block.type === 'stats' ? (
+                <StatsSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -177,6 +181,7 @@ ${ctaCss}
 ${carouselCss}
 ${courseGridCss}
 ${platformCss}
+${statsCss}
     </style>
   </head>
   <body>

@@ -13,6 +13,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'carousel',
   'grid',
   'platform',
+  'stats',
 ]);
 
 export function BlocksTab() {

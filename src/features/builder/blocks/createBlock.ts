@@ -5,6 +5,7 @@ import { createCta } from '../../../../core/ctaDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
+import { createStats } from '../../../../core/statsDefaults';
 import type { LandingBlock } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -22,6 +23,8 @@ export function createBlock(type: BlockType): LandingBlock {
       return createCourseGrid();
     case 'platform':
       return createPlatform();
+    case 'stats':
+      return createStats();
     case 'cover':
     default:
       return createCover();

@@ -39,6 +39,10 @@ export type PlatformElementId =
   | 'button'
   | 'media';
 
+export type StatsTextId = 'title' | 'subtitle';
+
+export type StatsElementId = 'title' | 'subtitle' | 'grid';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -46,7 +50,8 @@ export type AnyTextId =
   | CtaTextId
   | CarouselTextId
   | CourseGridTextId
-  | PlatformTextId;
+  | PlatformTextId
+  | StatsTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -54,7 +59,8 @@ export type AnyElementId =
   | CtaElementId
   | CarouselElementId
   | CourseGridElementId
-  | PlatformElementId;
+  | PlatformElementId
+  | StatsElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -95,6 +101,16 @@ export type CourseGridContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 export type PlatformLayout = 'split' | 'big' | 'carousel' | 'gallery';
 export type PlatformTheme = 'light' | 'dark';
 export type PlatformContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type StatsTheme = 'accent' | 'dark' | 'light';
+export type StatsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface StatsMetric {
+  id: string;
+  value: string;
+  suffix: string;
+  label: string;
+}
 
 export interface PlatformScreen {
   id: string;
@@ -321,6 +337,21 @@ export interface PlatformBlock {
   hidden: boolean;
 }
 
+export interface StatsBlock {
+  id: string;
+  type: 'stats';
+  theme: StatsTheme;
+  spacing: Spacing;
+  contentWidth: StatsContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<StatsTextId, string>;
+  metrics: StatsMetric[];
+  offsets: Partial<Record<StatsElementId, Offset>>;
+  sizes: Partial<Record<StatsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -328,4 +359,5 @@ export type LandingBlock =
   | CtaBlock
   | CarouselBlock
   | CourseGridBlock
-  | PlatformBlock;
+  | PlatformBlock
+  | StatsBlock;
