@@ -5,6 +5,7 @@ import { CarouselBlockView } from '../blocks/carousel/CarouselBlockView';
 import { CourseGridBlockView } from '../blocks/courseGrid/CourseGridBlockView';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
 import { CtaBlockView } from '../blocks/cta/CtaBlockView';
+import { HeadingBlockView } from '../blocks/heading/HeadingBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
 import { MeritsBlockView } from '../blocks/merits/MeritsBlockView';
 import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
@@ -125,6 +126,8 @@ export function Canvas() {
                     <StepsBlockView block={block} index={i} total={blocks.length} />
                   ) : block.type === 'teachers' ? (
                     <TeachersBlockView block={block} index={i} total={blocks.length} />
+                  ) : block.type === 'heading' ? (
+                    <HeadingBlockView block={block} index={i} total={blocks.length} />
                   ) : (
                     <CoverBlockView block={block} index={i} total={blocks.length} />
                   )}

@@ -3,6 +3,7 @@ import { CarouselSection } from '../../../../core/CarouselSection';
 import { CourseGridSection } from '../../../../core/CourseGridSection';
 import { CoverSection } from '../../../../core/CoverSection';
 import { CtaSection } from '../../../../core/CtaSection';
+import { HeadingSection } from '../../../../core/HeadingSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
 import { MeritsSection } from '../../../../core/MeritsSection';
 import { PlatformSection } from '../../../../core/PlatformSection';
@@ -28,6 +29,7 @@ import statsCss from '../../../../core/stats.css?inline';
 import meritsCss from '../../../../core/merits.css?inline';
 import stepsCss from '../../../../core/steps.css?inline';
 import teachersCss from '../../../../core/teachers.css?inline';
+import headingCss from '../../../../core/heading.css?inline';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
 import type { LandingBlock, SiteStyle } from '../../../../core/types';
@@ -99,6 +101,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <StepsSection key={block.id} block={block} />
               ) : block.type === 'teachers' ? (
                 <TeachersSection key={block.id} block={block} />
+              ) : block.type === 'heading' ? (
+                <HeadingSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -198,6 +202,7 @@ ${statsCss}
 ${meritsCss}
 ${stepsCss}
 ${teachersCss}
+${headingCss}
     </style>
   </head>
   <body>

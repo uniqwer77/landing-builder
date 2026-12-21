@@ -2,6 +2,7 @@ import { createCarousel } from '../../../../core/carouselDefaults';
 import { createCourseGrid } from '../../../../core/courseGridDefaults';
 import { createCover } from '../../../../core/coverDefaults';
 import { createCta } from '../../../../core/ctaDefaults';
+import { createHeading } from '../../../../core/headingDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
 import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
@@ -34,6 +35,8 @@ export function createBlock(type: BlockType): LandingBlock {
       return createSteps();
     case 'teachers':
       return createTeachers();
+    case 'heading':
+      return createHeading();
     case 'cover':
     default:
       return createCover();

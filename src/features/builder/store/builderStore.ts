@@ -27,6 +27,7 @@ import type {
   CtaBlock,
   DeviceMode,
   ElementBox,
+  HeadingBlock,
   LandingBlock,
   LeadFormBlock,
   MeritsBlock,
@@ -76,7 +77,8 @@ export type BlockPatch =
   | Partial<Omit<StatsBlock, 'id' | 'type'>>
   | Partial<Omit<MeritsBlock, 'id' | 'type'>>
   | Partial<Omit<StepsBlock, 'id' | 'type'>>
-  | Partial<Omit<TeachersBlock, 'id' | 'type'>>;
+  | Partial<Omit<TeachersBlock, 'id' | 'type'>>
+  | Partial<Omit<HeadingBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];

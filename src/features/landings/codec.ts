@@ -2,6 +2,7 @@ import { clampCarouselSpeed, createCarousel, createDefaultCourseStats, createDef
 import { createCourseGrid } from '../../../core/courseGridDefaults';
 import { createCover } from '../../../core/coverDefaults';
 import { createCta } from '../../../core/ctaDefaults';
+import { createHeading } from '../../../core/headingDefaults';
 import {
   sanitizeCarouselOffsetMap,
   sanitizeCarouselSizeMap,
@@ -9,6 +10,8 @@ import {
   sanitizeCourseGridSizeMap,
   sanitizeCtaOffsetMap,
   sanitizeCtaSizeMap,
+  sanitizeHeadingOffsetMap,
+  sanitizeHeadingSizeMap,
   sanitizeMeritsOffsetMap,
   sanitizeMeritsSizeMap,
   sanitizePlatformOffsetMap,
@@ -48,6 +51,11 @@ import type {
   CtaLayout,
   CtaTextId,
   CtaTheme,
+  HeadingAlign,
+  HeadingBlock,
+  HeadingContentWidth,
+  HeadingLayout,
+  HeadingTextId,
   LandingBlock,
   Layout,
   LeadFormBlock,
@@ -120,6 +128,10 @@ const VALID_CTA_WIDTHS: CtaContentWidth[] = ['narrow', 'normal', 'wide', 'full']
 const VALID_TEACHERS_LAYOUTS: TeachersLayout[] = ['cards', 'round', 'list'];
 const VALID_TEACHERS_WIDTHS: TeachersContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const TEACHERS_TEXT_KEYS: TeachersTextId[] = ['eyebrow', 'title', 'subtitle'];
+const VALID_HEADING_LAYOUTS: HeadingLayout[] = ['center', 'left', 'split', 'big'];
+const VALID_HEADING_ALIGNS: HeadingAlign[] = ['left', 'center'];
+const VALID_HEADING_WIDTHS: HeadingContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const HEADING_TEXT_KEYS: HeadingTextId[] = ['eyebrow', 'title', 'subtitle'];
 
 const TEXT_KEYS: TextId[] = [
   'eyebrow',
@@ -274,6 +286,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   merits: 'promo',
   steps: 'promo',
   teachers: 'promo',
+  heading: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1181,6 +1194,50 @@ function sanitizeTeachersBlock(candidate: Record<string, unknown>): TeachersBloc
   };
 }
 
+function sanitizeHeadingBlock(candidate: Record<string, unknown>): HeadingBlock {
+  const fallback = createHeading();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of HEADING_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const layout: HeadingLayout = VALID_HEADING_LAYOUTS.includes(candidate.layout as HeadingLayout)
+    ? (candidate.layout as HeadingLayout)
+    : fallback.layout;
+  const align: HeadingAlign = VALID_HEADING_ALIGNS.includes(candidate.align as HeadingAlign)
+    ? (candidate.align as HeadingAlign)
+    : layout === 'center'
+      ? 'center'
+      : 'left';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'heading',
+    layout,
+    align,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_HEADING_WIDTHS.includes(candidate.contentWidth as HeadingContentWidth)
+      ? (candidate.contentWidth as HeadingContentWidth)
+      : fallback.contentWidth,
+    content,
+    offsets: sanitizeHeadingOffsetMap(candidate.offsets),
+    sizes: sanitizeHeadingSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1213,6 +1270,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'teachers') {
     return sanitizeTeachersBlock(candidate);
+  }
+  if (candidate.type === 'heading') {
+    return sanitizeHeadingBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1293,6 +1353,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'merits' ||
       obj.type === 'steps' ||
       obj.type === 'teachers' ||
+      obj.type === 'heading' ||
       obj.content)
   ) {
     return {

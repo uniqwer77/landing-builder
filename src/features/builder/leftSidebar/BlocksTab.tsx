@@ -17,6 +17,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'merits',
   'steps',
   'teachers',
+  'heading',
 ]);
 
 export function BlocksTab() {

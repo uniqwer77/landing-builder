@@ -55,6 +55,10 @@ export type TeachersTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type TeachersElementId = 'eyebrow' | 'title' | 'subtitle' | 'grid';
 
+export type HeadingTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type HeadingElementId = 'eyebrow' | 'title' | 'subtitle';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -66,7 +70,8 @@ export type AnyTextId =
   | StatsTextId
   | MeritsTextId
   | StepsTextId
-  | TeachersTextId;
+  | TeachersTextId
+  | HeadingTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -78,7 +83,8 @@ export type AnyElementId =
   | StatsElementId
   | MeritsElementId
   | StepsElementId
-  | TeachersElementId;
+  | TeachersElementId
+  | HeadingElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -163,6 +169,10 @@ export interface StepsItem {
 
 export type TeachersLayout = 'cards' | 'round' | 'list';
 export type TeachersContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type HeadingLayout = 'center' | 'left' | 'split' | 'big';
+export type HeadingAlign = 'left' | 'center';
+export type HeadingContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
 export interface TeachersItem {
   id: string;
@@ -467,6 +477,20 @@ export interface TeachersBlock {
   hidden: boolean;
 }
 
+export interface HeadingBlock {
+  id: string;
+  type: 'heading';
+  layout: HeadingLayout;
+  align: HeadingAlign;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: HeadingContentWidth;
+  content: Record<HeadingTextId, string>;
+  offsets: Partial<Record<HeadingElementId, Offset>>;
+  sizes: Partial<Record<HeadingElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -478,4 +502,5 @@ export type LandingBlock =
   | StatsBlock
   | MeritsBlock
   | StepsBlock
-  | TeachersBlock;
+  | TeachersBlock
+  | HeadingBlock;
