@@ -577,7 +577,7 @@ export function CourseGridSettingsPanel({ block }: Props) {
 
         <Field label="Стиль фона">
           <Segmented<CourseGridTheme>
-            value={block.theme ?? 'light'}
+            value={block.theme ?? 'auto'}
             options={[
               { value: 'auto', label: 'Стиль сайта' },
               { value: 'light', label: 'Светлый' },

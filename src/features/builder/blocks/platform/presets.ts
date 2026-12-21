@@ -19,25 +19,25 @@ export const PLATFORM_PRESETS: PlatformPreset[] = [
     id: 'split-light',
     label: 'Текст + экран',
     layout: 'split',
-    theme: 'light',
+    theme: 'auto',
   },
   {
     id: 'big-light',
     label: 'Крупные экраны',
     layout: 'big',
-    theme: 'light',
+    theme: 'auto',
   },
   {
     id: 'carousel-light',
     label: 'Карусель',
     layout: 'carousel',
-    theme: 'light',
+    theme: 'auto',
   },
   {
     id: 'gallery-light',
     label: 'Галерея',
     layout: 'gallery',
-    theme: 'light',
+    theme: 'auto',
   },
   {
     id: 'split-dark',
@@ -64,7 +64,9 @@ export function getPlatformPresetLabel(b: Pick<PlatformBlock, 'layout' | 'theme'
   const preset = findPlatformPreset(b);
   if (preset) return preset.label;
   const base = LAYOUT_FALLBACK_LABELS[b.layout];
-  return b.theme === 'dark' ? `${base} · тёмный` : base;
+  if (b.theme === 'dark') return `${base} · тёмный`;
+  if (b.theme === 'light') return `${base} · светлый`;
+  return base;
 }
 
 export function buildPlatformPresetPatch(

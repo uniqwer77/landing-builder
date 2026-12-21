@@ -191,8 +191,9 @@ export function PlatformSettingsPanel({ block }: Props) {
 
         <Field label="Фон">
           <Segmented<PlatformTheme>
-            value={block.theme}
+            value={block.theme ?? 'auto'}
             options={[
+              { value: 'auto', label: 'Стиль сайта' },
               { value: 'light', label: 'Светлый' },
               { value: 'dark', label: 'Тёмный' },
             ]}

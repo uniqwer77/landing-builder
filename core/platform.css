@@ -10,28 +10,44 @@
   color: var(--pl-fg);
   font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
 
-  --pl-bg: #f6f5fb;
-  --pl-fg: #17171c;
-  --pl-sub: #5a5a66;
-  --pl-accent: var(--site-accent, #7c3aed);
-  --pl-accent-fg: var(--site-accent-contrast, #ffffff);
-  --pl-icon-bg: #010000;
+  --pl-bg: var(--site-bg, #f6f5fb);
+  --pl-fg: var(--site-page-fg, #17171c);
+  --pl-sub: var(--site-page-muted, #5a5a66);
+  --pl-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --pl-accent-fg: var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff));
+  --pl-icon-bg: color-mix(in srgb, var(--pl-fg) 10%, transparent);
   --pl-btn-radius: calc(var(--site-radius, 14px) * 12 / 14);
   --pl-browser-radius: calc(var(--site-radius, 14px) * 16 / 14);
-  --pl-nav-bg: #ffffff;
-  --pl-nav-border: #e6e6ec;
-  --pl-nav-fg: #17171c;
-  --pl-dot-bg: #cfcdd9;
+  --pl-nav-bg: var(--site-page-ghost-bg, #ffffff);
+  --pl-nav-border: var(--site-page-ghost-border, #e6e6ec);
+  --pl-nav-fg: var(--site-page-fg, #17171c);
+  --pl-dot-bg: color-mix(in srgb, var(--pl-fg) 24%, transparent);
   --pl-pad: 84px;
   --pl-side-pad: 56px;
   --pl-max: 888px;
   --pl-head-max: 680px;
 }
 
+/* Принудительная светлая тема (независимо от глобального фона сайта) */
+.pl-block[data-theme='light'] {
+  --pl-bg: #f6f5fb;
+  --pl-fg: #17171c;
+  --pl-sub: #5a5a66;
+  --pl-accent: var(--site-accent, #7c3aed);
+  --pl-accent-fg: var(--site-accent-contrast, #ffffff);
+  --pl-icon-bg: #010000;
+  --pl-nav-bg: #ffffff;
+  --pl-nav-border: #e6e6ec;
+  --pl-nav-fg: #17171c;
+  --pl-dot-bg: #cfcdd9;
+}
+
 .pl-block[data-theme='dark'] {
   --pl-bg: #14141a;
   --pl-fg: #ffffff;
   --pl-sub: #c9c9d6;
+  --pl-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --pl-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
   --pl-icon-bg: rgba(255, 255, 255, 0.1);
   --pl-nav-bg: rgba(255, 255, 255, 0.08);
   --pl-nav-border: rgba(255, 255, 255, 0.16);

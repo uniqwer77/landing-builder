@@ -169,7 +169,7 @@ export function CourseGridSection({
       style={sectionStyle}
       data-block-id={block.id}
       data-block-type="grid"
-      data-theme={block.theme ?? 'light'}
+      data-theme={block.theme ?? 'auto'}
       data-cols={String(cols)}
       data-spacing={block.spacing}
       data-width={block.contentWidth}
