@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { cx } from '../../../../core/cx';
 import { buildSiteStyleVars } from '../../../../core/siteStyle';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
+import { CtaBlockView } from '../blocks/cta/CtaBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
 import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
@@ -101,6 +102,8 @@ export function Canvas() {
                     <LeadFormBlockView block={block} index={i} total={blocks.length} />
                   ) : block.type === 'pricing' ? (
                     <PricingBlockView block={block} index={i} total={blocks.length} />
+                  ) : block.type === 'cta' ? (
+                    <CtaBlockView block={block} index={i} total={blocks.length} />
                   ) : (
                     <CoverBlockView block={block} index={i} total={blocks.length} />
                   )}

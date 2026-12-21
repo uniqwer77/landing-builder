@@ -1,10 +1,20 @@
 import { createCover } from '../../../core/coverDefaults';
-import { sanitizeResponsiveBoxes } from '../../../core/responsive';
+import { createCta } from '../../../core/ctaDefaults';
+import {
+  sanitizeCtaOffsetMap,
+  sanitizeCtaSizeMap,
+  sanitizeResponsiveBoxes,
+} from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
   CoverBlock,
+  CtaBlock,
+  CtaContentWidth,
+  CtaLayout,
+  CtaTextId,
+  CtaTheme,
   LandingBlock,
   Layout,
   LeadFormBlock,
@@ -39,6 +49,9 @@ const VALID_LF_THEMES: LeadFormTheme[] = ['dark', 'light', 'accent'];
 const VALID_LF_FIELD_TYPES: LeadFormFieldType[] = ['name', 'phone', 'email', 'text', 'textarea'];
 const VALID_PRICING_THEMES: PricingTheme[] = ['light', 'dark'];
 const VALID_PRICING_WIDTHS: PricingContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const VALID_CTA_LAYOUTS: CtaLayout[] = ['band', 'card', 'row'];
+const VALID_CTA_THEMES: CtaTheme[] = ['accent', 'dark', 'light'];
+const VALID_CTA_WIDTHS: CtaContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 
 const TEXT_KEYS: TextId[] = [
   'eyebrow',
@@ -91,6 +104,8 @@ const PRICING_TEXT_KEYS: PricingTextId[] = [
   'buttonText',
   'buttonNote',
 ];
+
+const CTA_TEXT_KEYS: CtaTextId[] = ['title', 'subtitle', 'buttonText'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -151,6 +166,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   cover: 'hero',
   leadForm: 'promo',
   pricing: 'promo',
+  cta: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -447,6 +463,48 @@ function sanitizePricingBlock(candidate: Record<string, unknown>): PricingBlock 
   };
 }
 
+function sanitizeCtaBlock(candidate: Record<string, unknown>): CtaBlock {
+  const fallback = createCta();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of CTA_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const buttonColor =
+    typeof candidate.buttonColor === 'string' && isValidHexColor(candidate.buttonColor)
+      ? normalizeHexColor(candidate.buttonColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'cta',
+    layout: VALID_CTA_LAYOUTS.includes(candidate.layout as CtaLayout)
+      ? (candidate.layout as CtaLayout)
+      : fallback.layout,
+    theme: VALID_CTA_THEMES.includes(candidate.theme as CtaTheme)
+      ? (candidate.theme as CtaTheme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_CTA_WIDTHS.includes(candidate.contentWidth as CtaContentWidth)
+      ? (candidate.contentWidth as CtaContentWidth)
+      : fallback.contentWidth,
+    buttonColor,
+    content,
+    offsets: sanitizeCtaOffsetMap(candidate.offsets),
+    sizes: sanitizeCtaSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -455,6 +513,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'pricing') {
     return sanitizePricingBlock(candidate);
+  }
+  if (candidate.type === 'cta') {
+    return sanitizeCtaBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -524,7 +585,11 @@ export function decodeLandingCode(rawInput: string): {
   // Поддержка импорта одного отдельного блока
   if (
     !Array.isArray(obj.blocks) &&
-    (obj.type === 'cover' || obj.type === 'leadForm' || obj.type === 'pricing' || obj.content)
+    (obj.type === 'cover' ||
+      obj.type === 'leadForm' ||
+      obj.type === 'pricing' ||
+      obj.type === 'cta' ||
+      obj.content)
   ) {
     return {
       kind: 'course',

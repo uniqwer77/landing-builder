@@ -18,6 +18,7 @@ import type {
   AnyElementId,
   AnyTextId,
   CoverBlock,
+  CtaBlock,
   DeviceMode,
   ElementBox,
   LandingBlock,
@@ -49,7 +50,8 @@ export function clampZoom(value: number): number {
 export type BlockPatch =
   | Partial<Omit<CoverBlock, 'id' | 'type'>>
   | Partial<Omit<LeadFormBlock, 'id' | 'type'>>
-  | Partial<Omit<PricingBlock, 'id' | 'type'>>;
+  | Partial<Omit<PricingBlock, 'id' | 'type'>>
+  | Partial<Omit<CtaBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];

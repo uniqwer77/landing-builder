@@ -1,4 +1,5 @@
 import { createCover } from '../../../../core/coverDefaults';
+import { createCta } from '../../../../core/ctaDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
 import type { LandingBlock } from '../../../../core/types';
@@ -10,6 +11,8 @@ export function createBlock(type: BlockType): LandingBlock {
       return createLeadForm();
     case 'pricing':
       return createPricing();
+    case 'cta':
+      return createCta();
     case 'cover':
     default:
       return createCover();

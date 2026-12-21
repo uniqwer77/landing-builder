@@ -1,0 +1,429 @@
+/* Стили блока «Кнопка / CTA». Общие для редактора и опубликованной страницы. */
+
+.cta-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--cta-outer-bg);
+  color: var(--cta-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --cta-accent: var(--site-accent, #7c3aed);
+  --cta-accent-fg: var(--site-accent-contrast, #ffffff);
+  --cta-card-radius: calc(var(--site-radius, 14px) * 22 / 14);
+  --cta-btn-radius: calc(var(--site-radius, 14px) * 12 / 14);
+}
+
+/* Темы */
+.cta-block[data-theme='accent'] {
+  --cta-surface-bg: var(--cta-accent);
+  --cta-outer-bg: var(--cta-accent);
+  --cta-fg: var(--cta-accent-fg);
+  --cta-btn-bg: #ffffff;
+  --cta-btn-fg: #17171c;
+}
+
+.cta-block[data-theme='dark'] {
+  --cta-surface-bg: #14141a;
+  --cta-outer-bg: #14141a;
+  --cta-fg: #ffffff;
+  --cta-btn-bg: #ffffff;
+  --cta-btn-fg: #17171c;
+}
+
+.cta-block[data-theme='light'] {
+  --cta-surface-bg: #f6f6f9;
+  --cta-outer-bg: #f6f6f9;
+  --cta-fg: var(--site-light-fg, #17171c);
+  --cta-btn-bg: var(--cta-accent);
+  --cta-btn-fg: var(--cta-accent-fg);
+}
+
+/* Вариация «Карточка»: внешний фон белый, карточка внутри цветная */
+.cta-block[data-layout='card'] {
+  --cta-outer-bg: #ffffff;
+}
+
+/* Вертикальные отступы */
+.cta-block[data-spacing='compact'] { --cta-pad: 48px; }
+.cta-block[data-spacing='normal'] { --cta-pad: 84px; }
+.cta-block[data-spacing='spacious'] { --cta-pad: 120px; }
+
+/* Ширина контента */
+.cta-block[data-width='narrow'] {
+  --cta-max: 680px;
+  --cta-side-pad: 40px;
+  --cta-title-max: 520px;
+  --cta-sub-max: 440px;
+  --cta-row-pad: 0px;
+  --cta-row-col1: 320px;
+  --cta-row-title-max: 300px;
+  --cta-row-sub-max: 320px;
+}
+
+.cta-block[data-width='normal'] {
+  --cta-max: 960px;
+  --cta-side-pad: 40px;
+  --cta-title-max: 760px;
+  --cta-sub-max: 540px;
+  --cta-row-pad: 40px;
+  --cta-row-col1: 360px;
+  --cta-row-title-max: 350px;
+  --cta-row-sub-max: 480px;
+}
+
+.cta-block[data-width='wide'] {
+  --cta-max: 1120px;
+  --cta-side-pad: 24px;
+  --cta-title-max: 960px;
+  --cta-sub-max: 760px;
+  --cta-row-pad: 16px;
+  --cta-row-col1: 440px;
+  --cta-row-title-max: 440px;
+  --cta-row-sub-max: 640px;
+}
+
+.cta-block[data-width='full'] {
+  --cta-max: 100%;
+  --cta-side-pad: 20px;
+  --cta-title-max: 100%;
+  --cta-sub-max: 100%;
+  --cta-row-pad: 0px;
+  --cta-row-col1: 1fr;
+  --cta-row-title-max: 100%;
+  --cta-row-sub-max: 100%;
+}
+
+.cta-wrap {
+  width: 100%;
+  padding: var(--cta-pad) var(--cta-side-pad);
+}
+
+.cta-surface {
+  width: 100%;
+  max-width: var(--cta-max);
+  margin: 0 auto;
+}
+
+/* Вариация «Карточка» */
+.cta-block[data-layout='card'] .cta-surface {
+  padding: 64px 56px;
+  border-radius: var(--cta-card-radius, 22px);
+  background: var(--cta-surface-bg);
+}
+
+.cta-block[data-layout='card'][data-width='full'] .cta-wrap {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.cta-block[data-layout='card'][data-width='full'] .cta-surface {
+  border-radius: 0;
+}
+
+/* Внутренняя раскладка */
+.cta-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.cta-inner > [data-cv-el='subtitle'] {
+  margin-top: 14px;
+}
+
+.cta-inner > [data-cv-el='button'] {
+  margin-top: 28px;
+}
+
+/* Вариация «В строку» (десктоп) */
+.cta-block[data-layout='row'] .cta-surface {
+  padding: 0 var(--cta-row-pad, 40px);
+}
+
+.cta-block[data-layout='row'] .cta-inner {
+  display: grid;
+  grid-template-columns: minmax(0, var(--cta-row-col1, 360px)) minmax(0, 1fr);
+  column-gap: 40px;
+  row-gap: 36px;
+  align-items: center;
+  text-align: left;
+}
+
+.cta-block[data-layout='row'] .cta-inner > [data-cv-el='title'] {
+  grid-column: 1;
+  grid-row: 1;
+  justify-content: flex-start;
+}
+
+.cta-block[data-layout='row'] .cta-inner > [data-cv-el='subtitle'] {
+  grid-column: 2;
+  grid-row: 1;
+  margin-top: 0;
+  justify-content: flex-start;
+  align-self: center;
+}
+
+.cta-block[data-layout='row'] .cta-inner > [data-cv-el='button'] {
+  grid-column: 1;
+  grid-row: 2;
+  margin-top: 0;
+  justify-content: flex-start;
+}
+
+.cta-block[data-layout='row'] .cta-title,
+.cta-block[data-layout='row'] .cta-subtitle {
+  text-align: left;
+}
+
+.cta-block[data-layout='row'] .cta-title {
+  max-width: var(--cta-row-title-max, 350px);
+}
+
+.cta-block[data-layout='row'] .cta-subtitle {
+  max-width: var(--cta-row-sub-max, 480px);
+}
+
+/* Слоты элементов (общие для статической сборки и редактора) */
+.cta-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.cta-item-box {
+  max-width: 100%;
+}
+
+.cta-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.cta-item-slot[data-resized='true'] .cta-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Типографика */
+.cta-title {
+  max-width: var(--cta-title-max, 760px);
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--cta-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.cta-subtitle {
+  max-width: var(--cta-sub-max, 540px);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--cta-fg);
+  opacity: 0.9;
+  text-align: center;
+  word-break: break-word;
+}
+
+/* Кнопка CTA */
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 16px 28px;
+  border: 0;
+  border-radius: var(--cta-btn-radius, 12px);
+  background: var(--cta-btn-bg);
+  color: var(--cta-btn-fg);
+  font-family: inherit;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cta-btn[data-editor-mode='true'] {
+  cursor: default;
+}
+
+.cta-btn-text {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cta-btn-arrow {
+  flex: none;
+  display: block;
+  width: 19px;
+  height: 19px;
+  pointer-events: none;
+}
+
+.lp-site .cta-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.97);
+}
+
+.lp-site .cta-block[data-theme='light'] .cta-btn:hover {
+  filter: brightness(1.06);
+}
+
+.lp-site .cta-btn:active {
+  transform: translateY(0);
+}
+
+/* Текст из Tiptap приходит в <p>: убираем браузерные отступы */
+.cta-block p {
+  margin: 0;
+}
+
+/* Скрытый блок на холсте */
+.cta-block[data-hidden='true'] .cta-wrap {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.2s;
+}
+
+.cta-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #5a586c;
+  font-family: 'Onest', 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* Адаптив под планшет (768px) */
+@container (max-width: 900px) {
+  .cta-block[data-spacing='compact'] { --cta-pad: 40px; }
+  .cta-block[data-spacing='normal'] { --cta-pad: 64px; }
+  .cta-block[data-spacing='spacious'] { --cta-pad: 88px; }
+
+  .cta-wrap {
+    padding: var(--cta-pad) 32px;
+  }
+
+  .cta-block[data-layout='card'] .cta-surface {
+    padding: 52px 36px;
+  }
+
+  .cta-block[data-layout='row'] .cta-surface {
+    padding: 0;
+  }
+
+  .cta-block[data-layout='row'] .cta-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 32px;
+    row-gap: 28px;
+  }
+
+  .cta-title {
+    font-size: 32px;
+  }
+}
+
+/* Адаптив под мобильный экран (414px) по макету Figma */
+@container (max-width: 520px) {
+  .cta-block[data-spacing='compact'] { --cta-pad: 36px; }
+  .cta-block[data-spacing='normal'] { --cta-pad: 52px; }
+  .cta-block[data-spacing='spacious'] { --cta-pad: 72px; }
+
+  .cta-wrap {
+    padding: var(--cta-pad) 22px;
+  }
+
+  .cta-block[data-layout='card'] .cta-wrap {
+    padding: var(--cta-pad) 0;
+  }
+
+  .cta-block[data-layout='card'] .cta-surface {
+    padding: 64px 22px;
+    border-radius: var(--cta-card-radius, 22px);
+  }
+
+  .cta-block[data-layout='row'] .cta-surface {
+    padding: 0;
+  }
+
+  .cta-block[data-layout='row'] .cta-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 0;
+    text-align: center;
+  }
+
+  .cta-block[data-layout='row'] .cta-inner > [data-cv-el='title'],
+  .cta-block[data-layout='row'] .cta-inner > [data-cv-el='subtitle'],
+  .cta-block[data-layout='row'] .cta-inner > [data-cv-el='button'] {
+    justify-content: center;
+  }
+
+  .cta-block[data-layout='row'] .cta-inner > [data-cv-el='subtitle'] {
+    margin-top: 14px;
+  }
+
+  .cta-block[data-layout='row'] .cta-inner > [data-cv-el='button'] {
+    margin-top: 28px;
+  }
+
+  .cta-block[data-layout='row'] .cta-title,
+  .cta-block[data-layout='row'] .cta-subtitle {
+    text-align: center;
+  }
+
+  .cta-block[data-layout='row'] .cta-title {
+    max-width: none;
+  }
+
+  .cta-block[data-layout='row'] .cta-btn {
+    width: 100%;
+  }
+
+  .cta-btn-text {
+    white-space: normal;
+  }
+
+  .cta-title {
+    font-size: 27px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .cta-subtitle {
+    max-width: 100%;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .cta-btn {
+    max-width: 100%;
+  }
+}

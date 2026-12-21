@@ -253,12 +253,15 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
   }
 
   const titleLines = htmlToLines(firstVisible.content.title);
-  const eyebrowText = htmlToLines(firstVisible.content.eyebrow).join(' · ');
+  const eyebrowText =
+    firstVisible.type === 'cta'
+      ? ''
+      : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(firstVisible.content.subtitle).join(' ');
   const primaryBtnText = htmlToLines(
     firstVisible.type === 'leadForm'
       ? firstVisible.content.submitButton
-      : firstVisible.type === 'pricing'
+      : firstVisible.type === 'pricing' || firstVisible.type === 'cta'
         ? firstVisible.content.buttonText
         : firstVisible.content.primaryButton,
   ).join(' ');

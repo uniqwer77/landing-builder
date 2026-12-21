@@ -10,6 +10,11 @@ import {
 import type { LandingBlock } from '../../../../core/types';
 import { COVER_PRESETS, findPreset } from '../blocks/cover/presets';
 import {
+  buildCtaPresetPatch,
+  CTA_PRESETS,
+  findCtaPreset,
+} from '../blocks/cta/presets';
+import {
   buildLeadFormPresetPatch,
   findLeadFormPreset,
   LEAD_FORM_PRESETS,
@@ -41,7 +46,9 @@ export function BlockToolbar({ block, index, total }: Props) {
       ? findLeadFormPreset(block).label
       : block.type === 'pricing'
         ? findPricingPreset(block).label
-        : findPreset(block).label;
+        : block.type === 'cta'
+          ? findCtaPreset(block).label
+          : findPreset(block).label;
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -54,6 +61,10 @@ export function BlockToolbar({ block, index, total }: Props) {
       const next =
         PRICING_PRESETS[(PRICING_PRESETS.indexOf(current) + 1) % PRICING_PRESETS.length];
       updateBlock(block.id, buildPricingPresetPatch(next));
+    } else if (block.type === 'cta') {
+      const current = findCtaPreset(block);
+      const next = CTA_PRESETS[(CTA_PRESETS.indexOf(current) + 1) % CTA_PRESETS.length];
+      updateBlock(block.id, buildCtaPresetPatch(next));
     } else {
       const current = findPreset(block);
       const next =

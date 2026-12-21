@@ -17,8 +17,12 @@ export type PricingTextId = 'eyebrow' | 'title' | 'subtitle' | 'buttonText' | 'b
 
 export type PricingElementId = 'eyebrow' | 'title' | 'subtitle' | 'stats' | 'packages' | 'cta';
 
-export type AnyTextId = TextId | LeadFormTextId | PricingTextId;
-export type AnyElementId = ElementId | LeadFormElementId | PricingElementId;
+export type CtaTextId = 'title' | 'subtitle' | 'buttonText';
+
+export type CtaElementId = 'title' | 'subtitle' | 'button';
+
+export type AnyTextId = TextId | LeadFormTextId | PricingTextId | CtaTextId;
+export type AnyElementId = ElementId | LeadFormElementId | PricingElementId | CtaElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -45,6 +49,10 @@ export type LeadFormFieldType = 'name' | 'phone' | 'email' | 'text' | 'textarea'
 
 export type PricingTheme = 'light' | 'dark';
 export type PricingContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type CtaLayout = 'band' | 'card' | 'row';
+export type CtaTheme = 'accent' | 'dark' | 'light';
+export type CtaContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
 export interface PricingStat {
   id: string;
@@ -147,4 +155,19 @@ export interface PricingBlock {
   hidden: boolean;
 }
 
-export type LandingBlock = CoverBlock | LeadFormBlock | PricingBlock;
+export interface CtaBlock {
+  id: string;
+  type: 'cta';
+  layout: CtaLayout;
+  theme: CtaTheme;
+  spacing: Spacing;
+  contentWidth: CtaContentWidth;
+  /** Собственный цвет кнопки (HEX). Пустая строка — цвет по умолчанию для темы блока. */
+  buttonColor: string;
+  content: Record<CtaTextId, string>;
+  offsets: Partial<Record<CtaElementId, Offset>>;
+  sizes: Partial<Record<CtaElementId, Size>>;
+  hidden: boolean;
+}
+
+export type LandingBlock = CoverBlock | LeadFormBlock | PricingBlock | CtaBlock;

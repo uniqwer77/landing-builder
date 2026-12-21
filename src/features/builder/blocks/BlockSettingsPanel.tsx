@@ -1,6 +1,7 @@
 import { useBuilderStore } from '../store/builderStore';
 import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
 import styles from './cover/CoverSettings.module.css';
+import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
 
@@ -20,6 +21,8 @@ export function BlockSettingsPanel() {
       return <LeadFormSettingsPanel block={block} />;
     case 'pricing':
       return <PricingSettingsPanel block={block} />;
+    case 'cta':
+      return <CtaSettingsPanel block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

@@ -1,8 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CoverSection } from '../../../../core/CoverSection';
+import { CtaSection } from '../../../../core/CtaSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
 import { PricingSection } from '../../../../core/PricingSection';
 import coverCss from '../../../../core/cover.css?inline';
+import ctaCss from '../../../../core/cta.css?inline';
+import { CTA_INLINE_SCRIPT } from '../../../../core/ctaRuntime';
 import { DEVICE_WIDTHS, normalizeBlockResponsive } from '../../../../core/responsive';
 import leadFormCss from '../../../../core/leadForm.css?inline';
 import { LEAD_FORM_INLINE_SCRIPT } from '../../../../core/leadFormRuntime';
@@ -62,6 +65,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <LeadFormSection key={block.id} block={block} />
               ) : block.type === 'pricing' ? (
                 <PricingSection key={block.id} block={block} />
+              ) : block.type === 'cta' ? (
+                <CtaSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -153,6 +158,7 @@ html, body {
 ${coverCss}
 ${leadFormCss}
 ${pricingCss}
+${ctaCss}
     </style>
   </head>
   <body>
@@ -194,6 +200,7 @@ ${pricingCss}
       })();
       ${LEAD_FORM_INLINE_SCRIPT}
       ${PRICING_INLINE_SCRIPT}
+      ${CTA_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;
