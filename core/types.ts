@@ -51,6 +51,10 @@ export type StepsTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type StepsElementId = 'eyebrow' | 'title' | 'subtitle' | 'steps';
 
+export type TeachersTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type TeachersElementId = 'eyebrow' | 'title' | 'subtitle' | 'grid';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -61,7 +65,8 @@ export type AnyTextId =
   | PlatformTextId
   | StatsTextId
   | MeritsTextId
-  | StepsTextId;
+  | StepsTextId
+  | TeachersTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -72,7 +77,8 @@ export type AnyElementId =
   | PlatformElementId
   | StatsElementId
   | MeritsElementId
-  | StepsElementId;
+  | StepsElementId
+  | TeachersElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -153,6 +159,17 @@ export interface StepsItem {
   image: string;
   title: string;
   description: string;
+}
+
+export type TeachersLayout = 'cards' | 'round' | 'list';
+export type TeachersContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface TeachersItem {
+  id: string;
+  image: string;
+  name: string;
+  role: string;
+  bio: string;
 }
 
 export interface StatsMetric {
@@ -437,6 +454,19 @@ export interface StepsBlock {
   hidden: boolean;
 }
 
+export interface TeachersBlock {
+  id: string;
+  type: 'teachers';
+  layout: TeachersLayout;
+  spacing: Spacing;
+  contentWidth: TeachersContentWidth;
+  content: Record<TeachersTextId, string>;
+  items: TeachersItem[];
+  offsets: Partial<Record<TeachersElementId, Offset>>;
+  sizes: Partial<Record<TeachersElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -447,4 +477,5 @@ export type LandingBlock =
   | PlatformBlock
   | StatsBlock
   | MeritsBlock
-  | StepsBlock;
+  | StepsBlock
+  | TeachersBlock;

@@ -18,6 +18,8 @@ import {
   sanitizeStatsSizeMap,
   sanitizeStepsOffsetMap,
   sanitizeStepsSizeMap,
+  sanitizeTeachersOffsetMap,
+  sanitizeTeachersSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createMerits } from '../../../core/meritsDefaults';
@@ -25,6 +27,7 @@ import { createPlatform } from '../../../core/platformDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
 import { createStats } from '../../../core/statsDefaults';
 import { createSteps } from '../../../core/stepsDefaults';
+import { createTeachers } from '../../../core/teachersDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
   CarouselBlock,
@@ -89,6 +92,11 @@ import type {
   StepsItem,
   StepsLayout,
   StepsTextId,
+  TeachersBlock,
+  TeachersContentWidth,
+  TeachersItem,
+  TeachersLayout,
+  TeachersTextId,
   TextId,
   Theme,
 } from '../../../core/types';
@@ -109,6 +117,9 @@ const VALID_PRICING_WIDTHS: PricingContentWidth[] = ['narrow', 'normal', 'wide',
 const VALID_CTA_LAYOUTS: CtaLayout[] = ['band', 'card', 'row'];
 const VALID_CTA_THEMES: CtaTheme[] = ['accent', 'dark', 'light'];
 const VALID_CTA_WIDTHS: CtaContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const VALID_TEACHERS_LAYOUTS: TeachersLayout[] = ['cards', 'round', 'list'];
+const VALID_TEACHERS_WIDTHS: TeachersContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const TEACHERS_TEXT_KEYS: TeachersTextId[] = ['eyebrow', 'title', 'subtitle'];
 
 const TEXT_KEYS: TextId[] = [
   'eyebrow',
@@ -262,6 +273,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   stats: 'promo',
   merits: 'promo',
   steps: 'promo',
+  teachers: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1113,6 +1125,62 @@ function sanitizeStepsBlock(candidate: Record<string, unknown>): StepsBlock {
   };
 }
 
+function sanitizeTeachersItems(raw: unknown, fallback: TeachersItem[]): TeachersItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: TeachersItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `teacher-${crypto.randomUUID().slice(0, 8)}`,
+      image: typeof obj.image === 'string' ? obj.image : '',
+      name: typeof obj.name === 'string' ? obj.name : '<p>Преподаватель</p>',
+      role: typeof obj.role === 'string' ? obj.role : '',
+      bio: typeof obj.bio === 'string' ? obj.bio : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeTeachersBlock(candidate: Record<string, unknown>): TeachersBlock {
+  const fallback = createTeachers();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of TEACHERS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'teachers',
+    layout: VALID_TEACHERS_LAYOUTS.includes(candidate.layout as TeachersLayout)
+      ? (candidate.layout as TeachersLayout)
+      : fallback.layout,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_TEACHERS_WIDTHS.includes(candidate.contentWidth as TeachersContentWidth)
+      ? (candidate.contentWidth as TeachersContentWidth)
+      : fallback.contentWidth,
+    content,
+    items: sanitizeTeachersItems(candidate.items, fallback.items),
+    offsets: sanitizeTeachersOffsetMap(candidate.offsets),
+    sizes: sanitizeTeachersSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1142,6 +1210,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'steps') {
     return sanitizeStepsBlock(candidate);
+  }
+  if (candidate.type === 'teachers') {
+    return sanitizeTeachersBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1221,6 +1292,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'stats' ||
       obj.type === 'merits' ||
       obj.type === 'steps' ||
+      obj.type === 'teachers' ||
       obj.content)
   ) {
     return {

@@ -11,6 +11,7 @@ import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
 import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
 import { StatsBlockView } from '../blocks/stats/StatsBlockView';
 import { StepsBlockView } from '../blocks/steps/StepsBlockView';
+import { TeachersBlockView } from '../blocks/teachers/TeachersBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -122,6 +123,8 @@ export function Canvas() {
                     <MeritsBlockView block={block} index={i} total={blocks.length} />
                   ) : block.type === 'steps' ? (
                     <StepsBlockView block={block} index={i} total={blocks.length} />
+                  ) : block.type === 'teachers' ? (
+                    <TeachersBlockView block={block} index={i} total={blocks.length} />
                   ) : (
                     <CoverBlockView block={block} index={i} total={blocks.length} />
                   )}

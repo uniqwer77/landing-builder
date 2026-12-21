@@ -1,0 +1,374 @@
+.panel {
+  overflow-y: auto;
+  background: #fff;
+  border-left: 1px solid #dcdae6;
+  width: 320px;
+}
+
+.header {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 18px 16px 16px 20px;
+}
+
+.headerMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.header h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #15141a;
+}
+
+.header p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8a88a0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #efeaff;
+  color: #5b3fd1;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.headerActionBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #4f4d63;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.headerActionBtn:hover {
+  background: #f1eff8;
+  color: #15141a;
+}
+
+.headerActionBtn[data-active='true'] {
+  color: #5b3fd1;
+  background: #f1eeff;
+}
+
+.headerDangerBtn:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.plainSection {
+  padding: 16px 20px;
+  border-top: 1px solid #eceaf4;
+}
+
+/* Вариации блока */
+.presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.presets button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  text-align: left;
+  border: 1px solid #dcdae6;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #3a3850;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.presets button:hover {
+  border-color: #c2bddb;
+}
+
+.presets b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  background: #efeef6;
+  font-size: 11px;
+  color: #6b6980;
+}
+
+.presets .presetOn {
+  border-color: #5b3fd1;
+  background: #f1eeff;
+  color: #3b27a8;
+}
+
+.presets .presetOn b {
+  background: #5b3fd1;
+  color: #fff;
+}
+
+/* Поля секции */
+.multilineRich :global(.ProseMirror) {
+  min-height: 60px;
+}
+
+/* Карточки преподавателей */
+.itemStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.itemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e6e5ef;
+  border-radius: 14px;
+  background: #fafafe;
+}
+
+.itemCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.itemIndex {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8a88a0;
+}
+
+.itemActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tinyBtn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b6980;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.tinyBtn:hover:not(:disabled) {
+  background: #eceaf6;
+  color: #15141a;
+}
+
+.tinyBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tinyDangerBtn:hover:not(:disabled) {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.itemField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.itemField :global(.ProseMirror) {
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.itemMultiline :global(.ProseMirror) {
+  min-height: 48px;
+}
+
+.itemLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #55536a;
+}
+
+/* Загрузка фото преподавателя */
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.photoThumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 44px;
+  border: 1px solid #e4e3ee;
+  border-radius: 10px;
+  background: #f4f3f9;
+  color: #8a88a0;
+  overflow: hidden;
+}
+
+.photoThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoClearBtn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(21, 20, 26, 0.72);
+  color: #fff;
+  cursor: pointer;
+}
+
+.photoClearBtn:hover {
+  background: #dc2626;
+}
+
+.uploadBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e2e0ec;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2b293b;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.uploadBtn:hover {
+  border-color: #c2bddb;
+  background: #f5f3ff;
+  color: #5b3fd1;
+}
+
+.hiddenFile {
+  display: none;
+}
+
+/* Кнопка добавления преподавателя */
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1.5px dashed #d4d2e0;
+  border-radius: 11px;
+  background: #fff;
+  color: #15141a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.addBtn:hover {
+  background: #f5f3ff;
+  border-color: #7c3aed;
+  color: #5b3fd1;
+}
+
+/* Размер и отступы */
+.compactSegmented button {
+  padding: 8px 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sizeHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8a88a0;
+}
+
+.sizeHintIcon {
+  flex: none;
+  margin-top: 2px;
+  color: #5b5bd6;
+}
+
+.reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #f3f2f9;
+  font-size: 12px;
+  font-weight: 700;
+  color: #55536a;
+  cursor: pointer;
+}
+
+.reset:hover {
+  background: #eae8f4;
+}

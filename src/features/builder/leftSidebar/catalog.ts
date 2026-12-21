@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, Award, BarChart2, BarChart3, Zap, GraduationCap, FileText, MousePointer2, Image, LayoutGrid, Monitor, Play, GalleryHorizontal } from 'lucide-react';
+import { AppWindow, Award, BarChart2, BarChart3, Zap, GraduationCap, FileText, MousePointer2, Image, LayoutGrid, Monitor, Play, GalleryHorizontal, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'media';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'media';
 
 export interface CatalogItem {
   type: BlockType;
@@ -26,6 +26,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'stats',      title: 'Числа / достижения', hint: 'Ключевые метрики и факты',        icon: BarChart2,         category: 'Контент' },
   { type: 'merits',     title: 'Заслуги · «Кстати»', hint: 'Регалии, лицензии и логотипы',    icon: Award,             category: 'Контент' },
   { type: 'steps',      title: 'Этапы обучения',   hint: 'Таймлайн · карточки · карусель',    icon: BarChart3,         category: 'Контент' },
+  { type: 'teachers',   title: 'Преподаватели',    hint: 'Карточки · круглые фото · список',  icon: Users,             category: 'Контент' },
   { type: 'media',      title: 'Видео и фото',     hint: 'Ролик + галерея с занятий',         icon: Play,              category: 'Контент' },
 ];
 
