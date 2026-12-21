@@ -5,7 +5,14 @@ import { startDrag, endDrag } from '../dnd/dnd';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './LeftSidebar.module.css';
 
-const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set(['cover', 'leadForm', 'pricing', 'cta', 'carousel']);
+const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
+  'cover',
+  'leadForm',
+  'pricing',
+  'cta',
+  'carousel',
+  'grid',
+]);
 
 export function BlocksTab() {
   const addBlock = useBuilderStore((s) => s.addBlock);

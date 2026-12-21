@@ -1,9 +1,12 @@
 import { clampCarouselSpeed, createCarousel, createDefaultCourseStats, createDefaultCourseTariffs } from '../../../core/carouselDefaults';
+import { createCourseGrid } from '../../../core/courseGridDefaults';
 import { createCover } from '../../../core/coverDefaults';
 import { createCta } from '../../../core/ctaDefaults';
 import {
   sanitizeCarouselOffsetMap,
   sanitizeCarouselSizeMap,
+  sanitizeCourseGridOffsetMap,
+  sanitizeCourseGridSizeMap,
   sanitizeCtaOffsetMap,
   sanitizeCtaSizeMap,
   sanitizeResponsiveBoxes,
@@ -18,6 +21,12 @@ import type {
   CarouselCourseTariff,
   CarouselTextId,
   CarouselTheme,
+  CourseGridBlock,
+  CourseGridCard,
+  CourseGridColumns,
+  CourseGridContentWidth,
+  CourseGridTextId,
+  CourseGridTheme,
   CoverBlock,
   CtaBlock,
   CtaContentWidth,
@@ -117,6 +126,10 @@ const PRICING_TEXT_KEYS: PricingTextId[] = [
 const CTA_TEXT_KEYS: CtaTextId[] = ['title', 'subtitle', 'buttonText'];
 const VALID_CAROUSEL_THEMES: CarouselTheme[] = ['auto', 'light'];
 const CAROUSEL_TEXT_KEYS: CarouselTextId[] = ['eyebrow', 'title', 'subtitle'];
+const VALID_GRID_THEMES: CourseGridTheme[] = ['auto', 'light'];
+const VALID_GRID_COLUMNS: CourseGridColumns[] = [4, 3, 2];
+const VALID_GRID_WIDTHS: CourseGridContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const GRID_TEXT_KEYS: CourseGridTextId[] = ['eyebrow', 'title', 'subtitle'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -179,6 +192,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   pricing: 'promo',
   cta: 'promo',
   carousel: 'promo',
+  grid: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -644,6 +658,82 @@ function sanitizeCarouselBlock(candidate: Record<string, unknown>): CarouselBloc
   };
 }
 
+function sanitizeCourseGridCards(
+  raw: unknown,
+  fallback: CourseGridCard[],
+): CourseGridCard[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: CourseGridCard[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const title = typeof obj.title === 'string' ? obj.title : 'Новый курс';
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `grid-card-${crypto.randomUUID().slice(0, 8)}`,
+      image: typeof obj.image === 'string' ? obj.image : '',
+      ages: typeof obj.ages === 'string' ? obj.ages : '',
+      title,
+      titleColor:
+        typeof obj.titleColor === 'string' && isValidHexColor(obj.titleColor)
+          ? normalizeHexColor(obj.titleColor, '#17171C')
+          : '#17171C',
+      description: typeof obj.description === 'string' ? obj.description : '',
+      name: typeof obj.name === 'string' ? obj.name : title,
+      price: typeof obj.price === 'string' ? obj.price : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeCourseGridBlock(candidate: Record<string, unknown>): CourseGridBlock {
+  const fallback = createCourseGrid();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of GRID_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'grid',
+    theme: VALID_GRID_THEMES.includes(candidate.theme as CourseGridTheme)
+      ? (candidate.theme as CourseGridTheme)
+      : fallback.theme,
+    columns: VALID_GRID_COLUMNS.includes(candidate.columns as CourseGridColumns)
+      ? (candidate.columns as CourseGridColumns)
+      : fallback.columns,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_GRID_WIDTHS.includes(candidate.contentWidth as CourseGridContentWidth)
+      ? (candidate.contentWidth as CourseGridContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    brand: typeof candidate.brand === 'string' ? candidate.brand : fallback.brand,
+    content,
+    cards: sanitizeCourseGridCards(candidate.cards, fallback.cards),
+    offsets: sanitizeCourseGridOffsetMap(candidate.offsets),
+    sizes: sanitizeCourseGridSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -658,6 +748,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'carousel') {
     return sanitizeCarouselBlock(candidate);
+  }
+  if (candidate.type === 'grid') {
+    return sanitizeCourseGridBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -732,6 +825,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'pricing' ||
       obj.type === 'cta' ||
       obj.type === 'carousel' ||
+      obj.type === 'grid' ||
       obj.content)
   ) {
     return {

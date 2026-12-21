@@ -263,7 +263,7 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
       ? firstVisible.content.submitButton
       : firstVisible.type === 'pricing' || firstVisible.type === 'cta'
         ? firstVisible.content.buttonText
-        : firstVisible.type === 'carousel'
+        : firstVisible.type === 'carousel' || firstVisible.type === 'grid'
           ? 'Оставить заявку'
           : firstVisible.content.primaryButton,
   ).join(' ');

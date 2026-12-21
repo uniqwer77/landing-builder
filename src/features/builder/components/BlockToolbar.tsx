@@ -13,6 +13,11 @@ import {
   CAROUSEL_PRESETS,
   findCarouselPreset,
 } from '../blocks/carousel/presets';
+import {
+  buildCourseGridPresetPatch,
+  COURSE_GRID_PRESETS,
+  findCourseGridPreset,
+} from '../blocks/courseGrid/presets';
 import { COVER_PRESETS, findPreset } from '../blocks/cover/presets';
 import {
   buildCtaPresetPatch,
@@ -55,7 +60,9 @@ export function BlockToolbar({ block, index, total }: Props) {
           ? findCtaPreset(block).label
           : block.type === 'carousel'
             ? findCarouselPreset(block).label
-            : findPreset(block).label;
+            : block.type === 'grid'
+              ? findCourseGridPreset(block).label
+              : findPreset(block).label;
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -77,6 +84,13 @@ export function BlockToolbar({ block, index, total }: Props) {
       const next =
         CAROUSEL_PRESETS[(CAROUSEL_PRESETS.indexOf(current) + 1) % CAROUSEL_PRESETS.length];
       updateBlock(block.id, buildCarouselPresetPatch(next));
+    } else if (block.type === 'grid') {
+      const current = findCourseGridPreset(block);
+      const next =
+        COURSE_GRID_PRESETS[
+          (COURSE_GRID_PRESETS.indexOf(current) + 1) % COURSE_GRID_PRESETS.length
+        ];
+      updateBlock(block.id, buildCourseGridPresetPatch(next));
     } else {
       const current = findPreset(block);
       const next =

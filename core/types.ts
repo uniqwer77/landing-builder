@@ -25,18 +25,24 @@ export type CarouselTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type CarouselElementId = 'eyebrow' | 'title' | 'subtitle' | 'carousel';
 
+export type CourseGridTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type CourseGridElementId = 'eyebrow' | 'title' | 'subtitle' | 'grid';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
   | PricingTextId
   | CtaTextId
-  | CarouselTextId;
+  | CarouselTextId
+  | CourseGridTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
   | PricingElementId
   | CtaElementId
-  | CarouselElementId;
+  | CarouselElementId
+  | CourseGridElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -69,6 +75,27 @@ export type CtaTheme = 'accent' | 'dark' | 'light';
 export type CtaContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
 export type CarouselTheme = 'auto' | 'light';
+
+export type CourseGridTheme = 'auto' | 'light';
+export type CourseGridColumns = 4 | 3 | 2;
+export type CourseGridContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface CourseGridCard {
+  id: string;
+  image: string;
+  /** Возрасты через запятую (например, «8–10 лет, 11–12 лет»). */
+  ages: string;
+  /** Заголовок на обложке карточки. */
+  title: string;
+  /** Цвет заголовка на обложке (HEX). */
+  titleColor: string;
+  /** Описание на обложке карточки. */
+  description: string;
+  /** Название курса под картинкой. */
+  name: string;
+  /** Цена курса. */
+  price: string;
+}
 
 export interface PricingStat {
   id: string;
@@ -233,9 +260,28 @@ export interface CarouselBlock {
   hidden: boolean;
 }
 
+export interface CourseGridBlock {
+  id: string;
+  type: 'grid';
+  theme: CourseGridTheme;
+  columns: CourseGridColumns;
+  spacing: Spacing;
+  contentWidth: CourseGridContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  /** Текст бейджа бренда на каждой карточке. */
+  brand: string;
+  content: Record<CourseGridTextId, string>;
+  cards: CourseGridCard[];
+  offsets: Partial<Record<CourseGridElementId, Offset>>;
+  sizes: Partial<Record<CourseGridElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
   | PricingBlock
   | CtaBlock
-  | CarouselBlock;
+  | CarouselBlock
+  | CourseGridBlock;

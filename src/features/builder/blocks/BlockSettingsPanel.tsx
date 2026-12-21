@@ -1,5 +1,6 @@
 import { useBuilderStore } from '../store/builderStore';
 import { CarouselSettingsPanel } from './carousel/CarouselSettingsPanel';
+import { CourseGridSettingsPanel } from './courseGrid/CourseGridSettingsPanel';
 import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
 import styles from './cover/CoverSettings.module.css';
 import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
@@ -26,6 +27,8 @@ export function BlockSettingsPanel() {
       return <CtaSettingsPanel block={block} />;
     case 'carousel':
       return <CarouselSettingsPanel block={block} />;
+    case 'grid':
+      return <CourseGridSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

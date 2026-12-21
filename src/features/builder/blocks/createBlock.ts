@@ -1,4 +1,5 @@
 import { createCarousel } from '../../../../core/carouselDefaults';
+import { createCourseGrid } from '../../../../core/courseGridDefaults';
 import { createCover } from '../../../../core/coverDefaults';
 import { createCta } from '../../../../core/ctaDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
@@ -16,6 +17,8 @@ export function createBlock(type: BlockType): LandingBlock {
       return createCta();
     case 'carousel':
       return createCarousel();
+    case 'grid':
+      return createCourseGrid();
     case 'cover':
     default:
       return createCover();

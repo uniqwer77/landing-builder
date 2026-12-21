@@ -1,11 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CarouselSection } from '../../../../core/CarouselSection';
+import { CourseGridSection } from '../../../../core/CourseGridSection';
 import { CoverSection } from '../../../../core/CoverSection';
 import { CtaSection } from '../../../../core/CtaSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
 import { PricingSection } from '../../../../core/PricingSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
+import courseGridCss from '../../../../core/courseGrid.css?inline';
+import { COURSE_GRID_INLINE_SCRIPT } from '../../../../core/courseGridRuntime';
 import coverCss from '../../../../core/cover.css?inline';
 import ctaCss from '../../../../core/cta.css?inline';
 import { CTA_INLINE_SCRIPT } from '../../../../core/ctaRuntime';
@@ -72,6 +75,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <CtaSection key={block.id} block={block} />
               ) : block.type === 'carousel' ? (
                 <CarouselSection key={block.id} block={block} />
+              ) : block.type === 'grid' ? (
+                <CourseGridSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -165,6 +170,7 @@ ${leadFormCss}
 ${pricingCss}
 ${ctaCss}
 ${carouselCss}
+${courseGridCss}
     </style>
   </head>
   <body>
@@ -212,6 +218,7 @@ ${carouselCss}
       ${PRICING_INLINE_SCRIPT}
       ${CTA_INLINE_SCRIPT}
       ${CAROUSEL_INLINE_SCRIPT}
+      ${COURSE_GRID_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

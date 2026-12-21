@@ -21,6 +21,8 @@ import type {
   CarouselCourse,
   CarouselCourseStat,
   CarouselCourseTariff,
+  CourseGridBlock,
+  CourseGridCard,
   CoverBlock,
   CtaBlock,
   DeviceMode,
@@ -56,7 +58,8 @@ export type BlockPatch =
   | Partial<Omit<LeadFormBlock, 'id' | 'type'>>
   | Partial<Omit<PricingBlock, 'id' | 'type'>>
   | Partial<Omit<CtaBlock, 'id' | 'type'>>
-  | Partial<Omit<CarouselBlock, 'id' | 'type'>>;
+  | Partial<Omit<CarouselBlock, 'id' | 'type'>>
+  | Partial<Omit<CourseGridBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -123,6 +126,12 @@ interface BuilderState {
     courseId: string,
     tariffId: string,
     patch: Partial<Omit<CarouselCourseTariff, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateCourseGridCard: (
+    id: string,
+    cardId: string,
+    patch: Partial<Omit<CourseGridCard, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -552,6 +561,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateCarouselCourseTariff', id, courseId, tariffId, patch },
+        ),
+
+      updateCourseGridCard: (id, cardId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'grid') return s;
+            const current = target.cards.find((c) => c.id === cardId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextCards = target.cards.map((c) =>
+              c.id === cardId ? { ...c, ...patch } : c,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'grid' ? { ...b, cards: nextCards } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateCourseGridCard', id, cardId, patch },
         ),
 
       setElementBox: (id, el, box) =>
