@@ -43,6 +43,8 @@ import type {
   Size,
   StatsBlock,
   StatsMetric,
+  StepsBlock,
+  StepsItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -70,7 +72,8 @@ export type BlockPatch =
   | Partial<Omit<CourseGridBlock, 'id' | 'type'>>
   | Partial<Omit<PlatformBlock, 'id' | 'type'>>
   | Partial<Omit<StatsBlock, 'id' | 'type'>>
-  | Partial<Omit<MeritsBlock, 'id' | 'type'>>;
+  | Partial<Omit<MeritsBlock, 'id' | 'type'>>
+  | Partial<Omit<StepsBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -173,6 +176,12 @@ interface BuilderState {
     id: string,
     logoId: string,
     patch: Partial<Omit<MeritsLogo, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateStepsItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<StepsItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -776,6 +785,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateMeritsLogo', id, logoId, patch },
+        ),
+
+      updateStepsItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'steps') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'steps' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateStepsItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

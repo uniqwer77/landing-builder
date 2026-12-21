@@ -47,6 +47,10 @@ export type MeritsTextId = 'title' | 'subtitle' | 'logosLabel';
 
 export type MeritsElementId = 'title' | 'subtitle' | 'list' | 'logos';
 
+export type StepsTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type StepsElementId = 'eyebrow' | 'title' | 'subtitle' | 'steps';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -56,7 +60,8 @@ export type AnyTextId =
   | CourseGridTextId
   | PlatformTextId
   | StatsTextId
-  | MeritsTextId;
+  | MeritsTextId
+  | StepsTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -66,7 +71,8 @@ export type AnyElementId =
   | CourseGridElementId
   | PlatformElementId
   | StatsElementId
-  | MeritsElementId;
+  | MeritsElementId
+  | StepsElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -136,6 +142,17 @@ export interface MeritsLogo {
   id: string;
   name: string;
   image: string;
+}
+
+export type StepsLayout = 'timeline' | 'cards' | 'carousel' | 'auto';
+export type StepsColumns = 2 | 3 | 4;
+export type StepsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface StepsItem {
+  id: string;
+  image: string;
+  title: string;
+  description: string;
 }
 
 export interface StatsMetric {
@@ -404,6 +421,22 @@ export interface MeritsBlock {
   hidden: boolean;
 }
 
+export interface StepsBlock {
+  id: string;
+  type: 'steps';
+  layout: StepsLayout;
+  columns: StepsColumns;
+  spacing: Spacing;
+  contentWidth: StepsContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<StepsTextId, string>;
+  items: StepsItem[];
+  offsets: Partial<Record<StepsElementId, Offset>>;
+  sizes: Partial<Record<StepsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -413,4 +446,5 @@ export type LandingBlock =
   | CourseGridBlock
   | PlatformBlock
   | StatsBlock
-  | MeritsBlock;
+  | MeritsBlock
+  | StepsBlock;

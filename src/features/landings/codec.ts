@@ -16,12 +16,15 @@ import {
   sanitizeResponsiveBoxes,
   sanitizeStatsOffsetMap,
   sanitizeStatsSizeMap,
+  sanitizeStepsOffsetMap,
+  sanitizeStepsSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createMerits } from '../../../core/meritsDefaults';
 import { createPlatform } from '../../../core/platformDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
 import { createStats } from '../../../core/statsDefaults';
+import { createSteps } from '../../../core/stepsDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
   CarouselBlock,
@@ -80,6 +83,12 @@ import type {
   StatsMetric,
   StatsTextId,
   StatsTheme,
+  StepsBlock,
+  StepsColumns,
+  StepsContentWidth,
+  StepsItem,
+  StepsLayout,
+  StepsTextId,
   TextId,
   Theme,
 } from '../../../core/types';
@@ -182,6 +191,10 @@ const VALID_MERITS_ICONS: MeritsIconId[] = [
   'cap',
 ];
 const MERITS_TEXT_KEYS: MeritsTextId[] = ['title', 'subtitle', 'logosLabel'];
+const VALID_STEPS_LAYOUTS: StepsLayout[] = ['timeline', 'cards', 'carousel', 'auto'];
+const VALID_STEPS_COLUMNS: StepsColumns[] = [2, 3, 4];
+const VALID_STEPS_WIDTHS: StepsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const STEPS_TEXT_KEYS: StepsTextId[] = ['eyebrow', 'title', 'subtitle'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -248,6 +261,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   platform: 'promo',
   stats: 'promo',
   merits: 'promo',
+  steps: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1035,6 +1049,70 @@ function sanitizeMeritsBlock(candidate: Record<string, unknown>): MeritsBlock {
   };
 }
 
+function sanitizeStepsItems(raw: unknown, fallback: StepsItem[]): StepsItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: StepsItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `step-${crypto.randomUUID().slice(0, 8)}`,
+      image: typeof obj.image === 'string' ? obj.image : '',
+      title: typeof obj.title === 'string' ? obj.title : '<p>Шаг</p>',
+      description: typeof obj.description === 'string' ? obj.description : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeStepsBlock(candidate: Record<string, unknown>): StepsBlock {
+  const fallback = createSteps();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of STEPS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'steps',
+    layout: VALID_STEPS_LAYOUTS.includes(candidate.layout as StepsLayout)
+      ? (candidate.layout as StepsLayout)
+      : fallback.layout,
+    columns: VALID_STEPS_COLUMNS.includes(candidate.columns as StepsColumns)
+      ? (candidate.columns as StepsColumns)
+      : fallback.columns,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_STEPS_WIDTHS.includes(candidate.contentWidth as StepsContentWidth)
+      ? (candidate.contentWidth as StepsContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    items: sanitizeStepsItems(candidate.items, fallback.items),
+    offsets: sanitizeStepsOffsetMap(candidate.offsets),
+    sizes: sanitizeStepsSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1061,6 +1139,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'merits') {
     return sanitizeMeritsBlock(candidate);
+  }
+  if (candidate.type === 'steps') {
+    return sanitizeStepsBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1139,6 +1220,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'platform' ||
       obj.type === 'stats' ||
       obj.type === 'merits' ||
+      obj.type === 'steps' ||
       obj.content)
   ) {
     return {

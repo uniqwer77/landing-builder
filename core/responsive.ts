@@ -25,6 +25,8 @@ import type {
   Size,
   StatsBlock,
   StatsElementId,
+  StepsBlock,
+  StepsElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -121,6 +123,15 @@ export const MERITS_ELEMENT_IDS: readonly MeritsElementId[] = [
 ] as const;
 
 const MERITS_ELEMENT_ID_SET = new Set<string>(MERITS_ELEMENT_IDS);
+
+export const STEPS_ELEMENT_IDS: readonly StepsElementId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'steps',
+] as const;
+
+const STEPS_ELEMENT_ID_SET = new Set<string>(STEPS_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -317,6 +328,22 @@ export function sanitizeMeritsSizeMap(
   >;
 }
 
+export function sanitizeStepsOffsetMap(
+  raw: unknown,
+): Partial<Record<StepsElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => STEPS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<StepsElementId, Offset>
+  >;
+}
+
+export function sanitizeStepsSizeMap(
+  raw: unknown,
+): Partial<Record<StepsElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => STEPS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<StepsElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -372,7 +399,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'grid' ||
     block.type === 'platform' ||
     block.type === 'stats' ||
-    block.type === 'merits'
+    block.type === 'merits' ||
+    block.type === 'steps'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -395,6 +423,7 @@ export function normalizeBlockResponsive(block: CourseGridBlock): CourseGridBloc
 export function normalizeBlockResponsive(block: PlatformBlock): PlatformBlock;
 export function normalizeBlockResponsive(block: StatsBlock): StatsBlock;
 export function normalizeBlockResponsive(block: MeritsBlock): MeritsBlock;
+export function normalizeBlockResponsive(block: StepsBlock): StepsBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -451,6 +480,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeMeritsOffsetMap(block.offsets),
       sizes: sanitizeMeritsSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'steps') {
+    return {
+      ...block,
+      offsets: sanitizeStepsOffsetMap(block.offsets),
+      sizes: sanitizeStepsSizeMap(block.sizes),
     };
   }
   return {
@@ -562,6 +598,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'steps') {
+    const key = el as StepsElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
   const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
@@ -593,7 +638,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'grid' ||
     block.type === 'platform' ||
     block.type === 'stats' ||
-    block.type === 'merits'
+    block.type === 'merits' ||
+    block.type === 'steps'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

@@ -7,6 +7,7 @@ import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
 import { createStats } from '../../../../core/statsDefaults';
+import { createSteps } from '../../../../core/stepsDefaults';
 import type { LandingBlock } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -28,6 +29,8 @@ export function createBlock(type: BlockType): LandingBlock {
       return createStats();
     case 'merits':
       return createMerits();
+    case 'steps':
+      return createSteps();
     case 'cover':
     default:
       return createCover();

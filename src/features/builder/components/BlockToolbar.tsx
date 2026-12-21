@@ -50,6 +50,11 @@ import {
   findMeritsPreset,
   MERITS_PRESETS,
 } from '../blocks/merits/presets';
+import {
+  buildStepsPresetPatch,
+  findStepsPreset,
+  STEPS_PRESETS,
+} from '../blocks/steps/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -84,7 +89,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                   ? findStatsPreset(block).label
                   : block.type === 'merits'
                     ? findMeritsPreset(block).label
-                    : findPreset(block).label;
+                    : block.type === 'steps'
+                      ? findStepsPreset(block).label
+                      : findPreset(block).label;
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -126,6 +133,10 @@ export function BlockToolbar({ block, index, total }: Props) {
       const current = findMeritsPreset(block);
       const next = MERITS_PRESETS[(MERITS_PRESETS.indexOf(current) + 1) % MERITS_PRESETS.length];
       updateBlock(block.id, buildMeritsPresetPatch(next));
+    } else if (block.type === 'steps') {
+      const current = findStepsPreset(block);
+      const next = STEPS_PRESETS[(STEPS_PRESETS.indexOf(current) + 1) % STEPS_PRESETS.length];
+      updateBlock(block.id, buildStepsPresetPatch(next));
     } else {
       const current = findPreset(block);
       const next =

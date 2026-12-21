@@ -9,6 +9,7 @@ import { MeritsSettingsPanel } from './merits/MeritsSettingsPanel';
 import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
 import { StatsSettingsPanel } from './stats/StatsSettingsPanel';
+import { StepsSettingsPanel } from './steps/StepsSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -38,6 +39,8 @@ export function BlockSettingsPanel() {
       return <StatsSettingsPanel key={block.id} block={block} />;
     case 'merits':
       return <MeritsSettingsPanel key={block.id} block={block} />;
+    case 'steps':
+      return <StepsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;
