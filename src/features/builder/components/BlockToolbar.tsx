@@ -8,6 +8,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { LandingBlock } from '../../../../core/types';
+import {
+  buildCarouselPresetPatch,
+  CAROUSEL_PRESETS,
+  findCarouselPreset,
+} from '../blocks/carousel/presets';
 import { COVER_PRESETS, findPreset } from '../blocks/cover/presets';
 import {
   buildCtaPresetPatch,
@@ -48,7 +53,9 @@ export function BlockToolbar({ block, index, total }: Props) {
         ? findPricingPreset(block).label
         : block.type === 'cta'
           ? findCtaPreset(block).label
-          : findPreset(block).label;
+          : block.type === 'carousel'
+            ? findCarouselPreset(block).label
+            : findPreset(block).label;
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -65,6 +72,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const current = findCtaPreset(block);
       const next = CTA_PRESETS[(CTA_PRESETS.indexOf(current) + 1) % CTA_PRESETS.length];
       updateBlock(block.id, buildCtaPresetPatch(next));
+    } else if (block.type === 'carousel') {
+      const current = findCarouselPreset(block);
+      const next =
+        CAROUSEL_PRESETS[(CAROUSEL_PRESETS.indexOf(current) + 1) % CAROUSEL_PRESETS.length];
+      updateBlock(block.id, buildCarouselPresetPatch(next));
     } else {
       const current = findPreset(block);
       const next =

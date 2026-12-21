@@ -21,8 +21,22 @@ export type CtaTextId = 'title' | 'subtitle' | 'buttonText';
 
 export type CtaElementId = 'title' | 'subtitle' | 'button';
 
-export type AnyTextId = TextId | LeadFormTextId | PricingTextId | CtaTextId;
-export type AnyElementId = ElementId | LeadFormElementId | PricingElementId | CtaElementId;
+export type CarouselTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type CarouselElementId = 'eyebrow' | 'title' | 'subtitle' | 'carousel';
+
+export type AnyTextId =
+  | TextId
+  | LeadFormTextId
+  | PricingTextId
+  | CtaTextId
+  | CarouselTextId;
+export type AnyElementId =
+  | ElementId
+  | LeadFormElementId
+  | PricingElementId
+  | CtaElementId
+  | CarouselElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -54,6 +68,8 @@ export type CtaLayout = 'band' | 'card' | 'row';
 export type CtaTheme = 'accent' | 'dark' | 'light';
 export type CtaContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
+export type CarouselTheme = 'auto' | 'light';
+
 export interface PricingStat {
   id: string;
   label: string;
@@ -68,6 +84,36 @@ export interface PricingPackage {
   discount: string;
   note: string;
   featured: boolean;
+}
+
+export interface CarouselCourseStat {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export interface CarouselCourseTariff {
+  id: string;
+  name: string;
+  price: string;
+  oldPrice: string;
+  discount: string;
+}
+
+export interface CarouselCourse {
+  id: string;
+  image: string;
+  imagePlaceholder: string;
+  category: string;
+  ageBadge: string;
+  title: string;
+  age: string;
+  description: string;
+  price: string;
+  lessons: string;
+  duration: string;
+  stats: CarouselCourseStat[];
+  tariffs: CarouselCourseTariff[];
 }
 
 export interface LeadFormField {
@@ -170,4 +216,26 @@ export interface CtaBlock {
   hidden: boolean;
 }
 
-export type LandingBlock = CoverBlock | LeadFormBlock | PricingBlock | CtaBlock;
+export interface CarouselBlock {
+  id: string;
+  type: 'carousel';
+  theme: CarouselTheme;
+  spacing: Spacing;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  autoplay: boolean;
+  /** Интервал автопрокрутки в секундах (2–10). */
+  autoplaySpeed: number;
+  content: Record<CarouselTextId, string>;
+  courses: CarouselCourse[];
+  offsets: Partial<Record<CarouselElementId, Offset>>;
+  sizes: Partial<Record<CarouselElementId, Size>>;
+  hidden: boolean;
+}
+
+export type LandingBlock =
+  | CoverBlock
+  | LeadFormBlock
+  | PricingBlock
+  | CtaBlock
+  | CarouselBlock;

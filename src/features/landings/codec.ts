@@ -1,6 +1,9 @@
+import { clampCarouselSpeed, createCarousel, createDefaultCourseStats, createDefaultCourseTariffs } from '../../../core/carouselDefaults';
 import { createCover } from '../../../core/coverDefaults';
 import { createCta } from '../../../core/ctaDefaults';
 import {
+  sanitizeCarouselOffsetMap,
+  sanitizeCarouselSizeMap,
   sanitizeCtaOffsetMap,
   sanitizeCtaSizeMap,
   sanitizeResponsiveBoxes,
@@ -9,6 +12,12 @@ import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
+  CarouselBlock,
+  CarouselCourse,
+  CarouselCourseStat,
+  CarouselCourseTariff,
+  CarouselTextId,
+  CarouselTheme,
   CoverBlock,
   CtaBlock,
   CtaContentWidth,
@@ -106,6 +115,8 @@ const PRICING_TEXT_KEYS: PricingTextId[] = [
 ];
 
 const CTA_TEXT_KEYS: CtaTextId[] = ['title', 'subtitle', 'buttonText'];
+const VALID_CAROUSEL_THEMES: CarouselTheme[] = ['auto', 'light'];
+const CAROUSEL_TEXT_KEYS: CarouselTextId[] = ['eyebrow', 'title', 'subtitle'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -167,6 +178,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   leadForm: 'promo',
   pricing: 'promo',
   cta: 'promo',
+  carousel: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -505,6 +517,133 @@ function sanitizeCtaBlock(candidate: Record<string, unknown>): CtaBlock {
   };
 }
 
+function sanitizeCarouselStats(
+  raw: unknown,
+  fallback: CarouselCourseStat[],
+): CarouselCourseStat[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: CarouselCourseStat[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `stat-${crypto.randomUUID().slice(0, 8)}`,
+      label: typeof obj.label === 'string' ? obj.label : '',
+      value: typeof obj.value === 'string' ? obj.value : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeCarouselTariffs(
+  raw: unknown,
+  fallback: CarouselCourseTariff[],
+): CarouselCourseTariff[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: CarouselCourseTariff[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `trf-${crypto.randomUUID().slice(0, 8)}`,
+      name: typeof obj.name === 'string' ? obj.name : 'Тариф',
+      price: typeof obj.price === 'string' ? obj.price : '0 ₽',
+      oldPrice: typeof obj.oldPrice === 'string' ? obj.oldPrice : '',
+      discount: typeof obj.discount === 'string' ? obj.discount : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeCarouselCourses(
+  raw: unknown,
+  fallback: CarouselCourse[],
+): CarouselCourse[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: CarouselCourse[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const title = typeof obj.title === 'string' ? obj.title : 'Новый курс';
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `course-${crypto.randomUUID().slice(0, 8)}`,
+      image: typeof obj.image === 'string' ? obj.image : '',
+      imagePlaceholder:
+        typeof obj.imagePlaceholder === 'string'
+          ? obj.imagePlaceholder
+          : `«${title}» · обложка`,
+      category: typeof obj.category === 'string' ? obj.category : '',
+      ageBadge: typeof obj.ageBadge === 'string' ? obj.ageBadge : '',
+      title,
+      age: typeof obj.age === 'string' ? obj.age : '',
+      description: typeof obj.description === 'string' ? obj.description : '',
+      price: typeof obj.price === 'string' ? obj.price : '',
+      lessons: typeof obj.lessons === 'string' ? obj.lessons : '',
+      duration: typeof obj.duration === 'string' ? obj.duration : '',
+      stats: sanitizeCarouselStats(obj.stats, createDefaultCourseStats()),
+      tariffs: sanitizeCarouselTariffs(obj.tariffs, createDefaultCourseTariffs()),
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeCarouselBlock(candidate: Record<string, unknown>): CarouselBlock {
+  const fallback = createCarousel();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of CAROUSEL_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'carousel',
+    theme: VALID_CAROUSEL_THEMES.includes(candidate.theme as CarouselTheme)
+      ? (candidate.theme as CarouselTheme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    accentColor,
+    autoplay: typeof candidate.autoplay === 'boolean' ? candidate.autoplay : fallback.autoplay,
+    autoplaySpeed:
+      typeof candidate.autoplaySpeed === 'number'
+        ? clampCarouselSpeed(candidate.autoplaySpeed)
+        : fallback.autoplaySpeed,
+    content,
+    courses: sanitizeCarouselCourses(candidate.courses, fallback.courses),
+    offsets: sanitizeCarouselOffsetMap(candidate.offsets),
+    sizes: sanitizeCarouselSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -516,6 +655,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'cta') {
     return sanitizeCtaBlock(candidate);
+  }
+  if (candidate.type === 'carousel') {
+    return sanitizeCarouselBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -589,6 +731,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'leadForm' ||
       obj.type === 'pricing' ||
       obj.type === 'cta' ||
+      obj.type === 'carousel' ||
       obj.content)
   ) {
     return {

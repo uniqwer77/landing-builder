@@ -1,8 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { CarouselSection } from '../../../../core/CarouselSection';
 import { CoverSection } from '../../../../core/CoverSection';
 import { CtaSection } from '../../../../core/CtaSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
 import { PricingSection } from '../../../../core/PricingSection';
+import carouselCss from '../../../../core/carousel.css?inline';
+import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import coverCss from '../../../../core/cover.css?inline';
 import ctaCss from '../../../../core/cta.css?inline';
 import { CTA_INLINE_SCRIPT } from '../../../../core/ctaRuntime';
@@ -67,6 +70,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <PricingSection key={block.id} block={block} />
               ) : block.type === 'cta' ? (
                 <CtaSection key={block.id} block={block} />
+              ) : block.type === 'carousel' ? (
+                <CarouselSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -159,6 +164,7 @@ ${coverCss}
 ${leadFormCss}
 ${pricingCss}
 ${ctaCss}
+${carouselCss}
     </style>
   </head>
   <body>
@@ -193,6 +199,10 @@ ${ctaCss}
         window.addEventListener('resize', syncViewportScale);
 
         window.addEventListener('keydown', function (e) {
+          if (e.defaultPrevented) return;
+          if (e.key === 'Escape' && document.querySelector('[data-cr-modal][data-open="true"]')) {
+            return;
+          }
           if (e.key === 'Escape' && window.parent && window.parent !== window) {
             window.parent.postMessage({ type: 'lb:exit-preview' }, '*');
           }
@@ -201,6 +211,7 @@ ${ctaCss}
       ${LEAD_FORM_INLINE_SCRIPT}
       ${PRICING_INLINE_SCRIPT}
       ${CTA_INLINE_SCRIPT}
+      ${CAROUSEL_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

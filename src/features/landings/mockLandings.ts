@@ -263,7 +263,9 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
       ? firstVisible.content.submitButton
       : firstVisible.type === 'pricing' || firstVisible.type === 'cta'
         ? firstVisible.content.buttonText
-        : firstVisible.content.primaryButton,
+        : firstVisible.type === 'carousel'
+          ? 'Оставить заявку'
+          : firstVisible.content.primaryButton,
   ).join(' ');
 
   return {

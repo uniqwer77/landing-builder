@@ -1,5 +1,7 @@
 import type {
   AnyElementId,
+  CarouselBlock,
+  CarouselElementId,
   CoverBlock,
   CtaBlock,
   CtaElementId,
@@ -65,6 +67,15 @@ export const CTA_ELEMENT_IDS: readonly CtaElementId[] = [
 ] as const;
 
 const CTA_ELEMENT_ID_SET = new Set<string>(CTA_ELEMENT_IDS);
+
+export const CAROUSEL_ELEMENT_IDS: readonly CarouselElementId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'carousel',
+] as const;
+
+const CAROUSEL_ELEMENT_ID_SET = new Set<string>(CAROUSEL_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -181,6 +192,22 @@ export function sanitizeCtaSizeMap(raw: unknown): Partial<Record<CtaElementId, S
   >;
 }
 
+export function sanitizeCarouselOffsetMap(
+  raw: unknown,
+): Partial<Record<CarouselElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => CAROUSEL_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<CarouselElementId, Offset>
+  >;
+}
+
+export function sanitizeCarouselSizeMap(
+  raw: unknown,
+): Partial<Record<CarouselElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => CAROUSEL_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<CarouselElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -228,7 +255,12 @@ interface AnyBoxMap {
  * у обложки они хранятся по устройствам в `responsive`, у лид-формы и пакетов цен — плоско в `offsets`/`sizes`.
  */
 function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
-  if (block.type === 'leadForm' || block.type === 'pricing' || block.type === 'cta') {
+  if (
+    block.type === 'leadForm' ||
+    block.type === 'pricing' ||
+    block.type === 'cta' ||
+    block.type === 'carousel'
+  ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
   const branch = block.responsive?.[device];
@@ -245,6 +277,7 @@ export function normalizeBlockResponsive(block: CoverBlock): CoverBlock;
 export function normalizeBlockResponsive(block: LeadFormBlock): LeadFormBlock;
 export function normalizeBlockResponsive(block: PricingBlock): PricingBlock;
 export function normalizeBlockResponsive(block: CtaBlock): CtaBlock;
+export function normalizeBlockResponsive(block: CarouselBlock): CarouselBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -266,6 +299,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeCtaOffsetMap(block.offsets),
       sizes: sanitizeCtaSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'carousel') {
+    return {
+      ...block,
+      offsets: sanitizeCarouselOffsetMap(block.offsets),
+      sizes: sanitizeCarouselSizeMap(block.sizes),
     };
   }
   return {
@@ -332,6 +372,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'carousel') {
+    const key = el as CarouselElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
   const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
@@ -355,7 +404,12 @@ export function setElementBoxForDevice(
 }
 
 export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): LandingBlock {
-  if (block.type === 'leadForm' || block.type === 'pricing' || block.type === 'cta') {
+  if (
+    block.type === 'leadForm' ||
+    block.type === 'pricing' ||
+    block.type === 'cta' ||
+    block.type === 'carousel'
+  ) {
     return { ...block, offsets: {}, sizes: {} };
   }
 

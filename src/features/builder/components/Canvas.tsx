@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../../../core/cx';
 import { buildSiteStyleVars } from '../../../../core/siteStyle';
+import { CarouselBlockView } from '../blocks/carousel/CarouselBlockView';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
 import { CtaBlockView } from '../blocks/cta/CtaBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
@@ -104,6 +105,8 @@ export function Canvas() {
                     <PricingBlockView block={block} index={i} total={blocks.length} />
                   ) : block.type === 'cta' ? (
                     <CtaBlockView block={block} index={i} total={blocks.length} />
+                  ) : block.type === 'carousel' ? (
+                    <CarouselBlockView block={block} index={i} total={blocks.length} />
                   ) : (
                     <CoverBlockView block={block} index={i} total={blocks.length} />
                   )}

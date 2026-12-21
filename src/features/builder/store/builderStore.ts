@@ -17,6 +17,10 @@ import {
 import type {
   AnyElementId,
   AnyTextId,
+  CarouselBlock,
+  CarouselCourse,
+  CarouselCourseStat,
+  CarouselCourseTariff,
   CoverBlock,
   CtaBlock,
   DeviceMode,
@@ -51,7 +55,8 @@ export type BlockPatch =
   | Partial<Omit<CoverBlock, 'id' | 'type'>>
   | Partial<Omit<LeadFormBlock, 'id' | 'type'>>
   | Partial<Omit<PricingBlock, 'id' | 'type'>>
-  | Partial<Omit<CtaBlock, 'id' | 'type'>>;
+  | Partial<Omit<CtaBlock, 'id' | 'type'>>
+  | Partial<Omit<CarouselBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -98,6 +103,26 @@ interface BuilderState {
     id: string,
     pkgId: string,
     patch: Partial<Omit<PricingPackage, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateCarouselCourse: (
+    id: string,
+    courseId: string,
+    patch: Partial<Omit<CarouselCourse, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateCarouselCourseStat: (
+    id: string,
+    courseId: string,
+    statId: string,
+    patch: Partial<Omit<CarouselCourseStat, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateCarouselCourseTariff: (
+    id: string,
+    courseId: string,
+    tariffId: string,
+    patch: Partial<Omit<CarouselCourseTariff, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -420,6 +445,113 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updatePricingPackage', id, pkgId, patch },
+        ),
+
+      updateCarouselCourse: (id, courseId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'carousel') return s;
+            const current = target.courses.find((c) => c.id === courseId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextCourses = target.courses.map((c) =>
+              c.id === courseId ? { ...c, ...patch } : c,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'carousel' ? { ...b, courses: nextCourses } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateCarouselCourse', id, courseId, patch },
+        ),
+
+      updateCarouselCourseStat: (id, courseId, statId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'carousel') return s;
+            const course = target.courses.find((c) => c.id === courseId);
+            if (!course) return s;
+            const current = course.stats.find((st) => st.id === statId);
+            if (!current) return s;
+            if (
+              (patch.label === undefined || patch.label === current.label) &&
+              (patch.value === undefined || patch.value === current.value)
+            ) {
+              return s;
+            }
+            const nextCourses = target.courses.map((c) =>
+              c.id === courseId
+                ? {
+                    ...c,
+                    stats: c.stats.map((st) =>
+                      st.id === statId ? { ...st, ...patch } : st,
+                    ),
+                  }
+                : c,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'carousel' ? { ...b, courses: nextCourses } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateCarouselCourseStat', id, courseId, statId, patch },
+        ),
+
+      updateCarouselCourseTariff: (id, courseId, tariffId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'carousel') return s;
+            const course = target.courses.find((c) => c.id === courseId);
+            if (!course) return s;
+            const current = course.tariffs.find((t) => t.id === tariffId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextCourses = target.courses.map((c) =>
+              c.id === courseId
+                ? {
+                    ...c,
+                    tariffs: c.tariffs.map((t) =>
+                      t.id === tariffId ? { ...t, ...patch } : t,
+                    ),
+                  }
+                : c,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'carousel' ? { ...b, courses: nextCourses } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateCarouselCourseTariff', id, courseId, tariffId, patch },
         ),
 
       setElementBox: (id, el, box) =>
