@@ -41,6 +41,8 @@ import {
   sanitizeStepsSizeMap,
   sanitizeTeachersOffsetMap,
   sanitizeTeachersSizeMap,
+  sanitizeTextColsOffsetMap,
+  sanitizeTextColsSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -52,6 +54,7 @@ import { createReviews } from '../../../core/reviewsDefaults';
 import { createStats } from '../../../core/statsDefaults';
 import { createSteps } from '../../../core/stepsDefaults';
 import { createTeachers } from '../../../core/teachersDefaults';
+import { createTextCols } from '../../../core/textColsDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
   CarouselBlock,
@@ -121,6 +124,13 @@ import type {
   MenuNavItem,
   MenuTextId,
   MenuTheme,
+  TextColsAlign,
+  TextColsBlock,
+  TextColsContentWidth,
+  TextColsItem,
+  TextColsMode,
+  TextColsQuoteSize,
+  TextColsTextId,
   MeritsBlock,
   MeritsCardStyle,
   MeritsContentWidth,
@@ -327,6 +337,17 @@ const FAQ_TEXT_KEYS: FaqTextId[] = ['eyebrow', 'title', 'subtitle'];
 const VALID_MENU_THEMES: MenuTheme[] = ['auto', 'light', 'dark', 'accent'];
 const VALID_MENU_ALIGNS: MenuAlign[] = ['left', 'center'];
 const MENU_TEXT_KEYS: MenuTextId[] = ['logoText', 'phone', 'buttonText'];
+const VALID_TEXT_COLS_MODES: TextColsMode[] = ['cols', 'quote'];
+const VALID_TEXT_COLS_ALIGNS: TextColsAlign[] = ['left', 'center'];
+const VALID_TEXT_COLS_QUOTE_SIZES: TextColsQuoteSize[] = ['md', 'lg'];
+const VALID_TEXT_COLS_WIDTHS: TextColsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const TEXT_COLS_TEXT_KEYS: TextColsTextId[] = [
+  'title',
+  'subtitle',
+  'quote',
+  'authorName',
+  'authorRole',
+];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -403,6 +424,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   contacts: 'promo',
   faq: 'promo',
   menu: 'promo',
+  textCols: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1841,6 +1863,73 @@ function sanitizeMenuBlock(candidate: Record<string, unknown>): MenuBlock {
   };
 }
 
+function sanitizeTextColsItems(raw: unknown, fallback: TextColsItem[]): TextColsItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: TextColsItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `tc-${crypto.randomUUID().slice(0, 8)}`,
+      title: typeof obj.title === 'string' ? obj.title : '<p>Колонка</p>',
+      text: typeof obj.text === 'string' ? obj.text : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeTextColsBlock(candidate: Record<string, unknown>): TextColsBlock {
+  const fallback = createTextCols();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of TEXT_COLS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'textCols',
+    mode: VALID_TEXT_COLS_MODES.includes(candidate.mode as TextColsMode)
+      ? (candidate.mode as TextColsMode)
+      : fallback.mode,
+    numbered: typeof candidate.numbered === 'boolean' ? candidate.numbered : fallback.numbered,
+    headAlign: VALID_TEXT_COLS_ALIGNS.includes(candidate.headAlign as TextColsAlign)
+      ? (candidate.headAlign as TextColsAlign)
+      : fallback.headAlign,
+    quoteAlign: VALID_TEXT_COLS_ALIGNS.includes(candidate.quoteAlign as TextColsAlign)
+      ? (candidate.quoteAlign as TextColsAlign)
+      : fallback.quoteAlign,
+    quoteSize: VALID_TEXT_COLS_QUOTE_SIZES.includes(candidate.quoteSize as TextColsQuoteSize)
+      ? (candidate.quoteSize as TextColsQuoteSize)
+      : fallback.quoteSize,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_TEXT_COLS_WIDTHS.includes(candidate.contentWidth as TextColsContentWidth)
+      ? (candidate.contentWidth as TextColsContentWidth)
+      : fallback.contentWidth,
+    content,
+    items: sanitizeTextColsItems(candidate.items, fallback.items),
+    offsets: sanitizeTextColsOffsetMap(candidate.offsets),
+    sizes: sanitizeTextColsSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1897,6 +1986,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'menu') {
     return sanitizeMenuBlock(candidate);
+  }
+  if (candidate.type === 'textCols') {
+    return sanitizeTextColsBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1985,6 +2077,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'contacts' ||
       obj.type === 'faq' ||
       obj.type === 'menu' ||
+      obj.type === 'textCols' ||
       obj.content)
   ) {
     return {

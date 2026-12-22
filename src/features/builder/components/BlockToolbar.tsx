@@ -111,6 +111,12 @@ import {
   getMenuPresetLabel,
   MENU_PRESETS,
 } from '../blocks/menu/presets';
+import {
+  buildTextColsPresetPatch,
+  findTextColsPreset,
+  getTextColsPresetLabel,
+  TEXT_COLS_PRESETS,
+} from '../blocks/textCols/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -165,7 +171,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                       ? getFaqPresetLabel(block)
                                       : block.type === 'menu'
                                         ? getMenuPresetLabel(block)
-                                        : getCoverPresetLabel(block);
+                                        : block.type === 'textCols'
+                                          ? getTextColsPresetLabel(block)
+                                          : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -257,6 +265,13 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? MENU_PRESETS.indexOf(current) : -1;
       const next = MENU_PRESETS[(currentIdx + 1) % MENU_PRESETS.length];
       updateBlock(block.id, buildMenuPresetPatch(next));
+    } else if (block.type === 'textCols') {
+      const current = findTextColsPreset(block);
+      const next =
+        TEXT_COLS_PRESETS[
+          (TEXT_COLS_PRESETS.indexOf(current) + 1) % TEXT_COLS_PRESETS.length
+        ];
+      updateBlock(block.id, buildTextColsPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

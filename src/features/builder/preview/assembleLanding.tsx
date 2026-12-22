@@ -18,6 +18,7 @@ import { ReviewsSection } from '../../../../core/ReviewsSection';
 import { StatsSection } from '../../../../core/StatsSection';
 import { StepsSection } from '../../../../core/StepsSection';
 import { TeachersSection } from '../../../../core/TeachersSection';
+import { TextColsSection } from '../../../../core/TextColsSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -46,6 +47,7 @@ import faqCss from '../../../../core/faq.css?inline';
 import { FAQ_INLINE_SCRIPT } from '../../../../core/faqRuntime';
 import menuCss from '../../../../core/menu.css?inline';
 import { MENU_INLINE_SCRIPT } from '../../../../core/menuRuntime';
+import textColsCss from '../../../../core/textCols.css?inline';
 import { LOCATIONS_INLINE_SCRIPT } from '../../../../core/locationsRuntime';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
@@ -134,6 +136,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <FaqSection key={block.id} block={block} />
               ) : block.type === 'menu' ? (
                 <MenuSection key={block.id} block={block} />
+              ) : block.type === 'textCols' ? (
+                <TextColsSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -241,6 +245,7 @@ ${locationsCss}
 ${contactsCss}
 ${faqCss}
 ${menuCss}
+${textColsCss}
     </style>
   </head>
   <body>

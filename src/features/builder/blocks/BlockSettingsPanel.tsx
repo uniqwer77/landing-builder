@@ -19,6 +19,7 @@ import { ReviewsSettingsPanel } from './reviews/ReviewsSettingsPanel';
 import { StatsSettingsPanel } from './stats/StatsSettingsPanel';
 import { StepsSettingsPanel } from './steps/StepsSettingsPanel';
 import { TeachersSettingsPanel } from './teachers/TeachersSettingsPanel';
+import { TextColsSettingsPanel } from './textCols/TextColsSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -68,6 +69,8 @@ export function BlockSettingsPanel() {
       return <FaqSettingsPanel key={block.id} block={block} />;
     case 'menu':
       return <MenuSettingsPanel key={block.id} block={block} />;
+    case 'textCols':
+      return <TextColsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

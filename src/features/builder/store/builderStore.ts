@@ -62,6 +62,8 @@ import type {
   StepsItem,
   TeachersBlock,
   TeachersItem,
+  TextColsBlock,
+  TextColsItem,
   Theme,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
@@ -100,7 +102,8 @@ export type BlockPatch =
   | Partial<Omit<LocationsBlock, 'id' | 'type'>>
   | Partial<Omit<ContactsBlock, 'id' | 'type'>>
   | Partial<Omit<FaqBlock, 'id' | 'type'>>
-  | Partial<Omit<MenuBlock, 'id' | 'type'>>;
+  | Partial<Omit<MenuBlock, 'id' | 'type'>>
+  | Partial<Omit<TextColsBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -258,6 +261,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<MenuNavItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateTextColsItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<TextColsItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1154,6 +1163,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateMenuItem', id, itemId, patch },
+        ),
+
+      updateTextColsItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'textCols') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'textCols' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateTextColsItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

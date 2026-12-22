@@ -45,6 +45,8 @@ import type {
   StepsElementId,
   TeachersBlock,
   TeachersElementId,
+  TextColsBlock,
+  TextColsElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -229,6 +231,15 @@ export const MENU_ELEMENT_IDS: readonly MenuElementId[] = [
 ] as const;
 
 const MENU_ELEMENT_ID_SET = new Set<string>(MENU_ELEMENT_IDS);
+
+export const TEXT_COLS_ELEMENT_IDS: readonly TextColsElementId[] = [
+  'title',
+  'subtitle',
+  'grid',
+  'quoteCard',
+] as const;
+
+const TEXT_COLS_ELEMENT_ID_SET = new Set<string>(TEXT_COLS_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -585,6 +596,22 @@ export function sanitizeMenuSizeMap(
   >;
 }
 
+export function sanitizeTextColsOffsetMap(
+  raw: unknown,
+): Partial<Record<TextColsElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => TEXT_COLS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<TextColsElementId, Offset>
+  >;
+}
+
+export function sanitizeTextColsSizeMap(
+  raw: unknown,
+): Partial<Record<TextColsElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => TEXT_COLS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<TextColsElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -650,7 +677,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'locations' ||
     block.type === 'contacts' ||
     block.type === 'faq' ||
-    block.type === 'menu'
+    block.type === 'menu' ||
+    block.type === 'textCols'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -683,6 +711,7 @@ export function normalizeBlockResponsive(block: LocationsBlock): LocationsBlock;
 export function normalizeBlockResponsive(block: ContactsBlock): ContactsBlock;
 export function normalizeBlockResponsive(block: FaqBlock): FaqBlock;
 export function normalizeBlockResponsive(block: MenuBlock): MenuBlock;
+export function normalizeBlockResponsive(block: TextColsBlock): TextColsBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -809,6 +838,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeMenuOffsetMap(block.offsets),
       sizes: sanitizeMenuSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'textCols') {
+    return {
+      ...block,
+      offsets: sanitizeTextColsOffsetMap(block.offsets),
+      sizes: sanitizeTextColsSizeMap(block.sizes),
     };
   }
   return {
@@ -1010,6 +1046,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'textCols') {
+    const key = el as TextColsElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
   const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
@@ -1051,7 +1096,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'locations' ||
     block.type === 'contacts' ||
     block.type === 'faq' ||
-    block.type === 'menu'
+    block.type === 'menu' ||
+    block.type === 'textCols'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

@@ -17,6 +17,7 @@ import { createReviews } from '../../../../core/reviewsDefaults';
 import { createStats } from '../../../../core/statsDefaults';
 import { createSteps } from '../../../../core/stepsDefaults';
 import { createTeachers } from '../../../../core/teachersDefaults';
+import { createTextCols } from '../../../../core/textColsDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -58,6 +59,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createFaq();
     case 'menu':
       return createMenu();
+    case 'textCols':
+      return createTextCols();
     case 'cover':
     default:
       return createCover();

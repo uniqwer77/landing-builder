@@ -266,6 +266,22 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'textCols') {
+    const titleLines = htmlToLines(
+      firstVisible.mode === 'quote' ? firstVisible.content.quote : firstVisible.content.title,
+    );
+    const subtitleText = htmlToLines(
+      firstVisible.mode === 'quote'
+        ? firstVisible.content.authorName
+        : firstVisible.content.subtitle,
+    ).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitleText || 'Как устроено обучение',
+      ctaLabel: 'Узнать подробнее',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

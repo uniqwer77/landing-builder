@@ -87,6 +87,10 @@ export type MenuTextId = 'logoText' | 'phone' | 'buttonText';
 
 export type MenuElementId = 'logo' | 'nav' | 'right';
 
+export type TextColsTextId = 'title' | 'subtitle' | 'quote' | 'authorName' | 'authorRole';
+
+export type TextColsElementId = 'title' | 'subtitle' | 'grid' | 'quoteCard';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -106,7 +110,8 @@ export type AnyTextId =
   | LocationsTextId
   | ContactsTextId
   | FaqTextId
-  | MenuTextId;
+  | MenuTextId
+  | TextColsTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -126,7 +131,8 @@ export type AnyElementId =
   | LocationsElementId
   | ContactsElementId
   | FaqElementId
-  | MenuElementId;
+  | MenuElementId
+  | TextColsElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -305,6 +311,17 @@ export interface MenuNavItem {
   id: string;
   label: string;
   href: string;
+}
+
+export type TextColsMode = 'cols' | 'quote';
+export type TextColsAlign = 'left' | 'center';
+export type TextColsQuoteSize = 'md' | 'lg';
+export type TextColsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface TextColsItem {
+  id: string;
+  title: string;
+  text: string;
 }
 
 export interface TeachersItem {
@@ -738,6 +755,24 @@ export interface MenuBlock {
   hidden: boolean;
 }
 
+export interface TextColsBlock {
+  id: string;
+  type: 'textCols';
+  mode: TextColsMode;
+  numbered: boolean;
+  headAlign: TextColsAlign;
+  quoteAlign: TextColsAlign;
+  quoteSize: TextColsQuoteSize;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: TextColsContentWidth;
+  content: Record<TextColsTextId, string>;
+  items: TextColsItem[];
+  offsets: Partial<Record<TextColsElementId, Offset>>;
+  sizes: Partial<Record<TextColsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -757,4 +792,5 @@ export type LandingBlock =
   | LocationsBlock
   | ContactsBlock
   | FaqBlock
-  | MenuBlock;
+  | MenuBlock
+  | TextColsBlock;
