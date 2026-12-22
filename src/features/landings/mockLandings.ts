@@ -287,7 +287,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     firstVisible.type === 'cta' ||
     firstVisible.type === 'stats' ||
     firstVisible.type === 'merits' ||
-    firstVisible.type === 'gallery'
+    firstVisible.type === 'gallery' ||
+    firstVisible.type === 'timer'
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(
@@ -300,7 +301,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
       ? firstVisible.content.submitButton
       : firstVisible.type === 'pricing' ||
           firstVisible.type === 'cta' ||
-          firstVisible.type === 'platform'
+          firstVisible.type === 'platform' ||
+          firstVisible.type === 'timer'
         ? firstVisible.content.buttonText
         : firstVisible.type === 'carousel' ||
             firstVisible.type === 'grid' ||

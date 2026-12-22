@@ -23,6 +23,7 @@ import { StatsBlockView } from '../blocks/stats/StatsBlockView';
 import { StepsBlockView } from '../blocks/steps/StepsBlockView';
 import { TeachersBlockView } from '../blocks/teachers/TeachersBlockView';
 import { TextColsBlockView } from '../blocks/textCols/TextColsBlockView';
+import { TimerBlockView } from '../blocks/timer/TimerBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -90,6 +91,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <TextColsBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'gallery' ? (
             <GalleryBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'timer' ? (
+            <TimerBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

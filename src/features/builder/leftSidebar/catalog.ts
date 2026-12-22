@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, Award, BarChart2, BarChart3, Columns3, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, Type, Users } from 'lucide-react';
+import { AppWindow, Award, BarChart2, BarChart3, Columns3, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, Timer, Type, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'gallery';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'gallery' | 'timer';
 
 export interface CatalogItem {
   type: BlockType;
@@ -38,6 +38,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'menu',       title: 'Меню / шапка',     hint: 'Логотип · навигация · телефон · кнопка', icon: Menu,         category: 'Ещё блоки' },
   { type: 'textCols',   title: 'Текст в колонках', hint: 'Колонки · нумерованные · цитата',   icon: Columns3,          category: 'Ещё блоки' },
   { type: 'gallery',    title: 'Галерея',          hint: 'Сетка · мозаика · слайдер',         icon: Image,             category: 'Ещё блоки' },
+  { type: 'timer',      title: 'Таймер',           hint: 'Обратный отсчёт до старта или акции', icon: Timer,           category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

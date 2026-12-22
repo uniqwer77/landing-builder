@@ -27,6 +27,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'menu',
   'textCols',
   'gallery',
+  'timer',
 ]);
 
 export function BlocksTab() {

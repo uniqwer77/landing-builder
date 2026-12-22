@@ -20,6 +20,7 @@ import { StatsSection } from '../../../../core/StatsSection';
 import { StepsSection } from '../../../../core/StepsSection';
 import { TeachersSection } from '../../../../core/TeachersSection';
 import { TextColsSection } from '../../../../core/TextColsSection';
+import { TimerSection } from '../../../../core/TimerSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -51,6 +52,8 @@ import { MENU_INLINE_SCRIPT } from '../../../../core/menuRuntime';
 import textColsCss from '../../../../core/textCols.css?inline';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
+import timerCss from '../../../../core/timer.css?inline';
+import { TIMER_INLINE_SCRIPT } from '../../../../core/timerRuntime';
 import { LOCATIONS_INLINE_SCRIPT } from '../../../../core/locationsRuntime';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
@@ -143,6 +146,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <TextColsSection key={block.id} block={block} />
               ) : block.type === 'gallery' ? (
                 <GallerySection key={block.id} block={block} />
+              ) : block.type === 'timer' ? (
+                <TimerSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -252,6 +257,7 @@ ${faqCss}
 ${menuCss}
 ${textColsCss}
 ${galleryCss}
+${timerCss}
     </style>
   </head>
   <body>
@@ -306,6 +312,7 @@ ${galleryCss}
       ${FAQ_INLINE_SCRIPT}
       ${MENU_INLINE_SCRIPT}
       ${GALLERY_INLINE_SCRIPT}
+      ${TIMER_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

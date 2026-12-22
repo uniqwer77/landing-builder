@@ -123,6 +123,12 @@ import {
   getGalleryPresetLabel,
   GALLERY_PRESETS,
 } from '../blocks/gallery/presets';
+import {
+  buildTimerPresetPatch,
+  findTimerPreset,
+  getTimerPresetLabel,
+  TIMER_PRESETS,
+} from '../blocks/timer/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -181,7 +187,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                           ? getTextColsPresetLabel(block)
                                           : block.type === 'gallery'
                                             ? getGalleryPresetLabel(block)
-                                            : getCoverPresetLabel(block);
+                                            : block.type === 'timer'
+                                              ? getTimerPresetLabel(block)
+                                              : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -287,6 +295,11 @@ export function BlockToolbar({ block, index, total }: Props) {
           (GALLERY_PRESETS.indexOf(current) + 1) % GALLERY_PRESETS.length
         ];
       updateBlock(block.id, buildGalleryPresetPatch(next));
+    } else if (block.type === 'timer') {
+      const current = findTimerPreset(block);
+      const currentIdx = current ? TIMER_PRESETS.indexOf(current) : -1;
+      const next = TIMER_PRESETS[(currentIdx + 1) % TIMER_PRESETS.length];
+      updateBlock(block.id, buildTimerPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

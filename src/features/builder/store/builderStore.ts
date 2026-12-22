@@ -67,6 +67,7 @@ import type {
   TextColsBlock,
   TextColsItem,
   Theme,
+  TimerBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -106,7 +107,8 @@ export type BlockPatch =
   | Partial<Omit<FaqBlock, 'id' | 'type'>>
   | Partial<Omit<MenuBlock, 'id' | 'type'>>
   | Partial<Omit<TextColsBlock, 'id' | 'type'>>
-  | Partial<Omit<GalleryBlock, 'id' | 'type'>>;
+  | Partial<Omit<GalleryBlock, 'id' | 'type'>>
+  | Partial<Omit<TimerBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];

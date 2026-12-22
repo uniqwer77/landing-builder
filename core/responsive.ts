@@ -49,6 +49,8 @@ import type {
   TeachersElementId,
   TextColsBlock,
   TextColsElementId,
+  TimerBlock,
+  TimerElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -250,6 +252,15 @@ export const GALLERY_ELEMENT_IDS: readonly GalleryElementId[] = [
 ] as const;
 
 const GALLERY_ELEMENT_ID_SET = new Set<string>(GALLERY_ELEMENT_IDS);
+
+export const TIMER_ELEMENT_IDS: readonly TimerElementId[] = [
+  'title',
+  'subtitle',
+  'timer',
+  'button',
+] as const;
+
+const TIMER_ELEMENT_ID_SET = new Set<string>(TIMER_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -638,6 +649,22 @@ export function sanitizeGallerySizeMap(
   >;
 }
 
+export function sanitizeTimerOffsetMap(
+  raw: unknown,
+): Partial<Record<TimerElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => TIMER_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<TimerElementId, Offset>
+  >;
+}
+
+export function sanitizeTimerSizeMap(
+  raw: unknown,
+): Partial<Record<TimerElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => TIMER_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<TimerElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -705,7 +732,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'faq' ||
     block.type === 'menu' ||
     block.type === 'textCols' ||
-    block.type === 'gallery'
+    block.type === 'gallery' ||
+    block.type === 'timer'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -740,6 +768,7 @@ export function normalizeBlockResponsive(block: FaqBlock): FaqBlock;
 export function normalizeBlockResponsive(block: MenuBlock): MenuBlock;
 export function normalizeBlockResponsive(block: TextColsBlock): TextColsBlock;
 export function normalizeBlockResponsive(block: GalleryBlock): GalleryBlock;
+export function normalizeBlockResponsive(block: TimerBlock): TimerBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -880,6 +909,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeGalleryOffsetMap(block.offsets),
       sizes: sanitizeGallerySizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'timer') {
+    return {
+      ...block,
+      offsets: sanitizeTimerOffsetMap(block.offsets),
+      sizes: sanitizeTimerSizeMap(block.sizes),
     };
   }
   return {
@@ -1099,6 +1135,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'timer') {
+    const key = el as TimerElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
   const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
@@ -1142,7 +1187,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'faq' ||
     block.type === 'menu' ||
     block.type === 'textCols' ||
-    block.type === 'gallery'
+    block.type === 'gallery' ||
+    block.type === 'timer'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

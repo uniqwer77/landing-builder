@@ -21,6 +21,7 @@ import { StatsSettingsPanel } from './stats/StatsSettingsPanel';
 import { StepsSettingsPanel } from './steps/StepsSettingsPanel';
 import { TeachersSettingsPanel } from './teachers/TeachersSettingsPanel';
 import { TextColsSettingsPanel } from './textCols/TextColsSettingsPanel';
+import { TimerSettingsPanel } from './timer/TimerSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -74,6 +75,8 @@ export function BlockSettingsPanel() {
       return <TextColsSettingsPanel key={block.id} block={block} />;
     case 'gallery':
       return <GallerySettingsPanel key={block.id} block={block} />;
+    case 'timer':
+      return <TimerSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

@@ -95,6 +95,10 @@ export type GalleryTextId = 'title' | 'subtitle';
 
 export type GalleryElementId = 'title' | 'subtitle' | 'gallery';
 
+export type TimerTextId = 'title' | 'subtitle' | 'buttonText' | 'expiredText';
+
+export type TimerElementId = 'title' | 'subtitle' | 'timer' | 'button';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -116,7 +120,8 @@ export type AnyTextId =
   | FaqTextId
   | MenuTextId
   | TextColsTextId
-  | GalleryTextId;
+  | GalleryTextId
+  | TimerTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -138,7 +143,8 @@ export type AnyElementId =
   | FaqElementId
   | MenuElementId
   | TextColsElementId
-  | GalleryElementId;
+  | GalleryElementId
+  | TimerElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -807,6 +813,21 @@ export interface GalleryBlock {
   hidden: boolean;
 }
 
+export type TimerTheme = Theme | 'accent';
+
+export interface TimerBlock {
+  id: string;
+  type: 'timer';
+  theme: TimerTheme;
+  spacing: Spacing;
+  targetDate: string;
+  showDays: boolean;
+  content: Record<TimerTextId, string>;
+  offsets: Partial<Record<TimerElementId, Offset>>;
+  sizes: Partial<Record<TimerElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -828,4 +849,5 @@ export type LandingBlock =
   | FaqBlock
   | MenuBlock
   | TextColsBlock
-  | GalleryBlock;
+  | GalleryBlock
+  | TimerBlock;

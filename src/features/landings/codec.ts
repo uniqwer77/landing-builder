@@ -46,6 +46,8 @@ import {
   sanitizeTeachersSizeMap,
   sanitizeTextColsOffsetMap,
   sanitizeTextColsSizeMap,
+  sanitizeTimerOffsetMap,
+  sanitizeTimerSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -58,6 +60,7 @@ import { createStats } from '../../../core/statsDefaults';
 import { createSteps } from '../../../core/stepsDefaults';
 import { createTeachers } from '../../../core/teachersDefaults';
 import { createTextCols } from '../../../core/textColsDefaults';
+import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
   CarouselBlock,
@@ -189,6 +192,9 @@ import type {
   TeachersTextId,
   TextId,
   Theme,
+  TimerBlock,
+  TimerTextId,
+  TimerTheme,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
 import type { LandingContent } from '../../api/types';
@@ -363,6 +369,8 @@ const VALID_GALLERY_COLUMNS: GalleryColumns[] = [2, 3, 4, 5];
 const VALID_GALLERY_ASPECTS: GalleryAspect[] = ['1:1', '4:3', '3:2', '16:9'];
 const VALID_GALLERY_WIDTHS: GalleryContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const GALLERY_TEXT_KEYS: GalleryTextId[] = ['title', 'subtitle'];
+const VALID_TIMER_THEMES: TimerTheme[] = ['auto', 'dark', 'light', 'accent'];
+const TIMER_TEXT_KEYS: TimerTextId[] = ['title', 'subtitle', 'buttonText', 'expiredText'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -441,6 +449,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   menu: 'promo',
   textCols: 'promo',
   gallery: 'promo',
+  timer: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2016,6 +2025,44 @@ function sanitizeGalleryBlock(candidate: Record<string, unknown>): GalleryBlock 
   };
 }
 
+function sanitizeTimerBlock(candidate: Record<string, unknown>): TimerBlock {
+  const fallback = createTimer();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of TIMER_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const targetDate =
+    typeof candidate.targetDate === 'string' && candidate.targetDate.trim()
+      ? candidate.targetDate.trim()
+      : fallback.targetDate;
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'timer',
+    theme: VALID_TIMER_THEMES.includes(candidate.theme as TimerTheme)
+      ? (candidate.theme as TimerTheme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    targetDate,
+    showDays:
+      typeof candidate.showDays === 'boolean' ? candidate.showDays : fallback.showDays,
+    content,
+    offsets: sanitizeTimerOffsetMap(candidate.offsets),
+    sizes: sanitizeTimerSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2078,6 +2125,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'gallery') {
     return sanitizeGalleryBlock(candidate);
+  }
+  if (candidate.type === 'timer') {
+    return sanitizeTimerBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2168,6 +2218,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'menu' ||
       obj.type === 'textCols' ||
       obj.type === 'gallery' ||
+      obj.type === 'timer' ||
       obj.content)
   ) {
     return {

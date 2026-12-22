@@ -19,6 +19,7 @@ import { createStats } from '../../../../core/statsDefaults';
 import { createSteps } from '../../../../core/stepsDefaults';
 import { createTeachers } from '../../../../core/teachersDefaults';
 import { createTextCols } from '../../../../core/textColsDefaults';
+import { createTimer } from '../../../../core/timerDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -64,6 +65,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createTextCols();
     case 'gallery':
       return createGallery();
+    case 'timer':
+      return createTimer();
     case 'cover':
     default:
       return createCover();

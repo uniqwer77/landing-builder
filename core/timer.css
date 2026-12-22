@@ -1,0 +1,380 @@
+/* Стили блока «Таймер». Общие для редактора и опубликованной страницы. */
+
+.tm-block {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--tm-bg);
+  color: var(--tm-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  /* По умолчанию (data-theme='auto'): следует глобальному стилю сайта */
+  --tm-bg: var(--site-bg, #141418);
+  --tm-fg: var(--site-page-fg, #ffffff);
+  --tm-sub-fg: var(--site-page-muted, #c8c6d2);
+  --tm-cell-bg: var(--site-page-ghost-bg, rgba(255, 255, 255, 0.08));
+  --tm-cell-border: var(--site-page-ghost-border, rgba(255, 255, 255, 0.12));
+  --tm-num-fg: var(--site-page-accent, #7c3aed);
+  --tm-unit-fg: var(--site-page-muted, #c8c6d2);
+  --tm-btn-bg: var(--site-page-accent, #7c3aed);
+  --tm-btn-fg: var(--site-page-accent-fg, #ffffff);
+  --tm-expired-bg: var(--site-page-ghost-bg, rgba(255, 255, 255, 0.08));
+  --tm-expired-border: var(--site-page-ghost-border, rgba(255, 255, 255, 0.12));
+}
+
+/* Вариант: Тёмный */
+.tm-block[data-theme='dark'] {
+  --tm-bg: #14141a;
+  --tm-fg: #ffffff;
+  --tm-sub-fg: #ffffff;
+  --tm-cell-bg: rgba(255, 255, 255, 0.08);
+  --tm-cell-border: rgba(255, 255, 255, 0.12);
+  --tm-num-fg: #ffffff;
+  --tm-unit-fg: #ffffff;
+  --tm-btn-bg: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --tm-btn-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
+  --tm-expired-bg: rgba(255, 255, 255, 0.08);
+  --tm-expired-border: rgba(255, 255, 255, 0.14);
+}
+
+/* Вариант: Акцент */
+.tm-block[data-theme='accent'] {
+  --tm-bg: var(--site-accent, #7c3aed);
+  --tm-fg: var(--site-accent-contrast, #ffffff);
+  --tm-sub-fg: var(--site-accent-contrast, #ffffff);
+  --tm-cell-bg: rgba(255, 255, 255, 0.08);
+  --tm-cell-border: rgba(255, 255, 255, 0.12);
+  --tm-num-fg: var(--site-accent-contrast, #ffffff);
+  --tm-unit-fg: var(--site-accent-contrast, #ffffff);
+  --tm-btn-bg: #ffffff;
+  --tm-btn-fg: var(--site-accent, #7c3aed);
+  --tm-expired-bg: rgba(255, 255, 255, 0.1);
+  --tm-expired-border: rgba(255, 255, 255, 0.18);
+}
+
+/* Вариант: Светлый */
+.tm-block[data-theme='light'] {
+  --tm-bg: #f6f6f9;
+  --tm-fg: #17171c;
+  --tm-sub-fg: #17171c;
+  --tm-cell-bg: #ffffff;
+  --tm-cell-border: #e6e6ee;
+  --tm-num-fg: var(--site-accent, #7c3aed);
+  --tm-unit-fg: #17171c;
+  --tm-btn-bg: var(--site-accent, #7c3aed);
+  --tm-btn-fg: var(--site-accent-contrast, #ffffff);
+  --tm-expired-bg: #ffffff;
+  --tm-expired-border: #e6e6ee;
+}
+
+/* Вертикальные отступы */
+.tm-block[data-spacing='compact'] {
+  --tm-pad-y: 52px;
+}
+
+.tm-block[data-spacing='normal'] {
+  --tm-pad-y: 84px;
+}
+
+.tm-block[data-spacing='spacious'] {
+  --tm-pad-y: 116px;
+}
+
+.tm-wrap {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--tm-pad-y) 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.tm-wrap > [data-cv-el='subtitle'] {
+  margin-top: 10px;
+}
+
+.tm-wrap > [data-cv-el='timer'] {
+  margin-top: 36px;
+}
+
+.tm-wrap > [data-cv-el='button'] {
+  margin-top: 34px;
+}
+
+.tm-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--tm-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.tm-subtitle {
+  max-width: 680px;
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--tm-sub-fg);
+  opacity: 0.78;
+  text-align: center;
+  word-break: break-word;
+}
+
+.tm-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tm-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.tm-row[hidden] {
+  display: none;
+}
+
+.tm-cell {
+  box-sizing: border-box;
+  width: 120px;
+  min-height: 126px;
+  padding: 22px 12px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--tm-cell-bg);
+  border: 1px solid var(--tm-cell-border);
+  border-radius: var(--site-radius, 14px);
+}
+
+.tm-num {
+  display: block;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tm-num-fg);
+}
+
+.tm-unit {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 1px;
+  color: var(--tm-unit-fg);
+  opacity: 0.7;
+}
+
+.tm-expired {
+  max-width: 560px;
+  padding: 22px 28px;
+  border-radius: var(--site-radius, 14px);
+  background: var(--tm-expired-bg);
+  border: 1px solid var(--tm-expired-border);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--tm-fg);
+  text-align: center;
+}
+
+.tm-expired[hidden] {
+  display: none;
+}
+
+.tm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 14px 28px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tm-btn-bg);
+  color: var(--tm-btn-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tm-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.tm-btn:active {
+  transform: translateY(0);
+}
+
+.tm-btn[data-editor-mode='true'] {
+  cursor: default;
+}
+
+.tm-btn[data-editor-mode='true']:hover {
+  transform: none;
+  filter: none;
+}
+
+.tm-btn-text {
+  color: inherit;
+}
+
+/* Слоты элементов (общие для статической сборки и редактора) */
+.tm-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.tm-item-box {
+  max-width: 100%;
+}
+
+.tm-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.tm-item-slot[data-resized='true'] .tm-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.tm-block p {
+  margin: 0;
+}
+
+/* Скрытый блок на холсте */
+.tm-block[data-hidden='true'] .tm-wrap {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.2s;
+}
+
+.tm-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #5a586c;
+  font-family: 'Onest', 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* Адаптив под планшет (768px) */
+@container (max-width: 900px) {
+  .tm-block[data-spacing='compact'] {
+    --tm-pad-y: 44px;
+  }
+
+  .tm-block[data-spacing='normal'] {
+    --tm-pad-y: 68px;
+  }
+
+  .tm-block[data-spacing='spacious'] {
+    --tm-pad-y: 92px;
+  }
+
+  .tm-wrap {
+    padding: var(--tm-pad-y) 32px;
+  }
+
+  .tm-title {
+    font-size: 30px;
+  }
+}
+
+/* Адаптив под мобильный экран (414px) по макету Figma */
+@container (max-width: 520px) {
+  .tm-block[data-spacing='compact'] {
+    --tm-pad-y: 36px;
+  }
+
+  .tm-block[data-spacing='normal'] {
+    --tm-pad-y: 52px;
+  }
+
+  .tm-block[data-spacing='spacious'] {
+    --tm-pad-y: 72px;
+  }
+
+  .tm-wrap {
+    padding: var(--tm-pad-y) 22px;
+  }
+
+  .tm-title {
+    font-size: 26px;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .tm-subtitle {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .tm-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .tm-row[data-cols='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 280px;
+  }
+
+  .tm-cell {
+    width: auto;
+    min-height: 88px;
+    padding: 14px 6px 12px;
+  }
+
+  .tm-num {
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .tm-unit {
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    letter-spacing: 1px;
+  }
+}
