@@ -26,6 +26,8 @@ import type {
   LeadFormElementId,
   LocationsBlock,
   LocationsElementId,
+  MenuBlock,
+  MenuElementId,
   MeritsBlock,
   MeritsElementId,
   Offset,
@@ -219,6 +221,14 @@ export const FAQ_ELEMENT_IDS: readonly FaqElementId[] = [
 ] as const;
 
 const FAQ_ELEMENT_ID_SET = new Set<string>(FAQ_ELEMENT_IDS);
+
+export const MENU_ELEMENT_IDS: readonly MenuElementId[] = [
+  'logo',
+  'nav',
+  'right',
+] as const;
+
+const MENU_ELEMENT_ID_SET = new Set<string>(MENU_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -559,6 +569,22 @@ export function sanitizeFaqSizeMap(
   >;
 }
 
+export function sanitizeMenuOffsetMap(
+  raw: unknown,
+): Partial<Record<MenuElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => MENU_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<MenuElementId, Offset>
+  >;
+}
+
+export function sanitizeMenuSizeMap(
+  raw: unknown,
+): Partial<Record<MenuElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => MENU_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<MenuElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -623,7 +649,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'reviews' ||
     block.type === 'locations' ||
     block.type === 'contacts' ||
-    block.type === 'faq'
+    block.type === 'faq' ||
+    block.type === 'menu'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -655,6 +682,7 @@ export function normalizeBlockResponsive(block: ReviewsBlock): ReviewsBlock;
 export function normalizeBlockResponsive(block: LocationsBlock): LocationsBlock;
 export function normalizeBlockResponsive(block: ContactsBlock): ContactsBlock;
 export function normalizeBlockResponsive(block: FaqBlock): FaqBlock;
+export function normalizeBlockResponsive(block: MenuBlock): MenuBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -774,6 +802,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeFaqOffsetMap(block.offsets),
       sizes: sanitizeFaqSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'menu') {
+    return {
+      ...block,
+      offsets: sanitizeMenuOffsetMap(block.offsets),
+      sizes: sanitizeMenuSizeMap(block.sizes),
     };
   }
   return {
@@ -966,6 +1001,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'menu') {
+    const key = el as MenuElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
   const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
@@ -1006,7 +1050,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'reviews' ||
     block.type === 'locations' ||
     block.type === 'contacts' ||
-    block.type === 'faq'
+    block.type === 'faq' ||
+    block.type === 'menu'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

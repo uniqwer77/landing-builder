@@ -105,6 +105,12 @@ import {
   getFaqPresetLabel,
   FAQ_PRESETS,
 } from '../blocks/faq/presets';
+import {
+  buildMenuPresetPatch,
+  findMenuPreset,
+  getMenuPresetLabel,
+  MENU_PRESETS,
+} from '../blocks/menu/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -157,7 +163,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                     ? getContactsPresetLabel(block)
                                     : block.type === 'faq'
                                       ? getFaqPresetLabel(block)
-                                      : getCoverPresetLabel(block);
+                                      : block.type === 'menu'
+                                        ? getMenuPresetLabel(block)
+                                        : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -244,6 +252,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const current = findFaqPreset(block);
       const next = FAQ_PRESETS[(FAQ_PRESETS.indexOf(current) + 1) % FAQ_PRESETS.length];
       updateBlock(block.id, buildFaqPresetPatch(next));
+    } else if (block.type === 'menu') {
+      const current = findMenuPreset(block);
+      const currentIdx = current ? MENU_PRESETS.indexOf(current) : -1;
+      const next = MENU_PRESETS[(currentIdx + 1) % MENU_PRESETS.length];
+      updateBlock(block.id, buildMenuPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

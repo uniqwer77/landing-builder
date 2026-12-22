@@ -83,6 +83,10 @@ export type FaqTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type FaqElementId = 'eyebrow' | 'title' | 'subtitle' | 'list';
 
+export type MenuTextId = 'logoText' | 'phone' | 'buttonText';
+
+export type MenuElementId = 'logo' | 'nav' | 'right';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -101,7 +105,8 @@ export type AnyTextId =
   | ReviewsTextId
   | LocationsTextId
   | ContactsTextId
-  | FaqTextId;
+  | FaqTextId
+  | MenuTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -120,7 +125,8 @@ export type AnyElementId =
   | ReviewsElementId
   | LocationsElementId
   | ContactsElementId
-  | FaqElementId;
+  | FaqElementId
+  | MenuElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -290,6 +296,15 @@ export interface FaqItem {
   id: string;
   question: string;
   answer: string;
+}
+
+export type MenuTheme = 'auto' | 'light' | 'dark' | 'accent';
+export type MenuAlign = 'left' | 'center';
+
+export interface MenuNavItem {
+  id: string;
+  label: string;
+  href: string;
 }
 
 export interface TeachersItem {
@@ -707,6 +722,22 @@ export interface FaqBlock {
   hidden: boolean;
 }
 
+export interface MenuBlock {
+  id: string;
+  type: 'menu';
+  theme: MenuTheme;
+  align: MenuAlign;
+  bordered: boolean;
+  spacing: Spacing;
+  /** Логотип картинкой (Data URL или URL). Если пусто — показывается квадратный знак + название. */
+  logoImage: string;
+  content: Record<MenuTextId, string>;
+  items: MenuNavItem[];
+  offsets: Partial<Record<MenuElementId, Offset>>;
+  sizes: Partial<Record<MenuElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -725,4 +756,5 @@ export type LandingBlock =
   | ReviewsBlock
   | LocationsBlock
   | ContactsBlock
-  | FaqBlock;
+  | FaqBlock
+  | MenuBlock;

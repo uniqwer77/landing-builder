@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, Award, BarChart2, BarChart3, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, Type, Users } from 'lucide-react';
+import { AppWindow, Award, BarChart2, BarChart3, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, Type, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu';
 
 export interface CatalogItem {
   type: BlockType;
@@ -35,6 +35,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'contacts',   title: 'Контакты и соцсети', hint: 'Карточки · полоска · строка · кнопки', icon: Phone,         category: 'Контент' },
   { type: 'faq',        title: 'Вопросы и ответы', hint: 'Список · 2 колонки · заголовок сбоку', icon: HelpCircle,      category: 'Контент' },
   { type: 'media',      title: 'Видео и фото',     hint: 'Ролик + галерея с занятий',         icon: Play,              category: 'Контент' },
+  { type: 'menu',       title: 'Меню / шапка',     hint: 'Логотип · навигация · телефон · кнопка', icon: Menu,         category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

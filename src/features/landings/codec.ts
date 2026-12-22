@@ -26,6 +26,8 @@ import {
   sanitizeHeadingSizeMap,
   sanitizeLocationsOffsetMap,
   sanitizeLocationsSizeMap,
+  sanitizeMenuOffsetMap,
+  sanitizeMenuSizeMap,
   sanitizeMeritsOffsetMap,
   sanitizeMeritsSizeMap,
   sanitizePlatformOffsetMap,
@@ -42,6 +44,7 @@ import {
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
+import { createMenu } from '../../../core/menuDefaults';
 import { createMerits } from '../../../core/meritsDefaults';
 import { createPlatform } from '../../../core/platformDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
@@ -113,6 +116,11 @@ import type {
   LocationsItem,
   LocationsLayout,
   LocationsTextId,
+  MenuAlign,
+  MenuBlock,
+  MenuNavItem,
+  MenuTextId,
+  MenuTheme,
   MeritsBlock,
   MeritsCardStyle,
   MeritsContentWidth,
@@ -316,6 +324,9 @@ const STEPS_TEXT_KEYS: StepsTextId[] = ['eyebrow', 'title', 'subtitle'];
 const VALID_FAQ_LAYOUTS: FaqLayout[] = ['list', 'cols', 'split'];
 const VALID_FAQ_WIDTHS: FaqContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const FAQ_TEXT_KEYS: FaqTextId[] = ['eyebrow', 'title', 'subtitle'];
+const VALID_MENU_THEMES: MenuTheme[] = ['auto', 'light', 'dark', 'accent'];
+const VALID_MENU_ALIGNS: MenuAlign[] = ['left', 'center'];
+const MENU_TEXT_KEYS: MenuTextId[] = ['logoText', 'phone', 'buttonText'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -391,6 +402,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   locations: 'promo',
   contacts: 'promo',
   faq: 'promo',
+  menu: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1773,6 +1785,62 @@ function sanitizeFaqBlock(candidate: Record<string, unknown>): FaqBlock {
   };
 }
 
+function sanitizeMenuItems(raw: unknown, fallback: MenuNavItem[]): MenuNavItem[] {
+  if (!Array.isArray(raw)) return fallback;
+  const sanitized: MenuNavItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `mn-${crypto.randomUUID().slice(0, 8)}`,
+      label: typeof obj.label === 'string' ? obj.label : 'Пункт меню',
+      href: typeof obj.href === 'string' ? obj.href : '#',
+    });
+  }
+
+  return sanitized;
+}
+
+function sanitizeMenuBlock(candidate: Record<string, unknown>): MenuBlock {
+  const fallback = createMenu();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of MENU_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'menu',
+    theme: VALID_MENU_THEMES.includes(candidate.theme as MenuTheme)
+      ? (candidate.theme as MenuTheme)
+      : fallback.theme,
+    align: VALID_MENU_ALIGNS.includes(candidate.align as MenuAlign)
+      ? (candidate.align as MenuAlign)
+      : fallback.align,
+    bordered: typeof candidate.bordered === 'boolean' ? candidate.bordered : fallback.bordered,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    logoImage: typeof candidate.logoImage === 'string' ? candidate.logoImage : '',
+    content,
+    items: sanitizeMenuItems(candidate.items, fallback.items),
+    offsets: sanitizeMenuOffsetMap(candidate.offsets),
+    sizes: sanitizeMenuSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1826,6 +1894,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'faq') {
     return sanitizeFaqBlock(candidate);
+  }
+  if (candidate.type === 'menu') {
+    return sanitizeMenuBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1913,6 +1984,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'locations' ||
       obj.type === 'contacts' ||
       obj.type === 'faq' ||
+      obj.type === 'menu' ||
       obj.content)
   ) {
     return {

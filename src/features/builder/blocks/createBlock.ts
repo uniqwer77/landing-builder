@@ -9,6 +9,7 @@ import { createFeatures } from '../../../../core/featuresDefaults';
 import { createHeading } from '../../../../core/headingDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
 import { createLocations } from '../../../../core/locationsDefaults';
+import { createMenu } from '../../../../core/menuDefaults';
 import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
@@ -55,6 +56,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createContacts();
     case 'faq':
       return createFaq();
+    case 'menu':
+      return createMenu();
     case 'cover':
     default:
       return createCover();

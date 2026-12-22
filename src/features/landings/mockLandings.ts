@@ -243,12 +243,26 @@ function splitHeadlineIntoTwoLines(rawLines: string[], fallbackTitle: string): [
 }
 
 export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData {
-  const firstVisible = landing.blocks.find((b) => !b.hidden) ?? landing.blocks[0];
+  const firstVisible =
+    landing.blocks.find((b) => !b.hidden && b.type !== 'menu') ??
+    landing.blocks.find((b) => !b.hidden) ??
+    landing.blocks[0];
   if (!firstVisible) {
     return {
       headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
       subtitle: 'Пустой лендинг · добавьте блоки в редакторе',
       ctaLabel: 'Открыть редактор',
+    };
+  }
+
+  if (firstVisible.type === 'menu') {
+    const logoLines = htmlToLines(firstVisible.content.logoText);
+    const phoneText = htmlToLines(firstVisible.content.phone).join(' ');
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(logoLines, landing.title),
+      subtitle: phoneText || 'Меню и навигация сайта',
+      ctaLabel: btnText || 'Узнать подробнее',
     };
   }
 

@@ -40,6 +40,8 @@ import type {
   LeadFormBlock,
   LocationsBlock,
   LocationsItem,
+  MenuBlock,
+  MenuNavItem,
   MeritsBlock,
   MeritsItem,
   MeritsLogo,
@@ -97,7 +99,8 @@ export type BlockPatch =
   | Partial<Omit<ReviewsBlock, 'id' | 'type'>>
   | Partial<Omit<LocationsBlock, 'id' | 'type'>>
   | Partial<Omit<ContactsBlock, 'id' | 'type'>>
-  | Partial<Omit<FaqBlock, 'id' | 'type'>>;
+  | Partial<Omit<FaqBlock, 'id' | 'type'>>
+  | Partial<Omit<MenuBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -249,6 +252,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<FaqItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateMenuItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<MenuNavItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1116,6 +1125,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateFaqItem', id, itemId, patch },
+        ),
+
+      updateMenuItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'menu') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'menu' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateMenuItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

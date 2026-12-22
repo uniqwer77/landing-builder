@@ -10,6 +10,7 @@ import { FeaturesSection } from '../../../../core/FeaturesSection';
 import { HeadingSection } from '../../../../core/HeadingSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
 import { LocationsSection } from '../../../../core/LocationsSection';
+import { MenuSection } from '../../../../core/MenuSection';
 import { MeritsSection } from '../../../../core/MeritsSection';
 import { PlatformSection } from '../../../../core/PlatformSection';
 import { PricingSection } from '../../../../core/PricingSection';
@@ -43,6 +44,8 @@ import locationsCss from '../../../../core/locations.css?inline';
 import contactsCss from '../../../../core/contacts.css?inline';
 import faqCss from '../../../../core/faq.css?inline';
 import { FAQ_INLINE_SCRIPT } from '../../../../core/faqRuntime';
+import menuCss from '../../../../core/menu.css?inline';
+import { MENU_INLINE_SCRIPT } from '../../../../core/menuRuntime';
 import { LOCATIONS_INLINE_SCRIPT } from '../../../../core/locationsRuntime';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
@@ -129,6 +132,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <ContactsSection key={block.id} block={block} />
               ) : block.type === 'faq' ? (
                 <FaqSection key={block.id} block={block} />
+              ) : block.type === 'menu' ? (
+                <MenuSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -235,6 +240,7 @@ ${reviewsCss}
 ${locationsCss}
 ${contactsCss}
 ${faqCss}
+${menuCss}
     </style>
   </head>
   <body>
@@ -287,6 +293,7 @@ ${faqCss}
       ${STEPS_INLINE_SCRIPT}
       ${LOCATIONS_INLINE_SCRIPT}
       ${FAQ_INLINE_SCRIPT}
+      ${MENU_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

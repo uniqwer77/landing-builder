@@ -11,6 +11,7 @@ import { FeaturesSettingsPanel } from './features/FeaturesSettingsPanel';
 import { HeadingSettingsPanel } from './heading/HeadingSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
 import { LocationsSettingsPanel } from './locations/LocationsSettingsPanel';
+import { MenuSettingsPanel } from './menu/MenuSettingsPanel';
 import { MeritsSettingsPanel } from './merits/MeritsSettingsPanel';
 import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
@@ -65,6 +66,8 @@ export function BlockSettingsPanel() {
       return <ContactsSettingsPanel key={block.id} block={block} />;
     case 'faq':
       return <FaqSettingsPanel key={block.id} block={block} />;
+    case 'menu':
+      return <MenuSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

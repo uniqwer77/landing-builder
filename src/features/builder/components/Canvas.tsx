@@ -13,6 +13,7 @@ import { FeaturesBlockView } from '../blocks/features/FeaturesBlockView';
 import { HeadingBlockView } from '../blocks/heading/HeadingBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
 import { LocationsBlockView } from '../blocks/locations/LocationsBlockView';
+import { MenuBlockView } from '../blocks/menu/MenuBlockView';
 import { MeritsBlockView } from '../blocks/merits/MeritsBlockView';
 import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
 import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
@@ -81,6 +82,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <ContactsBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'faq' ? (
             <FaqBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'menu' ? (
+            <MenuBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}
