@@ -23,6 +23,26 @@
   --tc-max: 888px;
 }
 
+/* Принудительная светлая тема (по аналогии с «Числа / достижения») */
+.tc-block[data-theme='light'] {
+  --tc-bg: #f6f6f9;
+  --tc-fg: #17171c;
+  --tc-muted: #5a5a66;
+  --tc-accent: var(--site-accent, #7c3aed);
+  --tc-card-bg: #ffffff;
+  --tc-border: #e6e6ec;
+}
+
+/* Принудительная тёмная тема */
+.tc-block[data-theme='dark'] {
+  --tc-bg: #14141a;
+  --tc-fg: #ffffff;
+  --tc-muted: #b9b9c6;
+  --tc-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --tc-card-bg: #1c1c24;
+  --tc-border: #2a2a34;
+}
+
 /* Вертикальные отступы */
 .tc-block[data-spacing='compact'] {
   --tc-pad-top: 52px;

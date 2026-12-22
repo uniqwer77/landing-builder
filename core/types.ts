@@ -108,23 +108,23 @@ export interface DeviceBoxMap {
 export type ResponsiveBoxes = Partial<Record<DeviceMode, DeviceBoxMap>>;
 
 export type Layout = 'split' | 'center';
-export type Theme = 'dark' | 'light';
+export type Theme = 'auto' | 'dark' | 'light';
 export type Spacing = 'compact' | 'normal' | 'spacious';
 
 export type LeadFormLayout = 'split' | 'card';
-export type LeadFormTheme = 'dark' | 'light' | 'accent';
+export type LeadFormTheme = 'auto' | 'dark' | 'light' | 'accent';
 export type LeadFormFieldType = 'name' | 'phone' | 'email' | 'text' | 'textarea';
 
-export type PricingTheme = 'light' | 'dark';
+export type PricingTheme = 'auto' | 'light' | 'dark';
 export type PricingContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
 export type CtaLayout = 'band' | 'card' | 'row';
-export type CtaTheme = 'accent' | 'dark' | 'light';
+export type CtaTheme = 'auto' | 'accent' | 'dark' | 'light';
 export type CtaContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
-export type CarouselTheme = 'auto' | 'light';
+export type CarouselTheme = 'auto' | 'light' | 'dark';
 
-export type CourseGridTheme = 'auto' | 'light';
+export type CourseGridTheme = 'auto' | 'light' | 'dark';
 export type CourseGridColumns = 4 | 3 | 2;
 export type CourseGridContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
@@ -132,7 +132,7 @@ export type PlatformLayout = 'split' | 'big' | 'carousel' | 'gallery';
 export type PlatformTheme = 'auto' | 'light' | 'dark';
 export type PlatformContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
-export type StatsTheme = 'accent' | 'dark' | 'light';
+export type StatsTheme = 'auto' | 'accent' | 'dark' | 'light';
 export type StatsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
 export type MeritsCardStyle = 'cards' | 'list' | 'tiles';
@@ -304,6 +304,7 @@ export interface ImageData {
 }
 
 export interface SiteStyle {
+  theme: Theme;
   accentColor: string;
   textColor: string;
   backgroundColor: string;
@@ -448,6 +449,7 @@ export interface StatsBlock {
 export interface MeritsBlock {
   id: string;
   type: 'merits';
+  theme: Theme;
   cardStyle: MeritsCardStyle;
   iconStyle: MeritsIconStyle;
   titlePosition: MeritsTitlePosition;
@@ -467,6 +469,7 @@ export interface MeritsBlock {
 export interface StepsBlock {
   id: string;
   type: 'steps';
+  theme: Theme;
   layout: StepsLayout;
   columns: StepsColumns;
   spacing: Spacing;
@@ -483,6 +486,7 @@ export interface StepsBlock {
 export interface TeachersBlock {
   id: string;
   type: 'teachers';
+  theme: Theme;
   layout: TeachersLayout;
   spacing: Spacing;
   contentWidth: TeachersContentWidth;

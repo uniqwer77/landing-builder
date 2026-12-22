@@ -20,7 +20,7 @@ export const createCta = (): CtaBlock => ({
   id: crypto.randomUUID(),
   type: 'cta',
   layout: 'band',
-  theme: 'accent',
+  theme: 'dark',
   spacing: 'normal',
   contentWidth: 'normal',
   buttonColor: '',

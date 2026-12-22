@@ -10,28 +10,30 @@
   color: var(--hd-fg);
   font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
 
-  --hd-bg: var(--site-light-bg, var(--site-bg, #f5f4fa));
-  --hd-fg: var(--site-light-fg, #15141a);
-  --hd-muted: var(--site-light-muted, #5a586c);
-  --hd-accent: var(--site-accent-text-light, #6d28d9);
+  --hd-bg: var(--site-bg, #ffffff);
+  --hd-fg: var(--site-page-fg, #17171c);
+  --hd-muted: var(--site-page-muted, #5a5a66);
+  --hd-accent: var(--site-page-accent-text, var(--site-accent, #7c3aed));
   --hd-pad-top: 84px;
   --hd-pad-bottom: 84px;
   --hd-side-pad: 56px;
   --hd-max: 888px;
 }
 
+/* Принудительная тёмная тема */
 .hd-block[data-theme='dark'] {
-  --hd-bg: var(--site-bg, #141418);
-  --hd-fg: var(--site-page-fg, #ffffff);
-  --hd-muted: var(--site-page-muted, #c8c6d2);
-  --hd-accent: var(--site-page-accent-text, var(--site-accent-text-dark, #8d4dff));
+  --hd-bg: #141418;
+  --hd-fg: #ffffff;
+  --hd-muted: #c8c6d2;
+  --hd-accent: var(--site-accent-text-dark, #8d4dff);
 }
 
+/* Принудительная светлая тема */
 .hd-block[data-theme='light'] {
-  --hd-bg: var(--site-light-bg, var(--site-bg, #f5f4fa));
-  --hd-fg: var(--site-light-fg, #15141a);
-  --hd-muted: var(--site-light-muted, #5a586c);
-  --hd-accent: var(--site-accent-text-light, #6d28d9);
+  --hd-bg: #f5f4fa;
+  --hd-fg: #15141a;
+  --hd-muted: #5a586c;
+  --hd-accent: var(--site-accent, #6d28d9);
 }
 
 /* Вертикальные отступы */

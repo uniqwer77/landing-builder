@@ -220,6 +220,7 @@ export function MeritsSection({
       style={sectionStyle}
       data-block-id={block.id}
       data-block-type="merits"
+      data-theme={block.theme ?? 'auto'}
       data-card-style={block.cardStyle}
       data-icon-style={block.iconStyle}
       data-title-pos={block.titlePosition}

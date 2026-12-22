@@ -35,6 +35,7 @@ export const createNewTeacherItem = (index?: number): TeachersItem => ({
 export const createTeachers = (): TeachersBlock => ({
   id: crypto.randomUUID(),
   type: 'teachers',
+  theme: 'dark',
   layout: 'cards',
   spacing: 'normal',
   contentWidth: 'normal',

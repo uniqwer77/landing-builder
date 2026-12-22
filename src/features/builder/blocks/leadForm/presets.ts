@@ -46,11 +46,25 @@ export const LEAD_FORM_PRESETS: LeadFormPreset[] = [
 
 const DEFAULT_EYEBROWS = new Set(LEAD_FORM_PRESETS.map((p) => p.defaultEyebrow));
 
+const LAYOUT_FALLBACK_LABELS: Record<LeadFormLayout, string> = {
+  split: 'Сплит',
+  card: 'Карточка',
+};
+
 export const findLeadFormPreset = (
   b: Pick<LeadFormBlock, 'layout' | 'theme'>,
-): LeadFormPreset =>
-  LEAD_FORM_PRESETS.find((p) => p.layout === b.layout && p.theme === b.theme) ??
-  LEAD_FORM_PRESETS[0];
+): LeadFormPreset | undefined =>
+  LEAD_FORM_PRESETS.find((p) => p.layout === b.layout && p.theme === b.theme);
+
+export function getLeadFormPresetLabel(b: Pick<LeadFormBlock, 'layout' | 'theme'>): string {
+  const preset = findLeadFormPreset(b);
+  if (preset) return preset.label;
+  const base = LAYOUT_FALLBACK_LABELS[b.layout];
+  if (b.theme === 'dark') return `${base} · тёмный`;
+  if (b.theme === 'light') return `${base} · светлый`;
+  if (b.theme === 'accent') return `${base} · акцент`;
+  return base;
+}
 
 export function buildLeadFormPresetPatch(
   block: LeadFormBlock,

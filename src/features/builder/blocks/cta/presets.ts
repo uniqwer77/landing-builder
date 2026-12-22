@@ -42,12 +42,23 @@ export const CTA_PRESETS: CtaPreset[] = [
   },
 ];
 
-export function findCtaPreset(b: Pick<CtaBlock, 'layout' | 'theme'>): CtaPreset {
+export function findCtaPreset(
+  b: Pick<CtaBlock, 'layout' | 'theme'>,
+): CtaPreset | undefined {
+  if (b.theme === 'auto') return undefined;
   if (b.layout === 'card') return CTA_PRESETS[2];
   if (b.layout === 'row') return CTA_PRESETS[3];
   if (b.theme === 'light') return CTA_PRESETS[4];
   if (b.theme === 'dark') return CTA_PRESETS[1];
   return CTA_PRESETS[0];
+}
+
+export function getCtaPresetLabel(b: Pick<CtaBlock, 'layout' | 'theme'>): string {
+  const preset = findCtaPreset(b);
+  if (preset) return preset.label;
+  if (b.layout === 'card') return 'Карточка';
+  if (b.layout === 'row') return 'В строку';
+  return 'Полоса';
 }
 
 export function buildCtaPresetPatch(

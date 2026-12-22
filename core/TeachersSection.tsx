@@ -94,6 +94,7 @@ export function TeachersSection({
       style={sectionStyle}
       data-block-id={block.id}
       data-block-type="teachers"
+      data-theme={block.theme ?? 'auto'}
       data-layout={block.layout}
       data-spacing={block.spacing}
       data-width={block.contentWidth}

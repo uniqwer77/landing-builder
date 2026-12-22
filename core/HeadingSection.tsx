@@ -83,7 +83,7 @@ export function HeadingSection({
       data-block-type="heading"
       data-layout={block.layout}
       data-align={block.align}
-      data-theme={block.theme}
+      data-theme={block.theme ?? 'auto'}
       data-spacing={block.spacing}
       data-width={block.contentWidth}
       data-hidden={block.hidden ? 'true' : undefined}

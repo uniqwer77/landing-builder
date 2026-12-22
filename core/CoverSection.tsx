@@ -111,7 +111,7 @@ export function CoverSection({ block, renderText, renderElement, renderImage, to
       className='cv-block'
       style={siteStyle ? buildSiteStyleVars(siteStyle) : undefined}
       data-block-id={block.id}
-      data-theme={block.theme}
+      data-theme={block.theme ?? 'auto'}
       data-hidden={block.hidden ? 'true' : undefined}
       data-layout={block.layout}
       data-spacing={block.spacing}

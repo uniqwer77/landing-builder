@@ -124,15 +124,15 @@ import type { LandingKind, LandingRecord } from './types';
 const CODE_PREFIX = 'LB1:';
 const VALID_KINDS: LandingKind[] = ['course', 'event', 'school', 'catalog'];
 const VALID_LAYOUTS: Layout[] = ['split', 'center'];
-const VALID_THEMES: Theme[] = ['dark', 'light'];
+const VALID_THEMES: Theme[] = ['auto', 'dark', 'light'];
 const VALID_SPACINGS: Spacing[] = ['compact', 'normal', 'spacious'];
 const VALID_LF_LAYOUTS: LeadFormLayout[] = ['split', 'card'];
-const VALID_LF_THEMES: LeadFormTheme[] = ['dark', 'light', 'accent'];
+const VALID_LF_THEMES: LeadFormTheme[] = ['auto', 'dark', 'light', 'accent'];
 const VALID_LF_FIELD_TYPES: LeadFormFieldType[] = ['name', 'phone', 'email', 'text', 'textarea'];
-const VALID_PRICING_THEMES: PricingTheme[] = ['light', 'dark'];
+const VALID_PRICING_THEMES: PricingTheme[] = ['auto', 'light', 'dark'];
 const VALID_PRICING_WIDTHS: PricingContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const VALID_CTA_LAYOUTS: CtaLayout[] = ['band', 'card', 'row'];
-const VALID_CTA_THEMES: CtaTheme[] = ['accent', 'dark', 'light'];
+const VALID_CTA_THEMES: CtaTheme[] = ['auto', 'accent', 'dark', 'light'];
 const VALID_CTA_WIDTHS: CtaContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const VALID_TEACHERS_LAYOUTS: TeachersLayout[] = ['cards', 'round', 'list'];
 const VALID_TEACHERS_WIDTHS: TeachersContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
@@ -206,9 +206,9 @@ const PRICING_TEXT_KEYS: PricingTextId[] = [
 ];
 
 const CTA_TEXT_KEYS: CtaTextId[] = ['title', 'subtitle', 'buttonText'];
-const VALID_CAROUSEL_THEMES: CarouselTheme[] = ['auto', 'light'];
+const VALID_CAROUSEL_THEMES: CarouselTheme[] = ['auto', 'light', 'dark'];
 const CAROUSEL_TEXT_KEYS: CarouselTextId[] = ['eyebrow', 'title', 'subtitle'];
-const VALID_GRID_THEMES: CourseGridTheme[] = ['auto', 'light'];
+const VALID_GRID_THEMES: CourseGridTheme[] = ['auto', 'light', 'dark'];
 const VALID_GRID_COLUMNS: CourseGridColumns[] = [4, 3, 2];
 const VALID_GRID_WIDTHS: CourseGridContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const GRID_TEXT_KEYS: CourseGridTextId[] = ['eyebrow', 'title', 'subtitle'];
@@ -216,7 +216,7 @@ const VALID_PLATFORM_LAYOUTS: PlatformLayout[] = ['split', 'big', 'carousel', 'g
 const VALID_PLATFORM_THEMES: PlatformTheme[] = ['auto', 'light', 'dark'];
 const VALID_PLATFORM_WIDTHS: PlatformContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const PLATFORM_TEXT_KEYS: PlatformTextId[] = ['eyebrow', 'title', 'description', 'buttonText'];
-const VALID_STATS_THEMES: StatsTheme[] = ['accent', 'dark', 'light'];
+const VALID_STATS_THEMES: StatsTheme[] = ['auto', 'accent', 'dark', 'light'];
 const VALID_STATS_WIDTHS: StatsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const STATS_TEXT_KEYS: StatsTextId[] = ['title', 'subtitle'];
 const VALID_MERITS_CARD_STYLES: MeritsCardStyle[] = ['cards', 'list', 'tiles'];
@@ -1066,6 +1066,9 @@ function sanitizeMeritsBlock(candidate: Record<string, unknown>): MeritsBlock {
   return {
     id: crypto.randomUUID(),
     type: 'merits',
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
     cardStyle: VALID_MERITS_CARD_STYLES.includes(candidate.cardStyle as MeritsCardStyle)
       ? (candidate.cardStyle as MeritsCardStyle)
       : fallback.cardStyle,
@@ -1138,6 +1141,9 @@ function sanitizeStepsBlock(candidate: Record<string, unknown>): StepsBlock {
   return {
     id: crypto.randomUUID(),
     type: 'steps',
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
     layout: VALID_STEPS_LAYOUTS.includes(candidate.layout as StepsLayout)
       ? (candidate.layout as StepsLayout)
       : fallback.layout,
@@ -1198,6 +1204,9 @@ function sanitizeTeachersBlock(candidate: Record<string, unknown>): TeachersBloc
   return {
     id: crypto.randomUUID(),
     type: 'teachers',
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
     layout: VALID_TEACHERS_LAYOUTS.includes(candidate.layout as TeachersLayout)
       ? (candidate.layout as TeachersLayout)
       : fallback.layout,

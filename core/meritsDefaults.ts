@@ -73,6 +73,7 @@ export const createNewMeritsLogo = (): MeritsLogo => ({
 export const createMerits = (): MeritsBlock => ({
   id: crypto.randomUUID(),
   type: 'merits',
+  theme: 'dark',
   cardStyle: 'cards',
   iconStyle: 'tint',
   titlePosition: 'left',

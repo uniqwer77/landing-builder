@@ -174,7 +174,7 @@ export function LeadFormSettingsPanel({ block }: Props) {
             <button
               key={p.id}
               type="button"
-              className={p.id === activePreset.id ? styles.presetOn : undefined}
+              className={p.id === activePreset?.id ? styles.presetOn : undefined}
               onClick={() => updateBlock(block.id, buildLeadFormPresetPatch(block, p))}
             >
               <b>{i + 1}</b> {p.label}
@@ -182,6 +182,20 @@ export function LeadFormSettingsPanel({ block }: Props) {
           ))}
         </div>
       </Section>
+
+      <section className={styles.bgSection}>
+        <Field label="Фон">
+          <Segmented<LeadFormTheme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+      </section>
 
       <Section title="Содержание">
         <div className={styles.topSwitchWrap}>

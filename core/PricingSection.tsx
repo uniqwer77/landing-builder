@@ -183,7 +183,7 @@ export function PricingSection({
       style={sectionStyle}
       data-block-id={block.id}
       data-block-type="pricing"
-      data-theme={block.theme}
+      data-theme={block.theme ?? 'auto'}
       data-spacing={block.spacing}
       data-width={block.contentWidth}
       data-stats={block.showStats ? 'true' : undefined}

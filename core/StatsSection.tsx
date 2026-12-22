@@ -129,7 +129,7 @@ export function StatsSection({
       style={sectionStyle}
       data-block-id={block.id}
       data-block-type="stats"
-      data-theme={block.theme}
+      data-theme={block.theme ?? 'auto'}
       data-spacing={block.spacing}
       data-width={block.contentWidth}
       data-hidden={block.hidden ? 'true' : undefined}

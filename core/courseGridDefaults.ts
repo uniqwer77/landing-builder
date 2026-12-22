@@ -128,7 +128,7 @@ export const createNewCourseGridCard = (): CourseGridCard => ({
 export const createCourseGrid = (): CourseGridBlock => ({
   id: crypto.randomUUID(),
   type: 'grid',
-  theme: 'auto',
+  theme: 'dark',
   columns: 4,
   spacing: 'normal',
   contentWidth: 'normal',

@@ -21,6 +21,7 @@ import type {
   PricingBlock,
   PricingContentWidth,
   PricingTextId,
+  PricingTheme,
   Spacing,
 } from '../../../../../core/types';
 import { RichField } from '../../editor/RichField';
@@ -126,7 +127,7 @@ export function PricingSettingsPanel({ block }: Props) {
             <button
               key={p.id}
               type="button"
-              className={p.id === activePreset.id ? styles.presetOn : undefined}
+              className={p.id === activePreset?.id ? styles.presetOn : undefined}
               onClick={() => updateBlock(block.id, buildPricingPresetPatch(p))}
             >
               <b>{i + 1}</b> {p.label}
@@ -134,6 +135,20 @@ export function PricingSettingsPanel({ block }: Props) {
           ))}
         </div>
       </Section>
+
+      <section className={styles.bgSection}>
+        <Field label="Фон">
+          <Segmented<PricingTheme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+      </section>
 
       <Section title="Секция">
         <Field label="Заголовок">{richField('title')}</Field>

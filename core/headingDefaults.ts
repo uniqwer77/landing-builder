@@ -5,7 +5,7 @@ export const createHeading = (): HeadingBlock => ({
   type: 'heading',
   layout: 'center',
   align: 'center',
-  theme: 'light',
+  theme: 'dark',
   spacing: 'normal',
   contentWidth: 'normal',
   content: {

@@ -22,13 +22,22 @@
   --cg-grid-max: 1068px;
 }
 
-/* Принудительная светлая тема (независимо от глобального фона сайта) */
+/* Принудительная светлая тема (как у блока «Этапы обучения») */
 .cg-block[data-theme='light'] {
-  --cg-bg: #ffffff;
+  --cg-bg: #f6f6f9;
   --cg-fg: #17171c;
   --cg-sub: #5a5a66;
   --cg-accent: var(--site-accent, #7c3aed);
   --cg-accent-text: var(--cg-accent);
+}
+
+/* Принудительная тёмная тема */
+.cg-block[data-theme='dark'] {
+  --cg-bg: #14141a;
+  --cg-fg: #ffffff;
+  --cg-sub: #b9b9c6;
+  --cg-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --cg-accent-text: var(--site-accent-text-dark, var(--cg-accent));
 }
 
 /* Вертикальные отступы */

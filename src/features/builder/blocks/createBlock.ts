@@ -11,10 +11,10 @@ import { createPricing } from '../../../../core/pricingDefaults';
 import { createStats } from '../../../../core/statsDefaults';
 import { createSteps } from '../../../../core/stepsDefaults';
 import { createTeachers } from '../../../../core/teachersDefaults';
-import type { LandingBlock } from '../../../../core/types';
+import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
-export function createBlock(type: BlockType): LandingBlock {
+function createBaseBlock(type: BlockType): LandingBlock {
   switch (type) {
     case 'leadForm':
       return createLeadForm();
@@ -44,4 +44,9 @@ export function createBlock(type: BlockType): LandingBlock {
     default:
       return createCover();
   }
+}
+
+export function createBlock(type: BlockType, theme?: Theme): LandingBlock {
+  const block = createBaseBlock(type);
+  return theme ? { ...block, theme } : block;
 }

@@ -28,6 +28,36 @@
   --st-max: 888px;
 }
 
+/* Принудительная светлая тема (по аналогии с «Числа / достижения») */
+.st-block[data-theme='light'] {
+  --st-bg: #f6f6f9;
+  --st-fg: #17171c;
+  --st-muted: #5a5a66;
+  --st-accent: var(--site-accent, #7c3aed);
+  --st-accent-fg: var(--site-accent-contrast, #ffffff);
+  --st-card-bg: #ffffff;
+  --st-border: #e6e6ec;
+  --st-num-bg: color-mix(in srgb, var(--st-accent) 14%, transparent);
+  --st-nav-bg: #ffffff;
+  --st-nav-border: #e6e6ec;
+  --st-dot-bg: color-mix(in srgb, #17171c 22%, transparent);
+}
+
+/* Принудительная тёмная тема */
+.st-block[data-theme='dark'] {
+  --st-bg: #14141a;
+  --st-fg: #ffffff;
+  --st-muted: #b9b9c6;
+  --st-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --st-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
+  --st-card-bg: #1c1c24;
+  --st-border: #2a2a34;
+  --st-num-bg: color-mix(in srgb, var(--st-accent) 18%, transparent);
+  --st-nav-bg: rgba(255, 255, 255, 0.08);
+  --st-nav-border: rgba(255, 255, 255, 0.16);
+  --st-dot-bg: rgba(255, 255, 255, 0.24);
+}
+
 /* Вертикальные отступы */
 .st-block[data-spacing='compact'] {
   --st-pad-top: 52px;

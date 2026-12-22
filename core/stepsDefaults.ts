@@ -53,6 +53,7 @@ export const createNewStepsItem = (index?: number): StepsItem => ({
 export const createSteps = (): StepsBlock => ({
   id: crypto.randomUUID(),
   type: 'steps',
+  theme: 'dark',
   layout: 'timeline',
   columns: 3,
   spacing: 'normal',

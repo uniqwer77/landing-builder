@@ -42,7 +42,7 @@ export const createPlatform = (): PlatformBlock => ({
   id: crypto.randomUUID(),
   type: 'platform',
   layout: 'split',
-  theme: 'auto',
+  theme: 'dark',
   spacing: 'normal',
   contentWidth: 'normal',
   accentColor: '',

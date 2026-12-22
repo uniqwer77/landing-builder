@@ -50,6 +50,7 @@ import type {
   StepsItem,
   TeachersBlock,
   TeachersItem,
+  Theme,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -111,6 +112,7 @@ interface BuilderState {
   setSiteStyleOpen: (open: boolean) => void;
   toggleSiteStyleOpen: () => void;
   updateSiteStyle: (patch: Partial<SiteStyle>, coalesceKey?: string) => void;
+  applyGlobalTheme: (theme: Theme) => void;
   loadLanding: (blocks: LandingBlock[], siteStyle?: SiteStyle) => void;
   undo: () => void;
   redo: () => void;
@@ -220,6 +222,7 @@ const sameOffset = (a?: Offset, b?: Offset) => (a?.x ?? 0) === (b?.x ?? 0) && (a
 const sameSize = (a?: Size, b?: Size) => a?.width === b?.width && a?.height === b?.height;
 
 const sameSiteStyle = (a: SiteStyle, b: SiteStyle) =>
+  a.theme === b.theme &&
   a.accentColor === b.accentColor &&
   a.textColor === b.textColor &&
   a.backgroundColor === b.backgroundColor &&
@@ -320,11 +323,42 @@ export const useBuilderStore = create<BuilderState>()(
               }
             }
             const nextStyle = sanitizeSiteStyle(merged, s.siteStyle);
-            if (sameSiteStyle(s.siteStyle, nextStyle)) return s;
-            return commit(s, { siteStyle: nextStyle }, {}, coalesceKey);
+            const syncBlocksTheme =
+              patch.theme !== undefined && nextStyle.theme !== s.siteStyle.theme;
+            const nextBlocks: LandingBlock[] = syncBlocksTheme
+              ? s.blocks.map((block) =>
+                  block.theme === nextStyle.theme ? block : { ...block, theme: nextStyle.theme },
+                )
+              : s.blocks;
+            const blocksChanged =
+              syncBlocksTheme && nextBlocks.some((b, i) => b !== s.blocks[i]);
+            if (sameSiteStyle(s.siteStyle, nextStyle) && !blocksChanged) return s;
+            return commit(s, { blocks: nextBlocks, siteStyle: nextStyle }, {}, coalesceKey);
           },
           undefined,
           { type: 'updateSiteStyle', patch },
+        ),
+
+      applyGlobalTheme: (theme) =>
+        set(
+          (s) => {
+            const stylePatch: Partial<SiteStyle> =
+              theme === 'light'
+                ? { theme, backgroundColor: '#F6F6F9', textColor: getDefaultTextColor('#F6F6F9') }
+                : theme === 'dark'
+                  ? { theme, backgroundColor: '#141418', textColor: getDefaultTextColor('#141418') }
+                  : { theme };
+
+            const nextStyle = sanitizeSiteStyle({ ...s.siteStyle, ...stylePatch }, s.siteStyle);
+            const nextBlocks: LandingBlock[] = s.blocks.map((block) =>
+              block.theme === theme ? block : { ...block, theme },
+            );
+            const blocksChanged = nextBlocks.some((b, i) => b !== s.blocks[i]);
+            if (sameSiteStyle(s.siteStyle, nextStyle) && !blocksChanged) return s;
+            return commit(s, { blocks: nextBlocks, siteStyle: nextStyle });
+          },
+          undefined,
+          { type: 'applyGlobalTheme', theme },
         ),
 
       loadLanding: (blocks, siteStyle) => {
@@ -383,7 +417,7 @@ export const useBuilderStore = create<BuilderState>()(
       addBlock: (type, index) =>
         set(
           (s) => {
-            const block = createBlock(type);
+            const block = createBlock(type, s.siteStyle.theme);
             const at = Math.min(index ?? s.blocks.length, s.blocks.length);
             const next = [...s.blocks.slice(0, at), block, ...s.blocks.slice(at)];
             return {

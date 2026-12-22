@@ -581,6 +581,7 @@ export function CourseGridSettingsPanel({ block }: Props) {
             options={[
               { value: 'auto', label: 'Стиль сайта' },
               { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
             ]}
             onChange={(theme) => updateBlock(block.id, { theme })}
           />

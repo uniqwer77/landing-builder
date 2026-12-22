@@ -80,6 +80,11 @@
   color: #fff;
 }
 
+.bgSection {
+  padding: 16px 20px;
+  border-top: 1px solid #ecebf3;
+}
+
 .topSwitchWrap {
   margin-top: -14px;
   margin-bottom: 12px;

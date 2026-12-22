@@ -5,6 +5,11 @@
   width: 320px;
 }
 
+.bgSection {
+  padding: 16px 20px;
+  border-top: 1px solid #ecebf3;
+}
+
 .header {
   display: flex;
   gap: 10px;

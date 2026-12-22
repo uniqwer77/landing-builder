@@ -33,7 +33,7 @@ export const createFeatures = (): FeaturesBlock => ({
   id: crypto.randomUUID(),
   type: 'features',
   layout: 'cards4',
-  theme: 'auto',
+  theme: 'dark',
   spacing: 'normal',
   contentWidth: 'normal',
   content: {

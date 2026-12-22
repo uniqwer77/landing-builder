@@ -11,6 +11,12 @@
 
   --stats-accent: var(--site-accent, #7c3aed);
   --stats-accent-fg: var(--site-accent-contrast, #ffffff);
+
+  /* По умолчанию (data-theme='auto'): следует глобальному стилю сайта */
+  --stats-bg: var(--site-bg, #141418);
+  --stats-title-fg: var(--site-page-fg, #ffffff);
+  --stats-num-fg: var(--site-page-accent, var(--stats-accent));
+  --stats-muted-fg: var(--site-page-muted, #c8c6d2);
 }
 
 /* Темы (вариации блока) */

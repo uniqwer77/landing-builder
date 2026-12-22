@@ -18,15 +18,17 @@ import {
   COURSE_GRID_PRESETS,
   findCourseGridPreset,
 } from '../blocks/courseGrid/presets';
-import { COVER_PRESETS, findPreset } from '../blocks/cover/presets';
+import { COVER_PRESETS, findPreset, getCoverPresetLabel } from '../blocks/cover/presets';
 import {
   buildCtaPresetPatch,
   CTA_PRESETS,
   findCtaPreset,
+  getCtaPresetLabel,
 } from '../blocks/cta/presets';
 import {
   buildLeadFormPresetPatch,
   findLeadFormPreset,
+  getLeadFormPresetLabel,
   LEAD_FORM_PRESETS,
 } from '../blocks/leadForm/presets';
 import {
@@ -38,11 +40,13 @@ import {
 import {
   buildPricingPresetPatch,
   findPricingPreset,
+  getPricingPresetLabel,
   PRICING_PRESETS,
 } from '../blocks/pricing/presets';
 import {
   buildStatsPresetPatch,
   findStatsPreset,
+  getStatsPresetLabel,
   STATS_PRESETS,
 } from '../blocks/stats/presets';
 import {
@@ -90,11 +94,11 @@ export function BlockToolbar({ block, index, total }: Props) {
 
   const currentLabel =
     block.type === 'leadForm'
-      ? findLeadFormPreset(block).label
+      ? getLeadFormPresetLabel(block)
       : block.type === 'pricing'
-        ? findPricingPreset(block).label
+        ? getPricingPresetLabel(block)
         : block.type === 'cta'
-          ? findCtaPreset(block).label
+          ? getCtaPresetLabel(block)
           : block.type === 'carousel'
             ? findCarouselPreset(block).label
             : block.type === 'grid'
@@ -102,7 +106,7 @@ export function BlockToolbar({ block, index, total }: Props) {
               : block.type === 'platform'
                 ? getPlatformPresetLabel(block)
                 : block.type === 'stats'
-                  ? findStatsPreset(block).label
+                  ? getStatsPresetLabel(block)
                   : block.type === 'merits'
                     ? findMeritsPreset(block).label
                     : block.type === 'steps'
@@ -113,22 +117,23 @@ export function BlockToolbar({ block, index, total }: Props) {
                           ? findHeadingPreset(block).label
                           : block.type === 'features'
                             ? getFeaturesPresetLabel(block)
-                            : findPreset(block).label;
+                            : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
       const current = findLeadFormPreset(block);
-      const next =
-        LEAD_FORM_PRESETS[(LEAD_FORM_PRESETS.indexOf(current) + 1) % LEAD_FORM_PRESETS.length];
+      const currentIdx = current ? LEAD_FORM_PRESETS.indexOf(current) : -1;
+      const next = LEAD_FORM_PRESETS[(currentIdx + 1) % LEAD_FORM_PRESETS.length];
       updateBlock(block.id, buildLeadFormPresetPatch(block, next));
     } else if (block.type === 'pricing') {
       const current = findPricingPreset(block);
-      const next =
-        PRICING_PRESETS[(PRICING_PRESETS.indexOf(current) + 1) % PRICING_PRESETS.length];
+      const currentIdx = current ? PRICING_PRESETS.indexOf(current) : -1;
+      const next = PRICING_PRESETS[(currentIdx + 1) % PRICING_PRESETS.length];
       updateBlock(block.id, buildPricingPresetPatch(next));
     } else if (block.type === 'cta') {
       const current = findCtaPreset(block);
-      const next = CTA_PRESETS[(CTA_PRESETS.indexOf(current) + 1) % CTA_PRESETS.length];
+      const currentIdx = current ? CTA_PRESETS.indexOf(current) : -1;
+      const next = CTA_PRESETS[(currentIdx + 1) % CTA_PRESETS.length];
       updateBlock(block.id, buildCtaPresetPatch(next));
     } else if (block.type === 'carousel') {
       const current = findCarouselPreset(block);
@@ -149,7 +154,8 @@ export function BlockToolbar({ block, index, total }: Props) {
       updateBlock(block.id, buildPlatformPresetPatch(next));
     } else if (block.type === 'stats') {
       const current = findStatsPreset(block);
-      const next = STATS_PRESETS[(STATS_PRESETS.indexOf(current) + 1) % STATS_PRESETS.length];
+      const currentIdx = current ? STATS_PRESETS.indexOf(current) : -1;
+      const next = STATS_PRESETS[(currentIdx + 1) % STATS_PRESETS.length];
       updateBlock(block.id, buildStatsPresetPatch(next));
     } else if (block.type === 'merits') {
       const current = findMeritsPreset(block);
@@ -176,8 +182,8 @@ export function BlockToolbar({ block, index, total }: Props) {
       updateBlock(block.id, buildFeaturesPresetPatch(next));
     } else {
       const current = findPreset(block);
-      const next =
-        COVER_PRESETS[(COVER_PRESETS.indexOf(current) + 1) % COVER_PRESETS.length];
+      const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;
+      const next = COVER_PRESETS[(currentIdx + 1) % COVER_PRESETS.length];
       updateBlock(block.id, { layout: next.layout, theme: next.theme });
     }
   };

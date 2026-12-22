@@ -125,7 +125,7 @@ export function StatsSettingsPanel({ block }: Props) {
             <button
               key={p.id}
               type="button"
-              className={p.id === activePreset.id ? styles.presetOn : undefined}
+              className={p.id === activePreset?.id ? styles.presetOn : undefined}
               onClick={() => updateBlock(block.id, buildStatsPresetPatch(p))}
             >
               <b>{i + 1}</b> {p.label}
@@ -140,15 +140,18 @@ export function StatsSettingsPanel({ block }: Props) {
           <div className={styles.multilineRich}>{richField('subtitle')}</div>
         </Field>
         <Field label="Фон">
-          <Segmented<StatsTheme>
-            value={block.theme}
-            options={[
-              { value: 'accent', label: 'Акцент' },
-              { value: 'dark', label: 'Тёмный' },
-              { value: 'light', label: 'Светлый' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
+          <div className={styles.compactSegmented}>
+            <Segmented<StatsTheme>
+              value={block.theme ?? 'auto'}
+              options={[
+                { value: 'auto', label: 'Сайт' },
+                { value: 'accent', label: 'Акцент' },
+                { value: 'dark', label: 'Тёмный' },
+                { value: 'light', label: 'Светлый' },
+              ]}
+              onChange={(theme) => updateBlock(block.id, { theme })}
+            />
+          </div>
         </Field>
         <Field label="Акцентный цвет">
           <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">

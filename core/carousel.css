@@ -10,11 +10,11 @@
   color: var(--cr-fg);
   font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
 
-  --cr-bg: var(--site-light-bg, var(--site-bg, #f4f3f9));
-  --cr-fg: var(--site-light-fg, #17171c);
-  --cr-sub: var(--site-light-muted, #5a5a66);
-  --cr-accent: var(--site-accent-on-light, var(--site-accent, #7c3aed));
-  --cr-accent-fg: var(--site-accent-on-light-fg, var(--site-accent-contrast, #ffffff));
+  --cr-bg: var(--site-bg, #f6f6f9);
+  --cr-fg: var(--site-page-fg, #17171c);
+  --cr-sub: var(--site-page-muted, #5a5a66);
+  --cr-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --cr-accent-fg: var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff));
   --cr-card-radius: calc(var(--site-radius, 14px) * 22 / 14);
   --cr-btn-radius: var(--site-radius, 14px);
   --cr-card-w: 360px;
@@ -23,13 +23,22 @@
   --cr-pad: 78px;
 }
 
-/* Принудительная светлая тема (независимо от глобального фона сайта) */
+/* Принудительная светлая тема (как у блока «Этапы обучения») */
 .cr-block[data-theme='light'] {
-  --cr-bg: #f4f3f9;
+  --cr-bg: #f6f6f9;
   --cr-fg: #17171c;
   --cr-sub: #5a5a66;
   --cr-accent: var(--site-accent, #7c3aed);
   --cr-accent-fg: var(--site-accent-contrast, #ffffff);
+}
+
+/* Принудительная тёмная тема */
+.cr-block[data-theme='dark'] {
+  --cr-bg: #14141a;
+  --cr-fg: #ffffff;
+  --cr-sub: #b9b9c6;
+  --cr-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --cr-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
 }
 
 /* Вертикальные отступы */

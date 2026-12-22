@@ -29,6 +29,7 @@ import type {
   StepsItem,
   StepsLayout,
   StepsTextId,
+  Theme,
 } from '../../../../../core/types';
 import { RichField } from '../../editor/RichField';
 import { useBuilderStore } from '../../store/builderStore';
@@ -337,6 +338,20 @@ export function StepsSettingsPanel({ block }: Props) {
           ))}
         </div>
       </Section>
+
+      <section className={styles.bgSection}>
+        <Field label="Фон">
+          <Segmented<Theme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+      </section>
 
       <Section title="Вид блока">
         <div className={styles.layoutGrid} role="radiogroup" aria-label="Вид блока">

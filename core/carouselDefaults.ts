@@ -240,7 +240,7 @@ export const createNewCarouselCourse = (): CarouselCourse => ({
 export const createCarousel = (): CarouselBlock => ({
   id: crypto.randomUUID(),
   type: 'carousel',
-  theme: 'auto',
+  theme: 'dark',
   spacing: 'normal',
   accentColor: '',
   autoplay: false,

@@ -125,8 +125,9 @@ export function HeadingSettingsPanel({ block }: Props) {
         </Field>
         <Field label="Тема">
           <Segmented<Theme>
-            value={block.theme}
+            value={block.theme ?? 'auto'}
             options={[
+              { value: 'auto', label: 'Стиль сайта' },
               { value: 'light', label: 'Светлая' },
               { value: 'dark', label: 'Тёмная' },
             ]}

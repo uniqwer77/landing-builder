@@ -91,7 +91,7 @@ export function CtaSettingsPanel({ block }: Props) {
             <button
               key={p.id}
               type="button"
-              className={p.id === activePreset.id ? styles.presetOn : undefined}
+              className={p.id === activePreset?.id ? styles.presetOn : undefined}
               onClick={() => updateBlock(block.id, buildCtaPresetPatch(p))}
             >
               <b>{i + 1}</b> {p.label}
@@ -172,15 +172,18 @@ export function CtaSettingsPanel({ block }: Props) {
           )}
         </Field>
         <Field label="Фон">
-          <Segmented<CtaTheme>
-            value={block.theme}
-            options={[
-              { value: 'accent', label: 'Акцент' },
-              { value: 'dark', label: 'Тёмный' },
-              { value: 'light', label: 'Светлый' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
+          <div className={styles.compactSegmented}>
+            <Segmented<CtaTheme>
+              value={block.theme ?? 'auto'}
+              options={[
+                { value: 'auto', label: 'Сайт' },
+                { value: 'accent', label: 'Акцент' },
+                { value: 'dark', label: 'Тёмный' },
+                { value: 'light', label: 'Светлый' },
+              ]}
+              onChange={(theme) => updateBlock(block.id, { theme })}
+            />
+          </div>
         </Field>
       </Section>
 

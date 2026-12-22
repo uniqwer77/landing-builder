@@ -9,5 +9,13 @@ export const COVER_PRESETS: CoverPreset[] = [
   { id: 'light-center', label: 'Светлая по центру', layout: 'center', theme: 'light' },
 ];
 
-export const findPreset = (b: Pick<CoverBlock, 'layout' | 'theme'>) =>
-  COVER_PRESETS.find((p) => p.layout === b.layout && p.theme === b.theme) ?? COVER_PRESETS[0];
+export const findPreset = (
+  b: Pick<CoverBlock, 'layout' | 'theme'>,
+): CoverPreset | undefined =>
+  COVER_PRESETS.find((p) => p.layout === b.layout && p.theme === b.theme);
+
+export function getCoverPresetLabel(b: Pick<CoverBlock, 'layout' | 'theme'>): string {
+  const preset = findPreset(b);
+  if (preset) return preset.label;
+  return b.layout === 'center' ? 'По центру' : 'Обложка';
+}

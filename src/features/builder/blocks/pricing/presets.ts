@@ -38,11 +38,16 @@ export const PRICING_PRESETS: PricingPreset[] = [
 
 export function findPricingPreset(
   b: Pick<PricingBlock, 'theme' | 'showStats'>,
-): PricingPreset {
-  return (
-    PRICING_PRESETS.find((p) => p.theme === b.theme && p.showStats === b.showStats) ??
-    PRICING_PRESETS[0]
-  );
+): PricingPreset | undefined {
+  return PRICING_PRESETS.find((p) => p.theme === b.theme && p.showStats === b.showStats);
+}
+
+export function getPricingPresetLabel(
+  b: Pick<PricingBlock, 'theme' | 'showStats'>,
+): string {
+  const preset = findPricingPreset(b);
+  if (preset) return preset.label;
+  return b.showStats ? 'С метриками' : 'Без метрик';
 }
 
 export function buildPricingPresetPatch(

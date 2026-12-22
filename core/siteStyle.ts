@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { SiteStyle } from './types';
+import type { SiteStyle, Theme } from './types';
 
 export interface SitePalette {
   id: string;
@@ -66,6 +66,7 @@ export const SITE_FONTS = [
 ] as const;
 
 export const DEFAULT_SITE_STYLE: SiteStyle = {
+  theme: 'dark',
   accentColor: '#7C3AED',
   textColor: '#FFFFFF',
   backgroundColor: '#141418',
@@ -120,6 +121,11 @@ export function sanitizeSiteStyle(raw: unknown, fallback: SiteStyle = DEFAULT_SI
   }
   const obj = raw as Record<string, unknown>;
 
+  const theme: Theme =
+    obj.theme === 'auto' || obj.theme === 'light' || obj.theme === 'dark'
+      ? obj.theme
+      : (fallback.theme ?? 'dark');
+
   const accentColor =
     typeof obj.accentColor === 'string' && isValidHexColor(obj.accentColor)
       ? normalizeHexColor(obj.accentColor, fallback.accentColor)
@@ -156,6 +162,7 @@ export function sanitizeSiteStyle(raw: unknown, fallback: SiteStyle = DEFAULT_SI
       : fallback.borderRadius;
 
   return {
+    theme,
     accentColor,
     textColor,
     backgroundColor,

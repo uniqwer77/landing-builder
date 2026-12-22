@@ -20,6 +20,30 @@
   --merits-radius: var(--site-radius, 18px);
 }
 
+/* Принудительная светлая тема (по аналогии с «Числа / достижения») */
+.merits-block[data-theme='light'] {
+  --merits-bg: #f6f6f9;
+  --merits-fg: #17171c;
+  --merits-muted: #5a5a66;
+  --merits-accent: var(--site-accent, #7c3aed);
+  --merits-accent-fg: var(--site-accent-contrast, #ffffff);
+  --merits-surface: color-mix(in srgb, #17171c 6%, #f6f6f9);
+  --merits-card-bg: #ffffff;
+  --merits-border: #e6e6ec;
+}
+
+/* Принудительная тёмная тема */
+.merits-block[data-theme='dark'] {
+  --merits-bg: #14141a;
+  --merits-fg: #ffffff;
+  --merits-muted: #b9b9c6;
+  --merits-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --merits-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
+  --merits-surface: rgba(255, 255, 255, 0.06);
+  --merits-card-bg: #1c1c24;
+  --merits-border: #2a2a34;
+}
+
 /* Вертикальные отступы */
 .merits-block[data-spacing='compact'] {
   --merits-pad-top: 52px;

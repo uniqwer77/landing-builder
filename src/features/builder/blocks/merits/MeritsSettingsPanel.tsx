@@ -30,6 +30,7 @@ import type {
   MeritsTextId,
   MeritsTitlePosition,
   Spacing,
+  Theme,
 } from '../../../../../core/types';
 import { RichField } from '../../editor/RichField';
 import { useBuilderStore } from '../../store/builderStore';
@@ -276,6 +277,20 @@ export function MeritsSettingsPanel({ block }: Props) {
           ))}
         </div>
       </Section>
+
+      <section className={styles.bgSection}>
+        <Field label="Фон">
+          <Segmented<Theme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+      </section>
 
       <Section title="Секция">
         <Field

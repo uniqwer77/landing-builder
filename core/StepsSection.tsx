@@ -323,6 +323,7 @@ export function StepsSection({
       style={sectionStyle}
       data-block-id={block.id}
       data-block-type="steps"
+      data-theme={block.theme ?? 'auto'}
       data-layout={block.layout}
       data-spacing={block.spacing}
       data-width={block.contentWidth}

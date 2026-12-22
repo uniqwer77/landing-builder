@@ -24,14 +24,14 @@
   --ft-max: 888px;
 }
 
-/* Принудительная светлая тема (независимо от глобального фона сайта) */
+/* Принудительная светлая тема (как у блока «Этапы обучения») */
 .ft-block[data-theme='light'] {
-  --ft-bg: #ffffff;
+  --ft-bg: #f6f6f9;
   --ft-fg: #17171c;
   --ft-muted: #5a5a66;
   --ft-accent: var(--site-accent, #7c3aed);
   --ft-card-bg: #ffffff;
-  --ft-border: #ececf1;
+  --ft-border: #e6e6ec;
   --ft-icon-bg: color-mix(in srgb, var(--ft-accent) 12%, transparent);
 }
 

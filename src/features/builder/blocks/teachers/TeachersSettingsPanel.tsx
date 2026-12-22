@@ -23,6 +23,7 @@ import type {
   TeachersItem,
   TeachersLayout,
   TeachersTextId,
+  Theme,
 } from '../../../../../core/types';
 import { RichField } from '../../editor/RichField';
 import { useBuilderStore } from '../../store/builderStore';
@@ -344,6 +345,20 @@ export function TeachersSettingsPanel({ block }: Props) {
           ))}
         </div>
       </Section>
+
+      <section className={styles.plainSection}>
+        <Field label="Фон">
+          <Segmented<Theme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+      </section>
 
       <section className={styles.plainSection}>
         <Field label="Вид">

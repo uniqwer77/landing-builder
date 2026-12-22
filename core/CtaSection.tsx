@@ -120,7 +120,7 @@ export function CtaSection({
       data-block-id={block.id}
       data-block-type="cta"
       data-layout={block.layout}
-      data-theme={block.theme}
+      data-theme={block.theme ?? 'auto'}
       data-spacing={block.spacing}
       data-width={block.contentWidth}
       data-hidden={block.hidden ? 'true' : undefined}

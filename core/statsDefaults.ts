@@ -52,7 +52,7 @@ export const createNewStatsMetric = (): StatsMetric => ({
 export const createStats = (): StatsBlock => ({
   id: crypto.randomUUID(),
   type: 'stats',
-  theme: 'accent',
+  theme: 'dark',
   spacing: 'normal',
   contentWidth: 'normal',
   accentColor: '',
