@@ -1,5 +1,6 @@
 import { useBuilderStore } from '../store/builderStore';
 import { CarouselSettingsPanel } from './carousel/CarouselSettingsPanel';
+import { ContactsSettingsPanel } from './contacts/ContactsSettingsPanel';
 import { CourseGridSettingsPanel } from './courseGrid/CourseGridSettingsPanel';
 import { CoursesSettingsPanel } from './courses/CoursesSettingsPanel';
 import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
@@ -59,6 +60,8 @@ export function BlockSettingsPanel() {
       return <ReviewsSettingsPanel key={block.id} block={block} />;
     case 'locations':
       return <LocationsSettingsPanel key={block.id} block={block} />;
+    case 'contacts':
+      return <ContactsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

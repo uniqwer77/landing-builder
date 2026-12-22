@@ -75,6 +75,10 @@ export type LocationsTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type LocationsElementId = 'eyebrow' | 'title' | 'subtitle' | 'content';
 
+export type ContactsTextId = 'eyebrow' | 'title' | 'subtitle' | 'brandName' | 'brandTagline';
+
+export type ContactsElementId = 'eyebrow' | 'title' | 'subtitle' | 'content';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -91,7 +95,8 @@ export type AnyTextId =
   | FeaturesTextId
   | CoursesTextId
   | ReviewsTextId
-  | LocationsTextId;
+  | LocationsTextId
+  | ContactsTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -108,7 +113,8 @@ export type AnyElementId =
   | FeaturesElementId
   | CoursesElementId
   | ReviewsElementId
-  | LocationsElementId;
+  | LocationsElementId
+  | ContactsElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -243,6 +249,32 @@ export interface LocationsItem {
   address: string;
   phone: string;
   hours: string;
+}
+
+export type ContactsLayout = 'cards' | 'bar' | 'inline' | 'buttons';
+export type ContactsColumns = 2 | 3 | 4;
+export type ContactsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+export type ContactChannelType =
+  | 'phone'
+  | 'telegram'
+  | 'max'
+  | 'whatsapp'
+  | 'vk'
+  | 'email'
+  | 'website';
+
+export interface ContactsItem {
+  id: string;
+  channel: ContactChannelType;
+  label: string;
+  value: string;
+  href: string;
+}
+
+export interface ContactsNavLink {
+  id: string;
+  label: string;
+  href: string;
 }
 
 export interface TeachersItem {
@@ -628,6 +660,24 @@ export interface LocationsBlock {
   hidden: boolean;
 }
 
+export interface ContactsBlock {
+  id: string;
+  type: 'contacts';
+  layout: ContactsLayout;
+  theme: Theme;
+  columns: ContactsColumns;
+  spacing: Spacing;
+  contentWidth: ContactsContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<ContactsTextId, string>;
+  items: ContactsItem[];
+  navLinks: ContactsNavLink[];
+  offsets: Partial<Record<ContactsElementId, Offset>>;
+  sizes: Partial<Record<ContactsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -644,4 +694,5 @@ export type LandingBlock =
   | FeaturesBlock
   | CoursesBlock
   | ReviewsBlock
-  | LocationsBlock;
+  | LocationsBlock
+  | ContactsBlock;

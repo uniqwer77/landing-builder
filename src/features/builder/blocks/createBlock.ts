@@ -1,4 +1,5 @@
 import { createCarousel } from '../../../../core/carouselDefaults';
+import { createContacts } from '../../../../core/contactsDefaults';
 import { createCourseGrid } from '../../../../core/courseGridDefaults';
 import { createCourses } from '../../../../core/coursesDefaults';
 import { createCover } from '../../../../core/coverDefaults';
@@ -49,6 +50,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createReviews();
     case 'locations':
       return createLocations();
+    case 'contacts':
+      return createContacts();
     case 'cover':
     default:
       return createCover();

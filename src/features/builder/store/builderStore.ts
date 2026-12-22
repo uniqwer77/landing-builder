@@ -21,6 +21,8 @@ import type {
   CarouselCourse,
   CarouselCourseStat,
   CarouselCourseTariff,
+  ContactsBlock,
+  ContactsItem,
   CourseGridBlock,
   CourseGridCard,
   CoursesBlock,
@@ -91,7 +93,8 @@ export type BlockPatch =
   | Partial<Omit<FeaturesBlock, 'id' | 'type'>>
   | Partial<Omit<CoursesBlock, 'id' | 'type'>>
   | Partial<Omit<ReviewsBlock, 'id' | 'type'>>
-  | Partial<Omit<LocationsBlock, 'id' | 'type'>>;
+  | Partial<Omit<LocationsBlock, 'id' | 'type'>>
+  | Partial<Omit<ContactsBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -231,6 +234,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<LocationsItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateContactsItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<ContactsItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1040,6 +1049,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateLocationsItem', id, itemId, patch },
+        ),
+
+      updateContactsItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'contacts') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'contacts' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateContactsItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

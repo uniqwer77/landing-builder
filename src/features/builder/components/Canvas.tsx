@@ -3,6 +3,7 @@ import { cx } from '../../../../core/cx';
 import { buildSiteStyleVars } from '../../../../core/siteStyle';
 import type { LandingBlock } from '../../../../core/types';
 import { CarouselBlockView } from '../blocks/carousel/CarouselBlockView';
+import { ContactsBlockView } from '../blocks/contacts/ContactsBlockView';
 import { CourseGridBlockView } from '../blocks/courseGrid/CourseGridBlockView';
 import { CoursesBlockView } from '../blocks/courses/CoursesBlockView';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
@@ -75,6 +76,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <ReviewsBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'locations' ? (
             <LocationsBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'contacts' ? (
+            <ContactsBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

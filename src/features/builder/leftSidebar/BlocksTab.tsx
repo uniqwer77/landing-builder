@@ -22,6 +22,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'courses',
   'reviews',
   'locations',
+  'contacts',
 ]);
 
 export function BlocksTab() {

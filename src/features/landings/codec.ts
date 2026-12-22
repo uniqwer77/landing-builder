@@ -1,4 +1,5 @@
 import { clampCarouselSpeed, createCarousel, createDefaultCourseStats, createDefaultCourseTariffs } from '../../../core/carouselDefaults';
+import { createContacts } from '../../../core/contactsDefaults';
 import { createCourseGrid } from '../../../core/courseGridDefaults';
 import { createCourses } from '../../../core/coursesDefaults';
 import { createCover } from '../../../core/coverDefaults';
@@ -8,6 +9,8 @@ import { createHeading } from '../../../core/headingDefaults';
 import {
   sanitizeCarouselOffsetMap,
   sanitizeCarouselSizeMap,
+  sanitizeContactsOffsetMap,
+  sanitizeContactsSizeMap,
   sanitizeCourseGridOffsetMap,
   sanitizeCourseGridSizeMap,
   sanitizeCoursesOffsetMap,
@@ -51,6 +54,14 @@ import type {
   CarouselCourseTariff,
   CarouselTextId,
   CarouselTheme,
+  ContactChannelType,
+  ContactsBlock,
+  ContactsColumns,
+  ContactsContentWidth,
+  ContactsItem,
+  ContactsLayout,
+  ContactsNavLink,
+  ContactsTextId,
   CourseGridBlock,
   CourseGridCard,
   CourseGridColumns,
@@ -189,6 +200,25 @@ const REVIEWS_TEXT_KEYS: ReviewsTextId[] = ['eyebrow', 'title', 'subtitle'];
 const VALID_LOCATIONS_LAYOUTS: LocationsLayout[] = ['right', 'left', 'top', 'cards', 'overlay'];
 const VALID_LOCATIONS_WIDTHS: LocationsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const LOCATIONS_TEXT_KEYS: LocationsTextId[] = ['eyebrow', 'title', 'subtitle'];
+const VALID_CONTACTS_LAYOUTS: ContactsLayout[] = ['cards', 'bar', 'inline', 'buttons'];
+const VALID_CONTACTS_COLUMNS: ContactsColumns[] = [2, 3, 4];
+const VALID_CONTACTS_WIDTHS: ContactsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const VALID_CONTACT_CHANNELS: ContactChannelType[] = [
+  'phone',
+  'telegram',
+  'max',
+  'whatsapp',
+  'vk',
+  'email',
+  'website',
+];
+const CONTACTS_TEXT_KEYS: ContactsTextId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'brandName',
+  'brandTagline',
+];
 
 const TEXT_KEYS: TextId[] = [
   'eyebrow',
@@ -348,6 +378,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   courses: 'promo',
   reviews: 'promo',
   locations: 'promo',
+  contacts: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1576,6 +1607,103 @@ function sanitizeLocationsBlock(candidate: Record<string, unknown>): LocationsBl
   };
 }
 
+function sanitizeContactsItems(raw: unknown, fallback: ContactsItem[]): ContactsItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: ContactsItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const channel: ContactChannelType = VALID_CONTACT_CHANNELS.includes(
+      obj.channel as ContactChannelType,
+    )
+      ? (obj.channel as ContactChannelType)
+      : 'telegram';
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `cnt-${crypto.randomUUID().slice(0, 8)}`,
+      channel,
+      label: typeof obj.label === 'string' ? obj.label : '',
+      value: typeof obj.value === 'string' ? obj.value : '',
+      href: typeof obj.href === 'string' ? obj.href : '#',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeContactsNavLinks(
+  raw: unknown,
+  fallback: ContactsNavLink[],
+): ContactsNavLink[] {
+  if (!Array.isArray(raw)) return fallback;
+  const sanitized: ContactsNavLink[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `cnav-${crypto.randomUUID().slice(0, 8)}`,
+      label: typeof obj.label === 'string' ? obj.label : 'Ссылка',
+      href: typeof obj.href === 'string' ? obj.href : '#',
+    });
+  }
+
+  return sanitized;
+}
+
+function sanitizeContactsBlock(candidate: Record<string, unknown>): ContactsBlock {
+  const fallback = createContacts();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of CONTACTS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'contacts',
+    layout: VALID_CONTACTS_LAYOUTS.includes(candidate.layout as ContactsLayout)
+      ? (candidate.layout as ContactsLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    columns: VALID_CONTACTS_COLUMNS.includes(candidate.columns as ContactsColumns)
+      ? (candidate.columns as ContactsColumns)
+      : fallback.columns,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_CONTACTS_WIDTHS.includes(candidate.contentWidth as ContactsContentWidth)
+      ? (candidate.contentWidth as ContactsContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    items: sanitizeContactsItems(candidate.items, fallback.items),
+    navLinks: sanitizeContactsNavLinks(candidate.navLinks, fallback.navLinks),
+    offsets: sanitizeContactsOffsetMap(candidate.offsets),
+    sizes: sanitizeContactsSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1623,6 +1751,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'locations') {
     return sanitizeLocationsBlock(candidate);
+  }
+  if (candidate.type === 'contacts') {
+    return sanitizeContactsBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1708,6 +1839,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'courses' ||
       obj.type === 'reviews' ||
       obj.type === 'locations' ||
+      obj.type === 'contacts' ||
       obj.content)
   ) {
     return {

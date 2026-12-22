@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CarouselSection } from '../../../../core/CarouselSection';
+import { ContactsSection } from '../../../../core/ContactsSection';
 import { CourseGridSection } from '../../../../core/CourseGridSection';
 import { CoursesSection } from '../../../../core/CoursesSection';
 import { CoverSection } from '../../../../core/CoverSection';
@@ -38,6 +39,7 @@ import featuresCss from '../../../../core/features.css?inline';
 import coursesCss from '../../../../core/courses.css?inline';
 import reviewsCss from '../../../../core/reviews.css?inline';
 import locationsCss from '../../../../core/locations.css?inline';
+import contactsCss from '../../../../core/contacts.css?inline';
 import { LOCATIONS_INLINE_SCRIPT } from '../../../../core/locationsRuntime';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
@@ -120,6 +122,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <ReviewsSection key={block.id} block={block} />
               ) : block.type === 'locations' ? (
                 <LocationsSection key={block.id} block={block} />
+              ) : block.type === 'contacts' ? (
+                <ContactsSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -224,6 +228,7 @@ ${featuresCss}
 ${coursesCss}
 ${reviewsCss}
 ${locationsCss}
+${contactsCss}
     </style>
   </head>
   <body>

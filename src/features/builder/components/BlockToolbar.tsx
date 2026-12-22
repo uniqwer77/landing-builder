@@ -93,6 +93,12 @@ import {
   getLocationsPresetLabel,
   LOCATIONS_PRESETS,
 } from '../blocks/locations/presets';
+import {
+  buildContactsPresetPatch,
+  findContactsPreset,
+  getContactsPresetLabel,
+  CONTACTS_PRESETS,
+} from '../blocks/contacts/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -141,7 +147,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                 ? getReviewsPresetLabel(block)
                                 : block.type === 'locations'
                                   ? getLocationsPresetLabel(block)
-                                  : getCoverPresetLabel(block);
+                                  : block.type === 'contacts'
+                                    ? getContactsPresetLabel(block)
+                                    : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -219,6 +227,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? LOCATIONS_PRESETS.indexOf(current) : -1;
       const next = LOCATIONS_PRESETS[(currentIdx + 1) % LOCATIONS_PRESETS.length];
       updateBlock(block.id, buildLocationsPresetPatch(next));
+    } else if (block.type === 'contacts') {
+      const current = findContactsPreset(block);
+      const currentIdx = current ? CONTACTS_PRESETS.indexOf(current) : -1;
+      const next = CONTACTS_PRESETS[(currentIdx + 1) % CONTACTS_PRESETS.length];
+      updateBlock(block.id, buildContactsPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;
