@@ -7,6 +7,7 @@ import { CoverSection } from '../../../../core/CoverSection';
 import { CtaSection } from '../../../../core/CtaSection';
 import { FaqSection } from '../../../../core/FaqSection';
 import { FeaturesSection } from '../../../../core/FeaturesSection';
+import { GallerySection } from '../../../../core/GallerySection';
 import { HeadingSection } from '../../../../core/HeadingSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
 import { LocationsSection } from '../../../../core/LocationsSection';
@@ -48,6 +49,8 @@ import { FAQ_INLINE_SCRIPT } from '../../../../core/faqRuntime';
 import menuCss from '../../../../core/menu.css?inline';
 import { MENU_INLINE_SCRIPT } from '../../../../core/menuRuntime';
 import textColsCss from '../../../../core/textCols.css?inline';
+import galleryCss from '../../../../core/gallery.css?inline';
+import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import { LOCATIONS_INLINE_SCRIPT } from '../../../../core/locationsRuntime';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
@@ -138,6 +141,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <MenuSection key={block.id} block={block} />
               ) : block.type === 'textCols' ? (
                 <TextColsSection key={block.id} block={block} />
+              ) : block.type === 'gallery' ? (
+                <GallerySection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -246,6 +251,7 @@ ${contactsCss}
 ${faqCss}
 ${menuCss}
 ${textColsCss}
+${galleryCss}
     </style>
   </head>
   <body>
@@ -299,6 +305,7 @@ ${textColsCss}
       ${LOCATIONS_INLINE_SCRIPT}
       ${FAQ_INLINE_SCRIPT}
       ${MENU_INLINE_SCRIPT}
+      ${GALLERY_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

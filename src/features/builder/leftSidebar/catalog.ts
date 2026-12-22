@@ -3,7 +3,7 @@ import { AppWindow, Award, BarChart2, BarChart3, Columns3, Zap, GraduationCap, G
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'gallery';
 
 export interface CatalogItem {
   type: BlockType;
@@ -37,6 +37,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'media',      title: 'Видео и фото',     hint: 'Ролик + галерея с занятий',         icon: Play,              category: 'Контент' },
   { type: 'menu',       title: 'Меню / шапка',     hint: 'Логотип · навигация · телефон · кнопка', icon: Menu,         category: 'Ещё блоки' },
   { type: 'textCols',   title: 'Текст в колонках', hint: 'Колонки · нумерованные · цитата',   icon: Columns3,          category: 'Ещё блоки' },
+  { type: 'gallery',    title: 'Галерея',          hint: 'Сетка · мозаика · слайдер',         icon: Image,             category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

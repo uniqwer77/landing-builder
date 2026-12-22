@@ -91,6 +91,10 @@ export type TextColsTextId = 'title' | 'subtitle' | 'quote' | 'authorName' | 'au
 
 export type TextColsElementId = 'title' | 'subtitle' | 'grid' | 'quoteCard';
 
+export type GalleryTextId = 'title' | 'subtitle';
+
+export type GalleryElementId = 'title' | 'subtitle' | 'gallery';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -111,7 +115,8 @@ export type AnyTextId =
   | ContactsTextId
   | FaqTextId
   | MenuTextId
-  | TextColsTextId;
+  | TextColsTextId
+  | GalleryTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -132,7 +137,8 @@ export type AnyElementId =
   | ContactsElementId
   | FaqElementId
   | MenuElementId
-  | TextColsElementId;
+  | TextColsElementId
+  | GalleryElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -322,6 +328,17 @@ export interface TextColsItem {
   id: string;
   title: string;
   text: string;
+}
+
+export type GalleryLayout = 'grid' | 'slider' | 'masonry';
+export type GalleryColumns = 2 | 3 | 4 | 5;
+export type GalleryAspect = '1:1' | '4:3' | '3:2' | '16:9';
+export type GalleryContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface GalleryItem {
+  id: string;
+  caption: string;
+  image: string;
 }
 
 export interface TeachersItem {
@@ -773,6 +790,23 @@ export interface TextColsBlock {
   hidden: boolean;
 }
 
+export interface GalleryBlock {
+  id: string;
+  type: 'gallery';
+  layout: GalleryLayout;
+  columns: GalleryColumns;
+  aspect: GalleryAspect;
+  gap: number;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: GalleryContentWidth;
+  content: Record<GalleryTextId, string>;
+  items: GalleryItem[];
+  offsets: Partial<Record<GalleryElementId, Offset>>;
+  sizes: Partial<Record<GalleryElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -793,4 +827,5 @@ export type LandingBlock =
   | ContactsBlock
   | FaqBlock
   | MenuBlock
-  | TextColsBlock;
+  | TextColsBlock
+  | GalleryBlock;

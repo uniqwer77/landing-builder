@@ -8,6 +8,7 @@ import styles from './cover/CoverSettings.module.css';
 import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
 import { FaqSettingsPanel } from './faq/FaqSettingsPanel';
 import { FeaturesSettingsPanel } from './features/FeaturesSettingsPanel';
+import { GallerySettingsPanel } from './gallery/GallerySettingsPanel';
 import { HeadingSettingsPanel } from './heading/HeadingSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
 import { LocationsSettingsPanel } from './locations/LocationsSettingsPanel';
@@ -71,6 +72,8 @@ export function BlockSettingsPanel() {
       return <MenuSettingsPanel key={block.id} block={block} />;
     case 'textCols':
       return <TextColsSettingsPanel key={block.id} block={block} />;
+    case 'gallery':
+      return <GallerySettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

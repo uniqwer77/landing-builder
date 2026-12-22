@@ -6,6 +6,7 @@ import { createCover } from '../../../../core/coverDefaults';
 import { createCta } from '../../../../core/ctaDefaults';
 import { createFaq } from '../../../../core/faqDefaults';
 import { createFeatures } from '../../../../core/featuresDefaults';
+import { createGallery } from '../../../../core/galleryDefaults';
 import { createHeading } from '../../../../core/headingDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
 import { createLocations } from '../../../../core/locationsDefaults';
@@ -61,6 +62,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createMenu();
     case 'textCols':
       return createTextCols();
+    case 'gallery':
+      return createGallery();
     case 'cover':
     default:
       return createCover();

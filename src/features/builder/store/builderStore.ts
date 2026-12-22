@@ -35,6 +35,8 @@ import type {
   FaqItem,
   FeaturesBlock,
   FeaturesItem,
+  GalleryBlock,
+  GalleryItem,
   HeadingBlock,
   LandingBlock,
   LeadFormBlock,
@@ -103,7 +105,8 @@ export type BlockPatch =
   | Partial<Omit<ContactsBlock, 'id' | 'type'>>
   | Partial<Omit<FaqBlock, 'id' | 'type'>>
   | Partial<Omit<MenuBlock, 'id' | 'type'>>
-  | Partial<Omit<TextColsBlock, 'id' | 'type'>>;
+  | Partial<Omit<TextColsBlock, 'id' | 'type'>>
+  | Partial<Omit<GalleryBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -267,6 +270,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<TextColsItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateGalleryItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<GalleryItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1192,6 +1201,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateTextColsItem', id, itemId, patch },
+        ),
+
+      updateGalleryItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'gallery') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'gallery' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateGalleryItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

@@ -1,0 +1,481 @@
+/* Стили блока «Галерея». Общие для редактора и опубликованной страницы. */
+
+.gal-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--gal-bg);
+  color: var(--gal-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --gal-bg: var(--site-bg, #ffffff);
+  --gal-fg: var(--site-page-fg, #17171c);
+  --gal-muted: var(--site-page-muted, #5a5a66);
+  --gal-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --gal-ph-bg: color-mix(in srgb, var(--gal-fg) 6%, var(--gal-bg));
+  --gal-badge-bg: color-mix(in srgb, var(--gal-bg) 82%, transparent);
+  --gal-badge-border: color-mix(in srgb, var(--gal-fg) 14%, transparent);
+  --gal-badge-fg: var(--gal-muted);
+  --gal-nav-bg: color-mix(in srgb, var(--gal-bg) 94%, #ffffff);
+  --gal-nav-fg: var(--gal-fg);
+  --gal-dot-bg: color-mix(in srgb, var(--gal-fg) 22%, transparent);
+
+  --gal-pad-top: 98px;
+  --gal-pad-bottom: 84px;
+  --gal-side-pad: 40px;
+  --gal-max: 988px;
+  --gal-cols: 3;
+  --gal-gap: 14px;
+  --gal-aspect: 4 / 3;
+}
+
+/* Принудительная светлая тема */
+.gal-block[data-theme='light'] {
+  --gal-bg: #f6f6f9;
+  --gal-fg: #17171c;
+  --gal-muted: #5a5a66;
+  --gal-accent: var(--site-accent, #7c3aed);
+  --gal-ph-bg: #ebebf0;
+  --gal-badge-bg: rgba(255, 255, 255, 0.82);
+  --gal-badge-border: #e3e3ea;
+  --gal-badge-fg: #9a9aa6;
+  --gal-nav-bg: #ffffff;
+  --gal-nav-fg: #17171c;
+  --gal-dot-bg: #d6d6de;
+}
+
+/* Принудительная тёмная тема */
+.gal-block[data-theme='dark'] {
+  --gal-bg: #14141a;
+  --gal-fg: #ffffff;
+  --gal-muted: #b9b9c6;
+  --gal-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --gal-ph-bg: #1c1c24;
+  --gal-badge-bg: rgba(20, 20, 26, 0.78);
+  --gal-badge-border: #2a2a34;
+  --gal-badge-fg: #9b9baa;
+  --gal-nav-bg: #1c1c24;
+  --gal-nav-fg: #ffffff;
+  --gal-dot-bg: rgba(255, 255, 255, 0.24);
+}
+
+/* Вертикальные отступы */
+.gal-block[data-spacing='compact'] {
+  --gal-pad-top: 56px;
+  --gal-pad-bottom: 52px;
+}
+
+.gal-block[data-spacing='normal'] {
+  --gal-pad-top: 98px;
+  --gal-pad-bottom: 84px;
+}
+
+.gal-block[data-spacing='spacious'] {
+  --gal-pad-top: 128px;
+  --gal-pad-bottom: 112px;
+}
+
+/* Ширина контента */
+.gal-block[data-width='narrow'] {
+  --gal-max: 780px;
+  --gal-side-pad: 40px;
+}
+
+.gal-block[data-width='normal'] {
+  --gal-max: 988px;
+  --gal-side-pad: 40px;
+}
+
+.gal-block[data-width='wide'] {
+  --gal-max: 1100px;
+  --gal-side-pad: 32px;
+}
+
+.gal-block[data-width='full'] {
+  --gal-max: 100%;
+  --gal-side-pad: 24px;
+}
+
+.gal-wrap {
+  width: 100%;
+  padding: var(--gal-pad-top) var(--gal-side-pad) var(--gal-pad-bottom);
+}
+
+.gal-inner {
+  width: 100%;
+  max-width: var(--gal-max);
+  margin: 0 auto;
+}
+
+/* Слоты элементов */
+.gal-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.gal-item-box {
+  max-width: 100%;
+}
+
+.gal-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.gal-item-slot[data-resized='true'] .gal-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* =========================================================
+   Шапка секции
+   ========================================================= */
+.gal-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.gal-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--gal-fg);
+  word-break: break-word;
+}
+
+.gal-subtitle {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--gal-muted);
+  word-break: break-word;
+}
+
+.gal-head > [data-cv-el='subtitle'] {
+  margin-top: 14px;
+}
+
+.gal-title p,
+.gal-subtitle p {
+  margin: 0;
+}
+
+/* =========================================================
+   Общий элемент фото / плейсхолдер
+   ========================================================= */
+.gal-item {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--site-radius, 14px);
+  background: var(--gal-ph-bg);
+}
+
+.gal-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gal-ph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--gal-ph-bg);
+}
+
+.gal-ph-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 20px);
+  padding: 5px 12px;
+  border: 1px solid var(--gal-badge-border);
+  border-radius: 7px;
+  background: var(--gal-badge-bg);
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--gal-badge-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================
+   Вид: Сетка
+   ========================================================= */
+.gal-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--gal-cols, 3), minmax(0, 1fr));
+  gap: var(--gal-gap, 14px);
+  width: 100%;
+}
+
+.gal-grid-item {
+  aspect-ratio: var(--gal-aspect, 4 / 3);
+}
+
+/* =========================================================
+   Вид: Мозаика (Masonry)
+   ========================================================= */
+.gal-masonry {
+  column-count: var(--gal-cols, 3);
+  column-gap: var(--gal-gap, 14px);
+  width: 100%;
+}
+
+.gal-masonry-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: var(--gal-gap, 14px);
+  aspect-ratio: 4 / 3;
+}
+
+/* Ритм высот по макету Figma (6 карточек: 4:5, 1:1, 3:4, 4:3, 1:1, 3:2) */
+.gal-masonry-item:nth-child(6n + 1) {
+  aspect-ratio: 4 / 5;
+}
+
+.gal-masonry-item:nth-child(6n + 2) {
+  aspect-ratio: 1 / 1;
+}
+
+.gal-masonry-item:nth-child(6n + 3) {
+  aspect-ratio: 3 / 4;
+}
+
+.gal-masonry-item:nth-child(6n + 4) {
+  aspect-ratio: 4 / 3;
+}
+
+.gal-masonry-item:nth-child(6n + 5) {
+  aspect-ratio: 1 / 1;
+}
+
+.gal-masonry-item:nth-child(6n + 6) {
+  aspect-ratio: 3 / 2;
+}
+
+/* =========================================================
+   Вид: Слайдер
+   ========================================================= */
+.gal-slider {
+  width: 100%;
+}
+
+.gal-slider-vp {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--gal-aspect, 4 / 3);
+  overflow: hidden;
+  border-radius: var(--site-radius, 14px);
+  background: var(--gal-ph-bg);
+}
+
+.gal-slider-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(calc(var(--gal-index, 0) * -100%));
+}
+
+.gal-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--gal-ph-bg);
+}
+
+.gal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gal-nav-bg);
+  color: var(--gal-nav-fg);
+  box-shadow: 0 4px 16px rgba(15, 15, 25, 0.14);
+  cursor: pointer;
+  transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gal-nav:hover {
+  transform: translateY(-50%) scale(1.05);
+  box-shadow: 0 6px 20px rgba(15, 15, 25, 0.2);
+}
+
+.gal-nav:active {
+  transform: translateY(-50%) scale(0.97);
+}
+
+.gal-nav-prev {
+  left: 16px;
+}
+
+.gal-nav-next {
+  right: 16px;
+}
+
+.gal-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.gal-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--gal-dot-bg);
+  cursor: pointer;
+  transition: width 0.22s ease, background-color 0.22s ease;
+}
+
+.gal-dot[data-active='true'] {
+  width: 22px;
+  background: var(--gal-accent);
+}
+
+/* Скрытый блок */
+.gal-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.gal-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 26, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 860px)
+   ========================================================= */
+@container (max-width: 860px) {
+  .gal-title {
+    font-size: 36px;
+  }
+
+  .gal-subtitle {
+    font-size: 17px;
+  }
+
+  .gal-block[data-cols='4'] .gal-grid,
+  .gal-block[data-cols='5'] .gal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .gal-block[data-cols='4'] .gal-masonry,
+  .gal-block[data-cols='5'] .gal-masonry {
+    column-count: 3;
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .gal-block[data-spacing='compact'] {
+    --gal-pad-top: 42px;
+    --gal-pad-bottom: 36px;
+  }
+
+  .gal-block[data-spacing='normal'] {
+    --gal-pad-top: 66px;
+    --gal-pad-bottom: 52px;
+  }
+
+  .gal-block[data-spacing='spacious'] {
+    --gal-pad-top: 88px;
+    --gal-pad-bottom: 72px;
+  }
+
+  .gal-wrap {
+    padding: var(--gal-pad-top) 22px var(--gal-pad-bottom);
+  }
+
+  .gal-inner,
+  .gal-head {
+    max-width: 100%;
+  }
+
+  .gal-head {
+    margin-bottom: 36px;
+  }
+
+  .gal-title {
+    font-size: 30px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .gal-subtitle {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .gal-grid,
+  .gal-block[data-cols='4'] .gal-grid,
+  .gal-block[data-cols='5'] .gal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gal-masonry,
+  .gal-block[data-cols='4'] .gal-masonry,
+  .gal-block[data-cols='5'] .gal-masonry {
+    column-count: 3;
+  }
+
+  .gal-nav {
+    width: 40px;
+    height: 40px;
+  }
+
+  .gal-nav-prev {
+    left: 12px;
+  }
+
+  .gal-nav-next {
+    right: 12px;
+  }
+}

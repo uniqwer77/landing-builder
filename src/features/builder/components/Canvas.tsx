@@ -10,6 +10,7 @@ import { CoverBlockView } from '../blocks/cover/CoverBlockView';
 import { CtaBlockView } from '../blocks/cta/CtaBlockView';
 import { FaqBlockView } from '../blocks/faq/FaqBlockView';
 import { FeaturesBlockView } from '../blocks/features/FeaturesBlockView';
+import { GalleryBlockView } from '../blocks/gallery/GalleryBlockView';
 import { HeadingBlockView } from '../blocks/heading/HeadingBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
 import { LocationsBlockView } from '../blocks/locations/LocationsBlockView';
@@ -87,6 +88,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <MenuBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'textCols' ? (
             <TextColsBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'gallery' ? (
+            <GalleryBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

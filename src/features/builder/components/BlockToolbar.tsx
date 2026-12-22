@@ -117,6 +117,12 @@ import {
   getTextColsPresetLabel,
   TEXT_COLS_PRESETS,
 } from '../blocks/textCols/presets';
+import {
+  buildGalleryPresetPatch,
+  findGalleryPreset,
+  getGalleryPresetLabel,
+  GALLERY_PRESETS,
+} from '../blocks/gallery/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -173,7 +179,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                         ? getMenuPresetLabel(block)
                                         : block.type === 'textCols'
                                           ? getTextColsPresetLabel(block)
-                                          : getCoverPresetLabel(block);
+                                          : block.type === 'gallery'
+                                            ? getGalleryPresetLabel(block)
+                                            : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -272,6 +280,13 @@ export function BlockToolbar({ block, index, total }: Props) {
           (TEXT_COLS_PRESETS.indexOf(current) + 1) % TEXT_COLS_PRESETS.length
         ];
       updateBlock(block.id, buildTextColsPresetPatch(next));
+    } else if (block.type === 'gallery') {
+      const current = findGalleryPreset(block);
+      const next =
+        GALLERY_PRESETS[
+          (GALLERY_PRESETS.indexOf(current) + 1) % GALLERY_PRESETS.length
+        ];
+      updateBlock(block.id, buildGalleryPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

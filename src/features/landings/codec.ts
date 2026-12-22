@@ -6,6 +6,7 @@ import { createCover } from '../../../core/coverDefaults';
 import { createCta } from '../../../core/ctaDefaults';
 import { createFaq } from '../../../core/faqDefaults';
 import { createFeatures } from '../../../core/featuresDefaults';
+import { createGallery, GALLERY_MAX_GAP, GALLERY_MIN_GAP } from '../../../core/galleryDefaults';
 import { createHeading } from '../../../core/headingDefaults';
 import {
   sanitizeCarouselOffsetMap,
@@ -22,6 +23,8 @@ import {
   sanitizeFaqSizeMap,
   sanitizeFeaturesOffsetMap,
   sanitizeFeaturesSizeMap,
+  sanitizeGalleryOffsetMap,
+  sanitizeGallerySizeMap,
   sanitizeHeadingOffsetMap,
   sanitizeHeadingSizeMap,
   sanitizeLocationsOffsetMap,
@@ -100,6 +103,13 @@ import type {
   FeaturesLayout,
   FeaturesTextId,
   FeaturesTheme,
+  GalleryAspect,
+  GalleryBlock,
+  GalleryColumns,
+  GalleryContentWidth,
+  GalleryItem,
+  GalleryLayout,
+  GalleryTextId,
   HeadingAlign,
   HeadingBlock,
   HeadingContentWidth,
@@ -348,6 +358,11 @@ const TEXT_COLS_TEXT_KEYS: TextColsTextId[] = [
   'authorName',
   'authorRole',
 ];
+const VALID_GALLERY_LAYOUTS: GalleryLayout[] = ['grid', 'slider', 'masonry'];
+const VALID_GALLERY_COLUMNS: GalleryColumns[] = [2, 3, 4, 5];
+const VALID_GALLERY_ASPECTS: GalleryAspect[] = ['1:1', '4:3', '3:2', '16:9'];
+const VALID_GALLERY_WIDTHS: GalleryContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const GALLERY_TEXT_KEYS: GalleryTextId[] = ['title', 'subtitle'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -425,6 +440,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   faq: 'promo',
   menu: 'promo',
   textCols: 'promo',
+  gallery: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1930,6 +1946,76 @@ function sanitizeTextColsBlock(candidate: Record<string, unknown>): TextColsBloc
   };
 }
 
+function sanitizeGalleryItems(raw: unknown, fallback: GalleryItem[]): GalleryItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: GalleryItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `gal-${crypto.randomUUID().slice(0, 8)}`,
+      caption: typeof obj.caption === 'string' ? obj.caption : '',
+      image: typeof obj.image === 'string' ? obj.image : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeGalleryBlock(candidate: Record<string, unknown>): GalleryBlock {
+  const fallback = createGallery();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of GALLERY_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const rawGap =
+    typeof candidate.gap === 'number' && Number.isFinite(candidate.gap)
+      ? Math.round(candidate.gap)
+      : fallback.gap;
+  const gap = Math.min(GALLERY_MAX_GAP, Math.max(GALLERY_MIN_GAP, rawGap));
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'gallery',
+    layout: VALID_GALLERY_LAYOUTS.includes(candidate.layout as GalleryLayout)
+      ? (candidate.layout as GalleryLayout)
+      : fallback.layout,
+    columns: VALID_GALLERY_COLUMNS.includes(candidate.columns as GalleryColumns)
+      ? (candidate.columns as GalleryColumns)
+      : fallback.columns,
+    aspect: VALID_GALLERY_ASPECTS.includes(candidate.aspect as GalleryAspect)
+      ? (candidate.aspect as GalleryAspect)
+      : fallback.aspect,
+    gap,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_GALLERY_WIDTHS.includes(candidate.contentWidth as GalleryContentWidth)
+      ? (candidate.contentWidth as GalleryContentWidth)
+      : fallback.contentWidth,
+    content,
+    items: sanitizeGalleryItems(candidate.items, fallback.items),
+    offsets: sanitizeGalleryOffsetMap(candidate.offsets),
+    sizes: sanitizeGallerySizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1989,6 +2075,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'textCols') {
     return sanitizeTextColsBlock(candidate);
+  }
+  if (candidate.type === 'gallery') {
+    return sanitizeGalleryBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2078,6 +2167,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'faq' ||
       obj.type === 'menu' ||
       obj.type === 'textCols' ||
+      obj.type === 'gallery' ||
       obj.content)
   ) {
     return {
