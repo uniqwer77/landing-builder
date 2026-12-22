@@ -8,6 +8,7 @@ import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
 import { FeaturesSettingsPanel } from './features/FeaturesSettingsPanel';
 import { HeadingSettingsPanel } from './heading/HeadingSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
+import { LocationsSettingsPanel } from './locations/LocationsSettingsPanel';
 import { MeritsSettingsPanel } from './merits/MeritsSettingsPanel';
 import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
@@ -56,6 +57,8 @@ export function BlockSettingsPanel() {
       return <CoursesSettingsPanel key={block.id} block={block} />;
     case 'reviews':
       return <ReviewsSettingsPanel key={block.id} block={block} />;
+    case 'locations':
+      return <LocationsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

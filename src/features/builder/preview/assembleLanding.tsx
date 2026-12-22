@@ -7,6 +7,7 @@ import { CtaSection } from '../../../../core/CtaSection';
 import { FeaturesSection } from '../../../../core/FeaturesSection';
 import { HeadingSection } from '../../../../core/HeadingSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
+import { LocationsSection } from '../../../../core/LocationsSection';
 import { MeritsSection } from '../../../../core/MeritsSection';
 import { PlatformSection } from '../../../../core/PlatformSection';
 import { PricingSection } from '../../../../core/PricingSection';
@@ -36,6 +37,8 @@ import headingCss from '../../../../core/heading.css?inline';
 import featuresCss from '../../../../core/features.css?inline';
 import coursesCss from '../../../../core/courses.css?inline';
 import reviewsCss from '../../../../core/reviews.css?inline';
+import locationsCss from '../../../../core/locations.css?inline';
+import { LOCATIONS_INLINE_SCRIPT } from '../../../../core/locationsRuntime';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
 import type { LandingBlock, SiteStyle } from '../../../../core/types';
@@ -115,6 +118,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <CoursesSection key={block.id} block={block} />
               ) : block.type === 'reviews' ? (
                 <ReviewsSection key={block.id} block={block} />
+              ) : block.type === 'locations' ? (
+                <LocationsSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -218,6 +223,7 @@ ${headingCss}
 ${featuresCss}
 ${coursesCss}
 ${reviewsCss}
+${locationsCss}
     </style>
   </head>
   <body>
@@ -268,6 +274,7 @@ ${reviewsCss}
       ${COURSE_GRID_INLINE_SCRIPT}
       ${PLATFORM_INLINE_SCRIPT}
       ${STEPS_INLINE_SCRIPT}
+      ${LOCATIONS_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

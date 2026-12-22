@@ -18,6 +18,8 @@ import {
   sanitizeFeaturesSizeMap,
   sanitizeHeadingOffsetMap,
   sanitizeHeadingSizeMap,
+  sanitizeLocationsOffsetMap,
+  sanitizeLocationsSizeMap,
   sanitizeMeritsOffsetMap,
   sanitizeMeritsSizeMap,
   sanitizePlatformOffsetMap,
@@ -33,6 +35,7 @@ import {
   sanitizeTeachersSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
+import { createLocations } from '../../../core/locationsDefaults';
 import { createMerits } from '../../../core/meritsDefaults';
 import { createPlatform } from '../../../core/platformDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
@@ -86,6 +89,11 @@ import type {
   LeadFormLayout,
   LeadFormTextId,
   LeadFormTheme,
+  LocationsBlock,
+  LocationsContentWidth,
+  LocationsItem,
+  LocationsLayout,
+  LocationsTextId,
   MeritsBlock,
   MeritsCardStyle,
   MeritsContentWidth,
@@ -178,6 +186,9 @@ const VALID_REVIEWS_LAYOUTS: ReviewsLayout[] = ['grid3', 'grid2', 'plain', 'dark
 const VALID_REVIEWS_THEMES: ReviewsTheme[] = ['auto', 'light', 'dark'];
 const VALID_REVIEWS_WIDTHS: ReviewsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const REVIEWS_TEXT_KEYS: ReviewsTextId[] = ['eyebrow', 'title', 'subtitle'];
+const VALID_LOCATIONS_LAYOUTS: LocationsLayout[] = ['right', 'left', 'top', 'cards', 'overlay'];
+const VALID_LOCATIONS_WIDTHS: LocationsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const LOCATIONS_TEXT_KEYS: LocationsTextId[] = ['eyebrow', 'title', 'subtitle'];
 
 const TEXT_KEYS: TextId[] = [
   'eyebrow',
@@ -336,6 +347,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   features: 'promo',
   courses: 'promo',
   reviews: 'promo',
+  locations: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1497,6 +1509,73 @@ function sanitizeReviewsBlock(candidate: Record<string, unknown>): ReviewsBlock 
   };
 }
 
+function sanitizeLocationsItems(raw: unknown, fallback: LocationsItem[]): LocationsItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: LocationsItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `loc-${crypto.randomUUID().slice(0, 8)}`,
+      name: typeof obj.name === 'string' ? obj.name : '<p>Центр</p>',
+      address: typeof obj.address === 'string' ? obj.address : '',
+      phone: typeof obj.phone === 'string' ? obj.phone : '',
+      hours: typeof obj.hours === 'string' ? obj.hours : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeLocationsBlock(candidate: Record<string, unknown>): LocationsBlock {
+  const fallback = createLocations();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of LOCATIONS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'locations',
+    layout: VALID_LOCATIONS_LAYOUTS.includes(candidate.layout as LocationsLayout)
+      ? (candidate.layout as LocationsLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_LOCATIONS_WIDTHS.includes(candidate.contentWidth as LocationsContentWidth)
+      ? (candidate.contentWidth as LocationsContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    mapUrl: typeof candidate.mapUrl === 'string' ? candidate.mapUrl : '',
+    mapImage: typeof candidate.mapImage === 'string' ? candidate.mapImage : '',
+    content,
+    items: sanitizeLocationsItems(candidate.items, fallback.items),
+    offsets: sanitizeLocationsOffsetMap(candidate.offsets),
+    sizes: sanitizeLocationsSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1541,6 +1620,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'reviews') {
     return sanitizeReviewsBlock(candidate);
+  }
+  if (candidate.type === 'locations') {
+    return sanitizeLocationsBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1625,6 +1707,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'features' ||
       obj.type === 'courses' ||
       obj.type === 'reviews' ||
+      obj.type === 'locations' ||
       obj.content)
   ) {
     return {

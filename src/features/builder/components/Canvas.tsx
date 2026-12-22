@@ -10,6 +10,7 @@ import { CtaBlockView } from '../blocks/cta/CtaBlockView';
 import { FeaturesBlockView } from '../blocks/features/FeaturesBlockView';
 import { HeadingBlockView } from '../blocks/heading/HeadingBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
+import { LocationsBlockView } from '../blocks/locations/LocationsBlockView';
 import { MeritsBlockView } from '../blocks/merits/MeritsBlockView';
 import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
 import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
@@ -72,6 +73,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <CoursesBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'reviews' ? (
             <ReviewsBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'locations' ? (
+            <LocationsBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

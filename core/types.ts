@@ -71,6 +71,10 @@ export type ReviewsTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type ReviewsElementId = 'eyebrow' | 'title' | 'subtitle' | 'grid';
 
+export type LocationsTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type LocationsElementId = 'eyebrow' | 'title' | 'subtitle' | 'content';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -86,7 +90,8 @@ export type AnyTextId =
   | HeadingTextId
   | FeaturesTextId
   | CoursesTextId
-  | ReviewsTextId;
+  | ReviewsTextId
+  | LocationsTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -102,7 +107,8 @@ export type AnyElementId =
   | HeadingElementId
   | FeaturesElementId
   | CoursesElementId
-  | ReviewsElementId;
+  | ReviewsElementId
+  | LocationsElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -226,6 +232,17 @@ export interface ReviewsItem {
   text: string;
   sourceLabel: string;
   sourceUrl: string;
+}
+
+export type LocationsLayout = 'right' | 'left' | 'top' | 'cards' | 'overlay';
+export type LocationsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface LocationsItem {
+  id: string;
+  name: string;
+  address: string;
+  phone: string;
+  hours: string;
 }
 
 export interface TeachersItem {
@@ -591,6 +608,26 @@ export interface ReviewsBlock {
   hidden: boolean;
 }
 
+export interface LocationsBlock {
+  id: string;
+  type: 'locations';
+  layout: LocationsLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: LocationsContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  /** Ссылка-iframe на Яндекс.Карты / 2ГИС (или вставленный HTML-код iframe). */
+  mapUrl: string;
+  /** Скриншот карты (Data URL или URL изображения). */
+  mapImage: string;
+  content: Record<LocationsTextId, string>;
+  items: LocationsItem[];
+  offsets: Partial<Record<LocationsElementId, Offset>>;
+  sizes: Partial<Record<LocationsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -606,4 +643,5 @@ export type LandingBlock =
   | HeadingBlock
   | FeaturesBlock
   | CoursesBlock
-  | ReviewsBlock;
+  | ReviewsBlock
+  | LocationsBlock;

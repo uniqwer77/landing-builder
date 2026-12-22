@@ -6,6 +6,7 @@ import { createCta } from '../../../../core/ctaDefaults';
 import { createFeatures } from '../../../../core/featuresDefaults';
 import { createHeading } from '../../../../core/headingDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
+import { createLocations } from '../../../../core/locationsDefaults';
 import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
@@ -46,6 +47,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createCourses();
     case 'reviews':
       return createReviews();
+    case 'locations':
+      return createLocations();
     case 'cover':
     default:
       return createCover();
