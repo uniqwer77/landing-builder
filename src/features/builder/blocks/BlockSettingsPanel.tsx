@@ -4,6 +4,7 @@ import { CourseGridSettingsPanel } from './courseGrid/CourseGridSettingsPanel';
 import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
 import styles from './cover/CoverSettings.module.css';
 import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
+import { FeaturesSettingsPanel } from './features/FeaturesSettingsPanel';
 import { HeadingSettingsPanel } from './heading/HeadingSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
 import { MeritsSettingsPanel } from './merits/MeritsSettingsPanel';
@@ -47,6 +48,8 @@ export function BlockSettingsPanel() {
       return <TeachersSettingsPanel key={block.id} block={block} />;
     case 'heading':
       return <HeadingSettingsPanel key={block.id} block={block} />;
+    case 'features':
+      return <FeaturesSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

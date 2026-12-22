@@ -27,6 +27,8 @@ import type {
   CtaBlock,
   DeviceMode,
   ElementBox,
+  FeaturesBlock,
+  FeaturesItem,
   HeadingBlock,
   LandingBlock,
   LeadFormBlock,
@@ -78,7 +80,8 @@ export type BlockPatch =
   | Partial<Omit<MeritsBlock, 'id' | 'type'>>
   | Partial<Omit<StepsBlock, 'id' | 'type'>>
   | Partial<Omit<TeachersBlock, 'id' | 'type'>>
-  | Partial<Omit<HeadingBlock, 'id' | 'type'>>;
+  | Partial<Omit<HeadingBlock, 'id' | 'type'>>
+  | Partial<Omit<FeaturesBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -193,6 +196,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<TeachersItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateFeaturesItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<FeaturesItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -854,6 +863,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateTeachersItem', id, itemId, patch },
+        ),
+
+      updateFeaturesItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'features') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'features' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateFeaturesItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

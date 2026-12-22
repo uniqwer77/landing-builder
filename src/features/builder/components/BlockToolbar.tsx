@@ -65,6 +65,12 @@ import {
   findHeadingPreset,
   HEADING_PRESETS,
 } from '../blocks/heading/presets';
+import {
+  buildFeaturesPresetPatch,
+  findFeaturesPreset,
+  getFeaturesPresetLabel,
+  FEATURES_PRESETS,
+} from '../blocks/features/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -105,7 +111,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                         ? findTeachersPreset(block).label
                         : block.type === 'heading'
                           ? findHeadingPreset(block).label
-                          : findPreset(block).label;
+                          : block.type === 'features'
+                            ? getFeaturesPresetLabel(block)
+                            : findPreset(block).label;
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -161,6 +169,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const next =
         HEADING_PRESETS[(HEADING_PRESETS.indexOf(current) + 1) % HEADING_PRESETS.length];
       updateBlock(block.id, buildHeadingPresetPatch(next));
+    } else if (block.type === 'features') {
+      const current = findFeaturesPreset(block);
+      const currentIdx = current ? FEATURES_PRESETS.indexOf(current) : -1;
+      const next = FEATURES_PRESETS[(currentIdx + 1) % FEATURES_PRESETS.length];
+      updateBlock(block.id, buildFeaturesPresetPatch(next));
     } else {
       const current = findPreset(block);
       const next =

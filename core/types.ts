@@ -59,6 +59,10 @@ export type HeadingTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type HeadingElementId = 'eyebrow' | 'title' | 'subtitle';
 
+export type FeaturesTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type FeaturesElementId = 'eyebrow' | 'title' | 'subtitle' | 'grid';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -71,7 +75,8 @@ export type AnyTextId =
   | MeritsTextId
   | StepsTextId
   | TeachersTextId
-  | HeadingTextId;
+  | HeadingTextId
+  | FeaturesTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -84,7 +89,8 @@ export type AnyElementId =
   | MeritsElementId
   | StepsElementId
   | TeachersElementId
-  | HeadingElementId;
+  | HeadingElementId
+  | FeaturesElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -173,6 +179,16 @@ export type TeachersContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 export type HeadingLayout = 'center' | 'left' | 'split' | 'big';
 export type HeadingAlign = 'left' | 'center';
 export type HeadingContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type FeaturesLayout = 'cards4' | 'cards3' | 'plain' | 'numbered' | 'rows' | 'dark';
+export type FeaturesTheme = 'auto' | 'light' | 'dark';
+export type FeaturesContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface FeaturesItem {
+  id: string;
+  title: string;
+  description: string;
+}
 
 export interface TeachersItem {
   id: string;
@@ -491,6 +507,20 @@ export interface HeadingBlock {
   hidden: boolean;
 }
 
+export interface FeaturesBlock {
+  id: string;
+  type: 'features';
+  layout: FeaturesLayout;
+  theme: FeaturesTheme;
+  spacing: Spacing;
+  contentWidth: FeaturesContentWidth;
+  content: Record<FeaturesTextId, string>;
+  items: FeaturesItem[];
+  offsets: Partial<Record<FeaturesElementId, Offset>>;
+  sizes: Partial<Record<FeaturesElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -503,4 +533,5 @@ export type LandingBlock =
   | MeritsBlock
   | StepsBlock
   | TeachersBlock
-  | HeadingBlock;
+  | HeadingBlock
+  | FeaturesBlock;

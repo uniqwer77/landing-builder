@@ -2,6 +2,7 @@ import { clampCarouselSpeed, createCarousel, createDefaultCourseStats, createDef
 import { createCourseGrid } from '../../../core/courseGridDefaults';
 import { createCover } from '../../../core/coverDefaults';
 import { createCta } from '../../../core/ctaDefaults';
+import { createFeatures } from '../../../core/featuresDefaults';
 import { createHeading } from '../../../core/headingDefaults';
 import {
   sanitizeCarouselOffsetMap,
@@ -10,6 +11,8 @@ import {
   sanitizeCourseGridSizeMap,
   sanitizeCtaOffsetMap,
   sanitizeCtaSizeMap,
+  sanitizeFeaturesOffsetMap,
+  sanitizeFeaturesSizeMap,
   sanitizeHeadingOffsetMap,
   sanitizeHeadingSizeMap,
   sanitizeMeritsOffsetMap,
@@ -51,6 +54,12 @@ import type {
   CtaLayout,
   CtaTextId,
   CtaTheme,
+  FeaturesBlock,
+  FeaturesContentWidth,
+  FeaturesItem,
+  FeaturesLayout,
+  FeaturesTextId,
+  FeaturesTheme,
   HeadingAlign,
   HeadingBlock,
   HeadingContentWidth,
@@ -132,6 +141,17 @@ const VALID_HEADING_LAYOUTS: HeadingLayout[] = ['center', 'left', 'split', 'big'
 const VALID_HEADING_ALIGNS: HeadingAlign[] = ['left', 'center'];
 const VALID_HEADING_WIDTHS: HeadingContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const HEADING_TEXT_KEYS: HeadingTextId[] = ['eyebrow', 'title', 'subtitle'];
+const VALID_FEATURES_LAYOUTS: FeaturesLayout[] = [
+  'cards4',
+  'cards3',
+  'plain',
+  'numbered',
+  'rows',
+  'dark',
+];
+const VALID_FEATURES_THEMES: FeaturesTheme[] = ['auto', 'light', 'dark'];
+const VALID_FEATURES_WIDTHS: FeaturesContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const FEATURES_TEXT_KEYS: FeaturesTextId[] = ['eyebrow', 'title', 'subtitle'];
 
 const TEXT_KEYS: TextId[] = [
   'eyebrow',
@@ -287,6 +307,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   steps: 'promo',
   teachers: 'promo',
   heading: 'promo',
+  features: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1238,6 +1259,71 @@ function sanitizeHeadingBlock(candidate: Record<string, unknown>): HeadingBlock 
   };
 }
 
+function sanitizeFeaturesItems(raw: unknown, fallback: FeaturesItem[]): FeaturesItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: FeaturesItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `feat-${crypto.randomUUID().slice(0, 8)}`,
+      title: typeof obj.title === 'string' ? obj.title : '<p>Преимущество</p>',
+      description: typeof obj.description === 'string' ? obj.description : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeFeaturesBlock(candidate: Record<string, unknown>): FeaturesBlock {
+  const fallback = createFeatures();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of FEATURES_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const rawLayout: FeaturesLayout = VALID_FEATURES_LAYOUTS.includes(
+    candidate.layout as FeaturesLayout,
+  )
+    ? (candidate.layout as FeaturesLayout)
+    : fallback.layout;
+  const layout: FeaturesLayout = rawLayout === 'dark' ? 'cards4' : rawLayout;
+  const theme: FeaturesTheme = VALID_FEATURES_THEMES.includes(candidate.theme as FeaturesTheme)
+    ? (candidate.theme as FeaturesTheme)
+    : rawLayout === 'dark'
+      ? 'dark'
+      : fallback.theme;
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'features',
+    layout,
+    theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_FEATURES_WIDTHS.includes(candidate.contentWidth as FeaturesContentWidth)
+      ? (candidate.contentWidth as FeaturesContentWidth)
+      : fallback.contentWidth,
+    content,
+    items: sanitizeFeaturesItems(candidate.items, fallback.items),
+    offsets: sanitizeFeaturesOffsetMap(candidate.offsets),
+    sizes: sanitizeFeaturesSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1273,6 +1359,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'heading') {
     return sanitizeHeadingBlock(candidate);
+  }
+  if (candidate.type === 'features') {
+    return sanitizeFeaturesBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1354,6 +1443,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'steps' ||
       obj.type === 'teachers' ||
       obj.type === 'heading' ||
+      obj.type === 'features' ||
       obj.content)
   ) {
     return {
