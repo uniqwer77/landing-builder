@@ -282,7 +282,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
             firstVisible.type === 'courses' ||
             firstVisible.type === 'reviews' ||
             firstVisible.type === 'locations' ||
-            firstVisible.type === 'contacts'
+            firstVisible.type === 'contacts' ||
+            firstVisible.type === 'faq'
           ? 'Оставить заявку'
           : firstVisible.content.primaryButton,
   ).join(' ');

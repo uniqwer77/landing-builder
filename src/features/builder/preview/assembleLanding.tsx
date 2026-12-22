@@ -5,6 +5,7 @@ import { CourseGridSection } from '../../../../core/CourseGridSection';
 import { CoursesSection } from '../../../../core/CoursesSection';
 import { CoverSection } from '../../../../core/CoverSection';
 import { CtaSection } from '../../../../core/CtaSection';
+import { FaqSection } from '../../../../core/FaqSection';
 import { FeaturesSection } from '../../../../core/FeaturesSection';
 import { HeadingSection } from '../../../../core/HeadingSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
@@ -40,6 +41,8 @@ import coursesCss from '../../../../core/courses.css?inline';
 import reviewsCss from '../../../../core/reviews.css?inline';
 import locationsCss from '../../../../core/locations.css?inline';
 import contactsCss from '../../../../core/contacts.css?inline';
+import faqCss from '../../../../core/faq.css?inline';
+import { FAQ_INLINE_SCRIPT } from '../../../../core/faqRuntime';
 import { LOCATIONS_INLINE_SCRIPT } from '../../../../core/locationsRuntime';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
@@ -124,6 +127,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <LocationsSection key={block.id} block={block} />
               ) : block.type === 'contacts' ? (
                 <ContactsSection key={block.id} block={block} />
+              ) : block.type === 'faq' ? (
+                <FaqSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -229,6 +234,7 @@ ${coursesCss}
 ${reviewsCss}
 ${locationsCss}
 ${contactsCss}
+${faqCss}
     </style>
   </head>
   <body>
@@ -280,6 +286,7 @@ ${contactsCss}
       ${PLATFORM_INLINE_SCRIPT}
       ${STEPS_INLINE_SCRIPT}
       ${LOCATIONS_INLINE_SCRIPT}
+      ${FAQ_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

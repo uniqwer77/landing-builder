@@ -31,6 +31,8 @@ import type {
   CtaBlock,
   DeviceMode,
   ElementBox,
+  FaqBlock,
+  FaqItem,
   FeaturesBlock,
   FeaturesItem,
   HeadingBlock,
@@ -94,7 +96,8 @@ export type BlockPatch =
   | Partial<Omit<CoursesBlock, 'id' | 'type'>>
   | Partial<Omit<ReviewsBlock, 'id' | 'type'>>
   | Partial<Omit<LocationsBlock, 'id' | 'type'>>
-  | Partial<Omit<ContactsBlock, 'id' | 'type'>>;
+  | Partial<Omit<ContactsBlock, 'id' | 'type'>>
+  | Partial<Omit<FaqBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -240,6 +243,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<ContactsItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateFaqItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<FaqItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1078,6 +1087,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateContactsItem', id, itemId, patch },
+        ),
+
+      updateFaqItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'faq') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'faq' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateFaqItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

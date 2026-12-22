@@ -6,6 +6,7 @@ import { CoursesSettingsPanel } from './courses/CoursesSettingsPanel';
 import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
 import styles from './cover/CoverSettings.module.css';
 import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
+import { FaqSettingsPanel } from './faq/FaqSettingsPanel';
 import { FeaturesSettingsPanel } from './features/FeaturesSettingsPanel';
 import { HeadingSettingsPanel } from './heading/HeadingSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
@@ -62,6 +63,8 @@ export function BlockSettingsPanel() {
       return <LocationsSettingsPanel key={block.id} block={block} />;
     case 'contacts':
       return <ContactsSettingsPanel key={block.id} block={block} />;
+    case 'faq':
+      return <FaqSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

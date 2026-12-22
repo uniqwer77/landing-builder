@@ -79,6 +79,10 @@ export type ContactsTextId = 'eyebrow' | 'title' | 'subtitle' | 'brandName' | 'b
 
 export type ContactsElementId = 'eyebrow' | 'title' | 'subtitle' | 'content';
 
+export type FaqTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type FaqElementId = 'eyebrow' | 'title' | 'subtitle' | 'list';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -96,7 +100,8 @@ export type AnyTextId =
   | CoursesTextId
   | ReviewsTextId
   | LocationsTextId
-  | ContactsTextId;
+  | ContactsTextId
+  | FaqTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -114,7 +119,8 @@ export type AnyElementId =
   | CoursesElementId
   | ReviewsElementId
   | LocationsElementId
-  | ContactsElementId;
+  | ContactsElementId
+  | FaqElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -275,6 +281,15 @@ export interface ContactsNavLink {
   id: string;
   label: string;
   href: string;
+}
+
+export type FaqLayout = 'list' | 'cols' | 'split';
+export type FaqContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
 }
 
 export interface TeachersItem {
@@ -678,6 +693,20 @@ export interface ContactsBlock {
   hidden: boolean;
 }
 
+export interface FaqBlock {
+  id: string;
+  type: 'faq';
+  layout: FaqLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: FaqContentWidth;
+  content: Record<FaqTextId, string>;
+  items: FaqItem[];
+  offsets: Partial<Record<FaqElementId, Offset>>;
+  sizes: Partial<Record<FaqElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -695,4 +724,5 @@ export type LandingBlock =
   | CoursesBlock
   | ReviewsBlock
   | LocationsBlock
-  | ContactsBlock;
+  | ContactsBlock
+  | FaqBlock;

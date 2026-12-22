@@ -4,6 +4,7 @@ import { createCourseGrid } from '../../../../core/courseGridDefaults';
 import { createCourses } from '../../../../core/coursesDefaults';
 import { createCover } from '../../../../core/coverDefaults';
 import { createCta } from '../../../../core/ctaDefaults';
+import { createFaq } from '../../../../core/faqDefaults';
 import { createFeatures } from '../../../../core/featuresDefaults';
 import { createHeading } from '../../../../core/headingDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
@@ -52,6 +53,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createLocations();
     case 'contacts':
       return createContacts();
+    case 'faq':
+      return createFaq();
     case 'cover':
     default:
       return createCover();

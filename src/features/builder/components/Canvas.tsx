@@ -8,6 +8,7 @@ import { CourseGridBlockView } from '../blocks/courseGrid/CourseGridBlockView';
 import { CoursesBlockView } from '../blocks/courses/CoursesBlockView';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
 import { CtaBlockView } from '../blocks/cta/CtaBlockView';
+import { FaqBlockView } from '../blocks/faq/FaqBlockView';
 import { FeaturesBlockView } from '../blocks/features/FeaturesBlockView';
 import { HeadingBlockView } from '../blocks/heading/HeadingBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
@@ -78,6 +79,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <LocationsBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'contacts' ? (
             <ContactsBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'faq' ? (
+            <FaqBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

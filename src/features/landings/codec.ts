@@ -4,6 +4,7 @@ import { createCourseGrid } from '../../../core/courseGridDefaults';
 import { createCourses } from '../../../core/coursesDefaults';
 import { createCover } from '../../../core/coverDefaults';
 import { createCta } from '../../../core/ctaDefaults';
+import { createFaq } from '../../../core/faqDefaults';
 import { createFeatures } from '../../../core/featuresDefaults';
 import { createHeading } from '../../../core/headingDefaults';
 import {
@@ -17,6 +18,8 @@ import {
   sanitizeCoursesSizeMap,
   sanitizeCtaOffsetMap,
   sanitizeCtaSizeMap,
+  sanitizeFaqOffsetMap,
+  sanitizeFaqSizeMap,
   sanitizeFeaturesOffsetMap,
   sanitizeFeaturesSizeMap,
   sanitizeHeadingOffsetMap,
@@ -80,6 +83,11 @@ import type {
   CtaLayout,
   CtaTextId,
   CtaTheme,
+  FaqBlock,
+  FaqContentWidth,
+  FaqItem,
+  FaqLayout,
+  FaqTextId,
   FeaturesBlock,
   FeaturesContentWidth,
   FeaturesItem,
@@ -305,6 +313,9 @@ const VALID_STEPS_LAYOUTS: StepsLayout[] = ['timeline', 'cards', 'carousel', 'au
 const VALID_STEPS_COLUMNS: StepsColumns[] = [2, 3, 4];
 const VALID_STEPS_WIDTHS: StepsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const STEPS_TEXT_KEYS: StepsTextId[] = ['eyebrow', 'title', 'subtitle'];
+const VALID_FAQ_LAYOUTS: FaqLayout[] = ['list', 'cols', 'split'];
+const VALID_FAQ_WIDTHS: FaqContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const FAQ_TEXT_KEYS: FaqTextId[] = ['eyebrow', 'title', 'subtitle'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -379,6 +390,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   reviews: 'promo',
   locations: 'promo',
   contacts: 'promo',
+  faq: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1704,6 +1716,63 @@ function sanitizeContactsBlock(candidate: Record<string, unknown>): ContactsBloc
   };
 }
 
+function sanitizeFaqItems(raw: unknown, fallback: FaqItem[]): FaqItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: FaqItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `faq-${crypto.randomUUID().slice(0, 8)}`,
+      question: typeof obj.question === 'string' ? obj.question : '<p>Вопрос</p>',
+      answer: typeof obj.answer === 'string' ? obj.answer : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeFaqBlock(candidate: Record<string, unknown>): FaqBlock {
+  const fallback = createFaq();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of FAQ_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'faq',
+    layout: VALID_FAQ_LAYOUTS.includes(candidate.layout as FaqLayout)
+      ? (candidate.layout as FaqLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_FAQ_WIDTHS.includes(candidate.contentWidth as FaqContentWidth)
+      ? (candidate.contentWidth as FaqContentWidth)
+      : fallback.contentWidth,
+    content,
+    items: sanitizeFaqItems(candidate.items, fallback.items),
+    offsets: sanitizeFaqOffsetMap(candidate.offsets),
+    sizes: sanitizeFaqSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1754,6 +1823,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'contacts') {
     return sanitizeContactsBlock(candidate);
+  }
+  if (candidate.type === 'faq') {
+    return sanitizeFaqBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1840,6 +1912,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'reviews' ||
       obj.type === 'locations' ||
       obj.type === 'contacts' ||
+      obj.type === 'faq' ||
       obj.content)
   ) {
     return {
