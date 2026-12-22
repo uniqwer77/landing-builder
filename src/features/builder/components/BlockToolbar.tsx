@@ -81,6 +81,12 @@ import {
   getCoursesPresetLabel,
   COURSES_PRESETS,
 } from '../blocks/courses/presets';
+import {
+  buildReviewsPresetPatch,
+  findReviewsPreset,
+  getReviewsPresetLabel,
+  REVIEWS_PRESETS,
+} from '../blocks/reviews/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -125,7 +131,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                             ? getFeaturesPresetLabel(block)
                             : block.type === 'courses'
                               ? getCoursesPresetLabel(block)
-                              : getCoverPresetLabel(block);
+                              : block.type === 'reviews'
+                                ? getReviewsPresetLabel(block)
+                                : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -193,6 +201,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? COURSES_PRESETS.indexOf(current) : -1;
       const next = COURSES_PRESETS[(currentIdx + 1) % COURSES_PRESETS.length];
       updateBlock(block.id, buildCoursesPresetPatch(next));
+    } else if (block.type === 'reviews') {
+      const current = findReviewsPreset(block);
+      const currentIdx = current ? REVIEWS_PRESETS.indexOf(current) : -1;
+      const next = REVIEWS_PRESETS[(currentIdx + 1) % REVIEWS_PRESETS.length];
+      updateBlock(block.id, buildReviewsPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

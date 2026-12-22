@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, Award, BarChart2, BarChart3, Zap, GraduationCap, Grid2x2, FileText, MousePointer2, Image, LayoutGrid, Monitor, Play, GalleryHorizontal, Type, Users } from 'lucide-react';
+import { AppWindow, Award, BarChart2, BarChart3, Zap, GraduationCap, Grid2x2, FileText, MousePointer2, Image, LayoutGrid, Monitor, Play, GalleryHorizontal, Quote, Type, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'media';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'media';
 
 export interface CatalogItem {
   type: BlockType;
@@ -30,6 +30,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'heading',    title: 'Заголовок + текст', hint: 'По центру · слева · сбоку · крупный', icon: Type,            category: 'Контент' },
   { type: 'features',   title: 'Преимущества',     hint: 'Карточки · без рамок · строки · тёмный', icon: Grid2x2,       category: 'Контент' },
   { type: 'courses',    title: 'Курсы / программа', hint: 'Список · карточки · тёмный',        icon: GraduationCap,     category: 'Контент' },
+  { type: 'reviews',    title: 'Отзывы',           hint: 'Сетка · без рамок · тёмный',        icon: Quote,             category: 'Контент' },
   { type: 'media',      title: 'Видео и фото',     hint: 'Ролик + галерея с занятий',         icon: Play,              category: 'Контент' },
 ];
 

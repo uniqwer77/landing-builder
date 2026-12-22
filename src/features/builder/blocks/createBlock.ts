@@ -9,6 +9,7 @@ import { createLeadForm } from '../../../../core/leadFormDefaults';
 import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
+import { createReviews } from '../../../../core/reviewsDefaults';
 import { createStats } from '../../../../core/statsDefaults';
 import { createSteps } from '../../../../core/stepsDefaults';
 import { createTeachers } from '../../../../core/teachersDefaults';
@@ -43,6 +44,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createFeatures();
     case 'courses':
       return createCourses();
+    case 'reviews':
+      return createReviews();
     case 'cover':
     default:
       return createCover();

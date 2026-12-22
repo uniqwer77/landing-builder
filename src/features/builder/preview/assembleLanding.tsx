@@ -10,6 +10,7 @@ import { LeadFormSection } from '../../../../core/LeadFormSection';
 import { MeritsSection } from '../../../../core/MeritsSection';
 import { PlatformSection } from '../../../../core/PlatformSection';
 import { PricingSection } from '../../../../core/PricingSection';
+import { ReviewsSection } from '../../../../core/ReviewsSection';
 import { StatsSection } from '../../../../core/StatsSection';
 import { StepsSection } from '../../../../core/StepsSection';
 import { TeachersSection } from '../../../../core/TeachersSection';
@@ -34,6 +35,7 @@ import teachersCss from '../../../../core/teachers.css?inline';
 import headingCss from '../../../../core/heading.css?inline';
 import featuresCss from '../../../../core/features.css?inline';
 import coursesCss from '../../../../core/courses.css?inline';
+import reviewsCss from '../../../../core/reviews.css?inline';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
 import type { LandingBlock, SiteStyle } from '../../../../core/types';
@@ -111,6 +113,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <FeaturesSection key={block.id} block={block} />
               ) : block.type === 'courses' ? (
                 <CoursesSection key={block.id} block={block} />
+              ) : block.type === 'reviews' ? (
+                <ReviewsSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -213,6 +217,7 @@ ${teachersCss}
 ${headingCss}
 ${featuresCss}
 ${coursesCss}
+${reviewsCss}
     </style>
   </head>
   <body>

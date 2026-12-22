@@ -11,6 +11,7 @@ import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
 import { MeritsSettingsPanel } from './merits/MeritsSettingsPanel';
 import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
+import { ReviewsSettingsPanel } from './reviews/ReviewsSettingsPanel';
 import { StatsSettingsPanel } from './stats/StatsSettingsPanel';
 import { StepsSettingsPanel } from './steps/StepsSettingsPanel';
 import { TeachersSettingsPanel } from './teachers/TeachersSettingsPanel';
@@ -53,6 +54,8 @@ export function BlockSettingsPanel() {
       return <FeaturesSettingsPanel key={block.id} block={block} />;
     case 'courses':
       return <CoursesSettingsPanel key={block.id} block={block} />;
+    case 'reviews':
+      return <ReviewsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

@@ -67,6 +67,10 @@ export type CoursesTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type CoursesElementId = 'eyebrow' | 'title' | 'subtitle' | 'list';
 
+export type ReviewsTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type ReviewsElementId = 'eyebrow' | 'title' | 'subtitle' | 'grid';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -81,7 +85,8 @@ export type AnyTextId =
   | TeachersTextId
   | HeadingTextId
   | FeaturesTextId
-  | CoursesTextId;
+  | CoursesTextId
+  | ReviewsTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -96,7 +101,8 @@ export type AnyElementId =
   | TeachersElementId
   | HeadingElementId
   | FeaturesElementId
-  | CoursesElementId;
+  | CoursesElementId
+  | ReviewsElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -207,6 +213,19 @@ export interface CoursesItem {
   description: string;
   lessons: string;
   hours: string;
+}
+
+export type ReviewsLayout = 'grid3' | 'grid2' | 'plain' | 'dark';
+export type ReviewsTheme = 'auto' | 'light' | 'dark';
+export type ReviewsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface ReviewsItem {
+  id: string;
+  name: string;
+  role: string;
+  text: string;
+  sourceLabel: string;
+  sourceUrl: string;
 }
 
 export interface TeachersItem {
@@ -558,6 +577,20 @@ export interface CoursesBlock {
   hidden: boolean;
 }
 
+export interface ReviewsBlock {
+  id: string;
+  type: 'reviews';
+  layout: ReviewsLayout;
+  theme: ReviewsTheme;
+  spacing: Spacing;
+  contentWidth: ReviewsContentWidth;
+  content: Record<ReviewsTextId, string>;
+  items: ReviewsItem[];
+  offsets: Partial<Record<ReviewsElementId, Offset>>;
+  sizes: Partial<Record<ReviewsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -572,4 +605,5 @@ export type LandingBlock =
   | TeachersBlock
   | HeadingBlock
   | FeaturesBlock
-  | CoursesBlock;
+  | CoursesBlock
+  | ReviewsBlock;

@@ -44,6 +44,8 @@ import type {
   PricingBlock,
   PricingPackage,
   PricingStat,
+  ReviewsBlock,
+  ReviewsItem,
   SiteStyle,
   Size,
   StatsBlock,
@@ -85,7 +87,8 @@ export type BlockPatch =
   | Partial<Omit<TeachersBlock, 'id' | 'type'>>
   | Partial<Omit<HeadingBlock, 'id' | 'type'>>
   | Partial<Omit<FeaturesBlock, 'id' | 'type'>>
-  | Partial<Omit<CoursesBlock, 'id' | 'type'>>;
+  | Partial<Omit<CoursesBlock, 'id' | 'type'>>
+  | Partial<Omit<ReviewsBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -213,6 +216,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<CoursesItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateReviewsItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<ReviewsItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -964,6 +973,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateCoursesItem', id, itemId, patch },
+        ),
+
+      updateReviewsItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'reviews') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'reviews' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateReviewsItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

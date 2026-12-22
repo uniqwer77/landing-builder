@@ -1,0 +1,432 @@
+/* Стили блока «Отзывы». Общие для редактора и опубликованной страницы. */
+
+.rev-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--rev-bg);
+  color: var(--rev-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --rev-bg: var(--site-bg, #ffffff);
+  --rev-fg: var(--site-page-fg, #17171c);
+  --rev-quote-fg: color-mix(in srgb, var(--rev-fg) 92%, var(--rev-bg));
+  --rev-muted: var(--site-page-muted, #5a5a66);
+  --rev-role-fg: color-mix(in srgb, var(--rev-muted) 80%, var(--rev-bg));
+  --rev-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --rev-card-bg: var(--site-page-ghost-bg, var(--rev-bg));
+  --rev-border: var(--site-page-ghost-border, #ececf1);
+  --rev-card-radius: var(--site-radius, 16px);
+  --rev-pad-top: 84px;
+  --rev-pad-bottom: 84px;
+  --rev-side-pad: 56px;
+  --rev-max: 888px;
+}
+
+/* Принудительная светлая тема */
+.rev-block[data-theme='light'] {
+  --rev-bg: #f6f6f9;
+  --rev-fg: #17171c;
+  --rev-quote-fg: #2a2a33;
+  --rev-muted: #5a5a66;
+  --rev-role-fg: #9090a0;
+  --rev-accent: var(--site-accent, #7c3aed);
+  --rev-card-bg: #ffffff;
+  --rev-border: #e6e6ec;
+}
+
+/* Принудительная тёмная тема */
+.rev-block[data-theme='dark'] {
+  --rev-bg: #14141a;
+  --rev-fg: #ffffff;
+  --rev-quote-fg: #ffffff;
+  --rev-muted: #b9b9c6;
+  --rev-role-fg: #b9b9c6;
+  --rev-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --rev-card-bg: #1c1c24;
+  --rev-border: #2a2a34;
+}
+
+/* Вертикальные отступы */
+.rev-block[data-spacing='compact'] {
+  --rev-pad-top: 52px;
+  --rev-pad-bottom: 52px;
+}
+
+.rev-block[data-spacing='normal'] {
+  --rev-pad-top: 84px;
+  --rev-pad-bottom: 84px;
+}
+
+.rev-block[data-spacing='spacious'] {
+  --rev-pad-top: 118px;
+  --rev-pad-bottom: 118px;
+}
+
+/* Ширина контента */
+.rev-block[data-width='narrow'] {
+  --rev-max: 760px;
+  --rev-side-pad: 40px;
+}
+
+.rev-block[data-width='normal'] {
+  --rev-max: 888px;
+  --rev-side-pad: 56px;
+}
+
+.rev-block[data-width='wide'] {
+  --rev-max: 1068px;
+  --rev-side-pad: 32px;
+}
+
+.rev-block[data-width='full'] {
+  --rev-max: 100%;
+  --rev-side-pad: 24px;
+}
+
+.rev-wrap {
+  width: 100%;
+  padding: var(--rev-pad-top) var(--rev-side-pad) var(--rev-pad-bottom);
+}
+
+.rev-inner {
+  width: 100%;
+  max-width: var(--rev-max);
+  margin: 0 auto;
+}
+
+/* Шапка секции */
+.rev-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.rev-eyebrow {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.26px;
+  color: var(--rev-accent);
+  text-align: center;
+}
+
+.rev-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--rev-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.rev-subtitle {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--rev-muted);
+  text-align: center;
+  word-break: break-word;
+}
+
+.rev-eyebrow p,
+.rev-title p,
+.rev-subtitle p,
+.rev-text p,
+.rev-name p,
+.rev-role p,
+.rev-link-text p {
+  margin: 0;
+}
+
+.rev-head > [data-cv-el='title'] {
+  margin-top: 14px;
+}
+
+.rev-head > [data-cv-el='title']:first-child {
+  margin-top: 0;
+}
+
+.rev-head > [data-cv-el='subtitle'] {
+  margin-top: 14px;
+}
+
+/* Слоты элементов */
+.rev-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.rev-item-box {
+  max-width: 100%;
+}
+
+.rev-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.rev-item-slot[data-resized='true'] .rev-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* =========================================================
+   Базовая раскладка: Сетка · 3 (grid3)
+   ========================================================= */
+.rev-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.rev-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: 28px 26px;
+  background: var(--rev-card-bg);
+  border: 1px solid var(--rev-border);
+  border-radius: var(--rev-card-radius, 16px);
+  transition: border-color 0.16s ease;
+}
+
+.rev-stars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.rev-text-wrap {
+  margin-top: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rev-text {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--rev-quote-fg);
+  word-break: break-word;
+}
+
+.rev-text-wrap[data-quoted='true'] .rev-text p:first-child::before {
+  content: '«';
+}
+
+.rev-text-wrap[data-quoted='true'] .rev-text p:last-child::after {
+  content: '»';
+}
+
+.rev-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  min-width: 0;
+}
+
+.rev-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #e7e7ee 0%, #d4d4df 100%);
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 24px;
+  color: #7a7a86;
+  user-select: none;
+}
+
+.rev-author {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.rev-name {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--rev-fg);
+  word-break: break-word;
+}
+
+.rev-role {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 19px;
+  color: var(--rev-role-fg);
+  word-break: break-word;
+}
+
+.rev-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin-top: 14px;
+  color: var(--rev-accent);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+a.rev-link:hover {
+  opacity: 0.8;
+}
+
+.rev-link svg {
+  flex: none;
+  color: currentColor;
+}
+
+.rev-link-text {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--rev-accent);
+}
+
+/* =========================================================
+   Вариант 2: Сетка · 2 (grid2)
+   ========================================================= */
+.rev-block[data-layout='grid2'] .rev-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.rev-block[data-layout='grid2'] .rev-text {
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* =========================================================
+   Вариант 3: Без рамок (plain)
+   ========================================================= */
+.rev-block[data-layout='plain'] .rev-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+}
+
+.rev-block[data-layout='plain'] .rev-card {
+  padding: 0 8px;
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Скрытый блок */
+.rev-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.rev-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 26, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 860px)
+   ========================================================= */
+@container (max-width: 860px) {
+  .rev-title {
+    font-size: 36px;
+  }
+
+  .rev-subtitle {
+    font-size: 17px;
+  }
+
+  .rev-grid,
+  .rev-block[data-layout='plain'] .rev-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .rev-block[data-spacing='compact'] {
+    --rev-pad-top: 36px;
+    --rev-pad-bottom: 36px;
+  }
+
+  .rev-block[data-spacing='normal'] {
+    --rev-pad-top: 52px;
+    --rev-pad-bottom: 52px;
+  }
+
+  .rev-block[data-spacing='spacious'] {
+    --rev-pad-top: 72px;
+    --rev-pad-bottom: 72px;
+  }
+
+  .rev-wrap {
+    padding: var(--rev-pad-top) 22px var(--rev-pad-bottom);
+  }
+
+  .rev-inner,
+  .rev-head {
+    max-width: 100%;
+  }
+
+  .rev-title {
+    font-size: 30px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .rev-subtitle {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .rev-grid,
+  .rev-block[data-layout='grid2'] .rev-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .rev-block[data-layout='plain'] .rev-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}

@@ -23,6 +23,8 @@ import {
   sanitizePlatformOffsetMap,
   sanitizePlatformSizeMap,
   sanitizeResponsiveBoxes,
+  sanitizeReviewsOffsetMap,
+  sanitizeReviewsSizeMap,
   sanitizeStatsOffsetMap,
   sanitizeStatsSizeMap,
   sanitizeStepsOffsetMap,
@@ -34,6 +36,7 @@ import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createMerits } from '../../../core/meritsDefaults';
 import { createPlatform } from '../../../core/platformDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
+import { createReviews } from '../../../core/reviewsDefaults';
 import { createStats } from '../../../core/statsDefaults';
 import { createSteps } from '../../../core/stepsDefaults';
 import { createTeachers } from '../../../core/teachersDefaults';
@@ -105,6 +108,12 @@ import type {
   PricingStat,
   PricingTextId,
   PricingTheme,
+  ReviewsBlock,
+  ReviewsContentWidth,
+  ReviewsItem,
+  ReviewsLayout,
+  ReviewsTextId,
+  ReviewsTheme,
   SiteStyle,
   Spacing,
   StatsBlock,
@@ -165,6 +174,10 @@ const VALID_COURSES_LAYOUTS: CoursesLayout[] = ['list', 'cards', 'dark'];
 const VALID_COURSES_THEMES: CoursesTheme[] = ['auto', 'light', 'dark'];
 const VALID_COURSES_WIDTHS: CoursesContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const COURSES_TEXT_KEYS: CoursesTextId[] = ['eyebrow', 'title', 'subtitle'];
+const VALID_REVIEWS_LAYOUTS: ReviewsLayout[] = ['grid3', 'grid2', 'plain', 'dark'];
+const VALID_REVIEWS_THEMES: ReviewsTheme[] = ['auto', 'light', 'dark'];
+const VALID_REVIEWS_WIDTHS: ReviewsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const REVIEWS_TEXT_KEYS: ReviewsTextId[] = ['eyebrow', 'title', 'subtitle'];
 
 const TEXT_KEYS: TextId[] = [
   'eyebrow',
@@ -322,6 +335,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   heading: 'promo',
   features: 'promo',
   courses: 'promo',
+  reviews: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -1415,6 +1429,74 @@ function sanitizeCoursesBlock(candidate: Record<string, unknown>): CoursesBlock 
   };
 }
 
+function sanitizeReviewsItems(raw: unknown, fallback: ReviewsItem[]): ReviewsItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const sanitized: ReviewsItem[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    sanitized.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `rev-${crypto.randomUUID().slice(0, 8)}`,
+      name: typeof obj.name === 'string' ? obj.name : '<p>Автор отзыва</p>',
+      role: typeof obj.role === 'string' ? obj.role : '',
+      text: typeof obj.text === 'string' ? obj.text : '',
+      sourceLabel: typeof obj.sourceLabel === 'string' ? obj.sourceLabel : '',
+      sourceUrl: typeof obj.sourceUrl === 'string' ? obj.sourceUrl : '',
+    });
+  }
+
+  return sanitized.length > 0 ? sanitized : fallback;
+}
+
+function sanitizeReviewsBlock(candidate: Record<string, unknown>): ReviewsBlock {
+  const fallback = createReviews();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of REVIEWS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const rawLayout: ReviewsLayout = VALID_REVIEWS_LAYOUTS.includes(
+    candidate.layout as ReviewsLayout,
+  )
+    ? (candidate.layout as ReviewsLayout)
+    : fallback.layout;
+  const layout: ReviewsLayout = rawLayout === 'dark' ? 'grid3' : rawLayout;
+  const theme: ReviewsTheme = VALID_REVIEWS_THEMES.includes(candidate.theme as ReviewsTheme)
+    ? (candidate.theme as ReviewsTheme)
+    : rawLayout === 'dark'
+      ? 'dark'
+      : fallback.theme;
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'reviews',
+    layout,
+    theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_REVIEWS_WIDTHS.includes(candidate.contentWidth as ReviewsContentWidth)
+      ? (candidate.contentWidth as ReviewsContentWidth)
+      : fallback.contentWidth,
+    content,
+    items: sanitizeReviewsItems(candidate.items, fallback.items),
+    offsets: sanitizeReviewsOffsetMap(candidate.offsets),
+    sizes: sanitizeReviewsSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -1456,6 +1538,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'courses') {
     return sanitizeCoursesBlock(candidate);
+  }
+  if (candidate.type === 'reviews') {
+    return sanitizeReviewsBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -1539,6 +1624,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'heading' ||
       obj.type === 'features' ||
       obj.type === 'courses' ||
+      obj.type === 'reviews' ||
       obj.content)
   ) {
     return {
