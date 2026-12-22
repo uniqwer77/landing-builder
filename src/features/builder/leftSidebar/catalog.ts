@@ -3,7 +3,7 @@ import { AppWindow, Award, BarChart2, BarChart3, Zap, GraduationCap, Grid2x2, Fi
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'media';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'media';
 
 export interface CatalogItem {
   type: BlockType;
@@ -29,6 +29,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'teachers',   title: 'Преподаватели',    hint: 'Карточки · круглые фото · список',  icon: Users,             category: 'Контент' },
   { type: 'heading',    title: 'Заголовок + текст', hint: 'По центру · слева · сбоку · крупный', icon: Type,            category: 'Контент' },
   { type: 'features',   title: 'Преимущества',     hint: 'Карточки · без рамок · строки · тёмный', icon: Grid2x2,       category: 'Контент' },
+  { type: 'courses',    title: 'Курсы / программа', hint: 'Список · карточки · тёмный',        icon: GraduationCap,     category: 'Контент' },
   { type: 'media',      title: 'Видео и фото',     hint: 'Ролик + галерея с занятий',         icon: Play,              category: 'Контент' },
 ];
 

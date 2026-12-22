@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CarouselSection } from '../../../../core/CarouselSection';
 import { CourseGridSection } from '../../../../core/CourseGridSection';
+import { CoursesSection } from '../../../../core/CoursesSection';
 import { CoverSection } from '../../../../core/CoverSection';
 import { CtaSection } from '../../../../core/CtaSection';
 import { FeaturesSection } from '../../../../core/FeaturesSection';
@@ -32,6 +33,7 @@ import stepsCss from '../../../../core/steps.css?inline';
 import teachersCss from '../../../../core/teachers.css?inline';
 import headingCss from '../../../../core/heading.css?inline';
 import featuresCss from '../../../../core/features.css?inline';
+import coursesCss from '../../../../core/courses.css?inline';
 import { STEPS_INLINE_SCRIPT } from '../../../../core/stepsRuntime';
 import { buildSiteStyleVars, sanitizeSiteStyle } from '../../../../core/siteStyle';
 import type { LandingBlock, SiteStyle } from '../../../../core/types';
@@ -107,6 +109,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <HeadingSection key={block.id} block={block} />
               ) : block.type === 'features' ? (
                 <FeaturesSection key={block.id} block={block} />
+              ) : block.type === 'courses' ? (
+                <CoursesSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -208,6 +212,7 @@ ${stepsCss}
 ${teachersCss}
 ${headingCss}
 ${featuresCss}
+${coursesCss}
     </style>
   </head>
   <body>

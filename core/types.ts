@@ -63,6 +63,10 @@ export type FeaturesTextId = 'eyebrow' | 'title' | 'subtitle';
 
 export type FeaturesElementId = 'eyebrow' | 'title' | 'subtitle' | 'grid';
 
+export type CoursesTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type CoursesElementId = 'eyebrow' | 'title' | 'subtitle' | 'list';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -76,7 +80,8 @@ export type AnyTextId =
   | StepsTextId
   | TeachersTextId
   | HeadingTextId
-  | FeaturesTextId;
+  | FeaturesTextId
+  | CoursesTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -90,7 +95,8 @@ export type AnyElementId =
   | StepsElementId
   | TeachersElementId
   | HeadingElementId
-  | FeaturesElementId;
+  | FeaturesElementId
+  | CoursesElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -188,6 +194,19 @@ export interface FeaturesItem {
   id: string;
   title: string;
   description: string;
+}
+
+export type CoursesLayout = 'list' | 'cards' | 'dark';
+export type CoursesTheme = 'auto' | 'light' | 'dark';
+export type CoursesContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface CoursesItem {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  lessons: string;
+  hours: string;
 }
 
 export interface TeachersItem {
@@ -525,6 +544,20 @@ export interface FeaturesBlock {
   hidden: boolean;
 }
 
+export interface CoursesBlock {
+  id: string;
+  type: 'courses';
+  layout: CoursesLayout;
+  theme: CoursesTheme;
+  spacing: Spacing;
+  contentWidth: CoursesContentWidth;
+  content: Record<CoursesTextId, string>;
+  items: CoursesItem[];
+  offsets: Partial<Record<CoursesElementId, Offset>>;
+  sizes: Partial<Record<CoursesElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -538,4 +571,5 @@ export type LandingBlock =
   | StepsBlock
   | TeachersBlock
   | HeadingBlock
-  | FeaturesBlock;
+  | FeaturesBlock
+  | CoursesBlock;

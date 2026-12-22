@@ -1,5 +1,6 @@
 import { createCarousel } from '../../../../core/carouselDefaults';
 import { createCourseGrid } from '../../../../core/courseGridDefaults';
+import { createCourses } from '../../../../core/coursesDefaults';
 import { createCover } from '../../../../core/coverDefaults';
 import { createCta } from '../../../../core/ctaDefaults';
 import { createFeatures } from '../../../../core/featuresDefaults';
@@ -40,6 +41,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createHeading();
     case 'features':
       return createFeatures();
+    case 'courses':
+      return createCourses();
     case 'cover':
     default:
       return createCover();

@@ -4,6 +4,8 @@ import type {
   CarouselElementId,
   CourseGridBlock,
   CourseGridElementId,
+  CoursesBlock,
+  CoursesElementId,
   CoverBlock,
   CtaBlock,
   CtaElementId,
@@ -164,6 +166,15 @@ export const FEATURES_ELEMENT_IDS: readonly FeaturesElementId[] = [
 ] as const;
 
 const FEATURES_ELEMENT_ID_SET = new Set<string>(FEATURES_ELEMENT_IDS);
+
+export const COURSES_ELEMENT_IDS: readonly CoursesElementId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'list',
+] as const;
+
+const COURSES_ELEMENT_ID_SET = new Set<string>(COURSES_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -424,6 +435,22 @@ export function sanitizeFeaturesSizeMap(
   >;
 }
 
+export function sanitizeCoursesOffsetMap(
+  raw: unknown,
+): Partial<Record<CoursesElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => COURSES_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<CoursesElementId, Offset>
+  >;
+}
+
+export function sanitizeCoursesSizeMap(
+  raw: unknown,
+): Partial<Record<CoursesElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => COURSES_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<CoursesElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -483,7 +510,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'steps' ||
     block.type === 'teachers' ||
     block.type === 'heading' ||
-    block.type === 'features'
+    block.type === 'features' ||
+    block.type === 'courses'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -510,6 +538,7 @@ export function normalizeBlockResponsive(block: StepsBlock): StepsBlock;
 export function normalizeBlockResponsive(block: TeachersBlock): TeachersBlock;
 export function normalizeBlockResponsive(block: HeadingBlock): HeadingBlock;
 export function normalizeBlockResponsive(block: FeaturesBlock): FeaturesBlock;
+export function normalizeBlockResponsive(block: CoursesBlock): CoursesBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -594,6 +623,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeFeaturesOffsetMap(block.offsets),
       sizes: sanitizeFeaturesSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'courses') {
+    return {
+      ...block,
+      offsets: sanitizeCoursesOffsetMap(block.offsets),
+      sizes: sanitizeCoursesSizeMap(block.sizes),
     };
   }
   return {
@@ -741,6 +777,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'courses') {
+    const key = el as CoursesElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
   const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
@@ -776,7 +821,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'steps' ||
     block.type === 'teachers' ||
     block.type === 'heading' ||
-    block.type === 'features'
+    block.type === 'features' ||
+    block.type === 'courses'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

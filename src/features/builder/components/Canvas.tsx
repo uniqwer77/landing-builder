@@ -4,6 +4,7 @@ import { buildSiteStyleVars } from '../../../../core/siteStyle';
 import type { LandingBlock } from '../../../../core/types';
 import { CarouselBlockView } from '../blocks/carousel/CarouselBlockView';
 import { CourseGridBlockView } from '../blocks/courseGrid/CourseGridBlockView';
+import { CoursesBlockView } from '../blocks/courses/CoursesBlockView';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
 import { CtaBlockView } from '../blocks/cta/CtaBlockView';
 import { FeaturesBlockView } from '../blocks/features/FeaturesBlockView';
@@ -66,6 +67,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <HeadingBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'features' ? (
             <FeaturesBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'courses' ? (
+            <CoursesBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}
