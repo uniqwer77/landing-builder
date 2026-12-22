@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import {
   clampBorderRadius,
@@ -28,8 +28,39 @@ function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFiel
   const [draft, setDraft] = useState(value);
   const [focused, setFocused] = useState(false);
   const skipCommitOnBlurRef = useRef(false);
+  const rafIdRef = useRef<number | null>(null);
+  const pendingHexRef = useRef<string | null>(null);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  const cancelScheduledColor = () => {
+    if (rafIdRef.current !== null) {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    pendingHexRef.current = null;
+  };
+
+  useEffect(() => cancelScheduledColor, []);
+
+  const scheduleColorChange = (hex: string) => {
+    pendingHexRef.current = hex;
+    if (rafIdRef.current !== null) return;
+    rafIdRef.current = window.requestAnimationFrame(() => {
+      rafIdRef.current = null;
+      const next = pendingHexRef.current;
+      pendingHexRef.current = null;
+      if (next) {
+        onChangeRef.current(next, coalesceKey);
+      }
+    });
+  };
 
   const commitDraft = (raw: string) => {
+    cancelScheduledColor();
     if (isValidHexColor(raw)) {
       const normalized = normalizeHexColor(raw, value);
       setDraft(normalized);
@@ -98,7 +129,7 @@ function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFiel
             onChange={(e) => {
               const hex = normalizeHexColor(e.target.value, value);
               setDraft(hex);
-              onChange(hex, coalesceKey);
+              scheduleColorChange(hex);
             }}
           />
         </label>

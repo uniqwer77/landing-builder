@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../../../core/cx';
 import { buildSiteStyleVars } from '../../../../core/siteStyle';
+import type { LandingBlock } from '../../../../core/types';
 import { CarouselBlockView } from '../blocks/carousel/CarouselBlockView';
 import { CourseGridBlockView } from '../blocks/courseGrid/CourseGridBlockView';
 import { CoverBlockView } from '../blocks/cover/CoverBlockView';
@@ -18,12 +19,70 @@ import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
 
+const CanvasBlocks = memo(function CanvasBlocks({
+  blocks,
+  onAddCover,
+}: {
+  blocks: LandingBlock[];
+  onAddCover: () => void;
+}) {
+  if (blocks.length === 0) {
+    return (
+      <div className={styles.empty}>
+        <DropSlot index={0} />
+        <button type="button" onClick={onAddCover}>
+          Добавить блок «Обложка»
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {blocks.map((block, i) => (
+        <Fragment key={block.id}>
+          <DropSlot index={i} />
+          {block.type === 'leadForm' ? (
+            <LeadFormBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'pricing' ? (
+            <PricingBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'cta' ? (
+            <CtaBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'carousel' ? (
+            <CarouselBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'grid' ? (
+            <CourseGridBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'platform' ? (
+            <PlatformBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'stats' ? (
+            <StatsBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'merits' ? (
+            <MeritsBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'steps' ? (
+            <StepsBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'teachers' ? (
+            <TeachersBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'heading' ? (
+            <HeadingBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'features' ? (
+            <FeaturesBlockView block={block} index={i} total={blocks.length} />
+          ) : (
+            <CoverBlockView block={block} index={i} total={blocks.length} />
+          )}
+        </Fragment>
+      ))}
+      <DropSlot index={blocks.length} />
+    </>
+  );
+});
+
 export function Canvas() {
   const blocks = useBuilderStore((s) => s.blocks);
   const siteStyle = useBuilderStore((s) => s.siteStyle);
   const device = useBuilderStore((s) => s.device);
   const zoom = useBuilderStore((s) => s.zoom);
   const addBlock = useBuilderStore((s) => s.addBlock);
+  const handleAddCover = useMemo(() => () => addBlock('cover'), [addBlock]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const artboardRef = useRef<HTMLDivElement>(null);
@@ -95,50 +154,7 @@ export function Canvas() {
           data-site-root
           data-device={device}
         >
-          {blocks.length === 0 ? (
-            <div className={styles.empty}>
-              <DropSlot index={0} />
-              <button type="button" onClick={() => addBlock('cover')}>
-                Добавить блок «Обложка»
-              </button>
-            </div>
-          ) : (
-            <>
-              {blocks.map((block, i) => (
-                <Fragment key={block.id}>
-                  <DropSlot index={i} />
-                  {block.type === 'leadForm' ? (
-                    <LeadFormBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'pricing' ? (
-                    <PricingBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'cta' ? (
-                    <CtaBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'carousel' ? (
-                    <CarouselBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'grid' ? (
-                    <CourseGridBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'platform' ? (
-                    <PlatformBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'stats' ? (
-                    <StatsBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'merits' ? (
-                    <MeritsBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'steps' ? (
-                    <StepsBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'teachers' ? (
-                    <TeachersBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'heading' ? (
-                    <HeadingBlockView block={block} index={i} total={blocks.length} />
-                  ) : block.type === 'features' ? (
-                    <FeaturesBlockView block={block} index={i} total={blocks.length} />
-                  ) : (
-                    <CoverBlockView block={block} index={i} total={blocks.length} />
-                  )}
-                </Fragment>
-              ))}
-              <DropSlot index={blocks.length} />
-            </>
-          )}
+          <CanvasBlocks blocks={blocks} onAddCover={handleAddCover} />
         </div>
       </div>
     </div>

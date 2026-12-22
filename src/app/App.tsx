@@ -9,16 +9,28 @@ import { useBuilderStore } from '../features/builder/store/builderStore';
 import { MyLandingsScreen, useLandingsStore } from '../features/landings';
 import styles from './app.module.css';
 
-export default function App() {
-  const activeLandingId = useLandingsStore((s) => s.activeLandingId);
+function PreviewOverlay() {
   const activeLandingTitle = useLandingsStore(
     (s) => s.landings.find((item) => item.id === s.activeLandingId)?.title ?? 'Лендинг',
   );
-  const siteStyleOpen = useBuilderStore((s) => s.siteStyleOpen);
-  const preview = useBuilderStore((s) => s.preview);
   const blocks = useBuilderStore((s) => s.blocks);
   const siteStyle = useBuilderStore((s) => s.siteStyle);
   const setPreview = useBuilderStore((s) => s.setPreview);
+
+  return (
+    <LandingPreview
+      title={activeLandingTitle}
+      blocks={blocks}
+      siteStyle={siteStyle}
+      onClose={() => setPreview(false)}
+    />
+  );
+}
+
+export default function App() {
+  const activeLandingId = useLandingsStore((s) => s.activeLandingId);
+  const siteStyleOpen = useBuilderStore((s) => s.siteStyleOpen);
+  const preview = useBuilderStore((s) => s.preview);
 
   // Автоматический импорт при переходе по шаринг-ссылке (#import=LB1:...)
   useEffect(() => {
@@ -52,7 +64,7 @@ export default function App() {
         useLandingsStore
           .getState()
           .syncActiveLandingBlocks(state.blocks, state.siteStyle);
-      }, 250);
+      }, 800);
     });
 
     return () => {
@@ -109,14 +121,7 @@ export default function App() {
         </div>
       </div>
 
-      {preview && (
-        <LandingPreview
-          title={activeLandingTitle}
-          blocks={blocks}
-          siteStyle={siteStyle}
-          onClose={() => setPreview(false)}
-        />
-      )}
+      {preview && <PreviewOverlay />}
     </>
   );
 }
