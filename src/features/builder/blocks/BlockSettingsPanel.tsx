@@ -38,6 +38,7 @@ import { ScheduleSettingsPanel } from './schedule/ScheduleSettingsPanel';
 import { BeforeAfterSettingsPanel } from './beforeAfter/BeforeAfterSettingsPanel';
 import { BonusesSettingsPanel } from './bonuses/BonusesSettingsPanel';
 import { CertificateSettingsPanel } from './certificate/CertificateSettingsPanel';
+import { SubscribeSettingsPanel } from './subscribe/SubscribeSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -125,6 +126,8 @@ export function BlockSettingsPanel() {
       return <BonusesSettingsPanel key={block.id} block={block} />;
     case 'certificate':
       return <CertificateSettingsPanel key={block.id} block={block} />;
+    case 'subscribe':
+      return <SubscribeSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

@@ -78,6 +78,8 @@ import {
   sanitizeBonusesSizeMap,
   sanitizeCertificateOffsetMap,
   sanitizeCertificateSizeMap,
+  sanitizeSubscribeOffsetMap,
+  sanitizeSubscribeSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -104,6 +106,7 @@ import { createSchedule } from '../../../core/scheduleDefaults';
 import { createBeforeAfter } from '../../../core/beforeAfterDefaults';
 import { createBonuses } from '../../../core/bonusesDefaults';
 import { createCertificate } from '../../../core/certificateDefaults';
+import { createSubscribe } from '../../../core/subscribeDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -316,6 +319,11 @@ import type {
   CertificateLayout,
   CertificatePoint,
   CertificateTextId,
+  SubscribeBandTone,
+  SubscribeBlock,
+  SubscribeContentWidth,
+  SubscribeLayout,
+  SubscribeTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -598,6 +606,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   beforeAfter: 'promo',
   bonuses: 'promo',
   certificate: 'promo',
+  subscribe: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3283,6 +3292,63 @@ function sanitizeCertificateBlock(candidate: Record<string, unknown>): Certifica
   };
 }
 
+const VALID_SUBSCRIBE_LAYOUTS: readonly SubscribeLayout[] = ['band', 'card'];
+const VALID_SUBSCRIBE_BAND_TONES: readonly SubscribeBandTone[] = ['accent', 'dark'];
+const VALID_SUBSCRIBE_WIDTHS: readonly SubscribeContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const SUBSCRIBE_TEXT_KEYS: SubscribeTextId[] = ['title', 'description', 'buttonText', 'note'];
+
+function sanitizeSubscribeBlock(candidate: Record<string, unknown>): SubscribeBlock {
+  const fallback = createSubscribe();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<SubscribeTextId, string> = { ...fallback.content };
+  for (const key of SUBSCRIBE_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'subscribe',
+    layout: VALID_SUBSCRIBE_LAYOUTS.includes(candidate.layout as SubscribeLayout)
+      ? (candidate.layout as SubscribeLayout)
+      : fallback.layout,
+    bandTone: VALID_SUBSCRIBE_BAND_TONES.includes(candidate.bandTone as SubscribeBandTone)
+      ? (candidate.bandTone as SubscribeBandTone)
+      : fallback.bandTone,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_SUBSCRIBE_WIDTHS.includes(
+      candidate.contentWidth as SubscribeContentWidth,
+    )
+      ? (candidate.contentWidth as SubscribeContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    placeholder:
+      typeof candidate.placeholder === 'string' ? candidate.placeholder : fallback.placeholder,
+    content,
+    offsets: sanitizeSubscribeOffsetMap(candidate.offsets),
+    sizes: sanitizeSubscribeSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3396,6 +3462,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'certificate') {
     return sanitizeCertificateBlock(candidate);
+  }
+  if (candidate.type === 'subscribe') {
+    return sanitizeSubscribeBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }

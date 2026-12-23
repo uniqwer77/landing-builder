@@ -37,6 +37,7 @@ import { ScheduleSection } from '../../../../core/ScheduleSection';
 import { BeforeAfterSection } from '../../../../core/BeforeAfterSection';
 import { BonusesSection } from '../../../../core/BonusesSection';
 import { CertificateSection } from '../../../../core/CertificateSection';
+import { SubscribeSection } from '../../../../core/SubscribeSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -85,6 +86,8 @@ import scheduleCss from '../../../../core/schedule.css?inline';
 import beforeAfterCss from '../../../../core/beforeAfter.css?inline';
 import bonusesCss from '../../../../core/bonuses.css?inline';
 import certificateCss from '../../../../core/certificate.css?inline';
+import subscribeCss from '../../../../core/subscribe.css?inline';
+import { SUBSCRIBE_INLINE_SCRIPT } from '../../../../core/subscribeRuntime';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -215,6 +218,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <BonusesSection key={block.id} block={block} />
               ) : block.type === 'certificate' ? (
                 <CertificateSection key={block.id} block={block} />
+              ) : block.type === 'subscribe' ? (
+                <SubscribeSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -341,6 +346,7 @@ ${scheduleCss}
 ${beforeAfterCss}
 ${bonusesCss}
 ${certificateCss}
+${subscribeCss}
     </style>
   </head>
   <body>
@@ -402,6 +408,7 @@ ${certificateCss}
       ${PRICING_TABLE_INLINE_SCRIPT}
       ${POPUP_INLINE_SCRIPT}
       ${TABS_INLINE_SCRIPT}
+      ${SUBSCRIBE_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

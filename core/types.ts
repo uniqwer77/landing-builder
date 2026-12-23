@@ -170,6 +170,10 @@ export type CertificateTextId = 'eyebrow' | 'title' | 'description';
 
 export type CertificateElementId = 'eyebrow' | 'title' | 'description' | 'points' | 'media';
 
+export type SubscribeTextId = 'title' | 'description' | 'buttonText' | 'note';
+
+export type SubscribeElementId = 'title' | 'description' | 'form' | 'note';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -207,7 +211,8 @@ export type AnyTextId =
   | ScheduleTextId
   | BeforeAfterTextId
   | BonusesTextId
-  | CertificateTextId;
+  | CertificateTextId
+  | SubscribeTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -244,7 +249,8 @@ export type AnyElementId =
   | ScheduleElementId
   | BeforeAfterElementId
   | BonusesElementId
-  | CertificateElementId;
+  | CertificateElementId
+  | SubscribeElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1354,6 +1360,29 @@ export interface CertificateBlock {
   hidden: boolean;
 }
 
+export type SubscribeLayout = 'band' | 'card';
+export type SubscribeBandTone = 'accent' | 'dark';
+export type SubscribeContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface SubscribeBlock {
+  id: string;
+  type: 'subscribe';
+  layout: SubscribeLayout;
+  /** Фон полосы в вариации «Полоса»: акцентный или тёмный. */
+  bandTone: SubscribeBandTone;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: SubscribeContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  /** Плейсхолдер поля ввода email. */
+  placeholder: string;
+  content: Record<SubscribeTextId, string>;
+  offsets: Partial<Record<SubscribeElementId, Offset>>;
+  sizes: Partial<Record<SubscribeElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1392,4 +1421,5 @@ export type LandingBlock =
   | ScheduleBlock
   | BeforeAfterBlock
   | BonusesBlock
-  | CertificateBlock;
+  | CertificateBlock
+  | SubscribeBlock;

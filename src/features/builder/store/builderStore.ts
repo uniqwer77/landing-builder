@@ -96,6 +96,7 @@ import type {
   BonusesBlock,
   BonusItem,
   CertificateBlock,
+  SubscribeBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -152,7 +153,8 @@ export type BlockPatch =
   | Partial<Omit<ScheduleBlock, 'id' | 'type'>>
   | Partial<Omit<BeforeAfterBlock, 'id' | 'type'>>
   | Partial<Omit<BonusesBlock, 'id' | 'type'>>
-  | Partial<Omit<CertificateBlock, 'id' | 'type'>>;
+  | Partial<Omit<CertificateBlock, 'id' | 'type'>>
+  | Partial<Omit<SubscribeBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];

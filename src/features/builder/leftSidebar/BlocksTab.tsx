@@ -44,6 +44,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'beforeAfter',
   'bonuses',
   'certificate',
+  'subscribe',
 ]);
 
 export function BlocksTab() {

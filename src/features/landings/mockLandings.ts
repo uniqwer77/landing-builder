@@ -355,13 +355,15 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     firstVisible.type === 'audience' ||
     firstVisible.type === 'schedule' ||
     firstVisible.type === 'beforeAfter' ||
-    firstVisible.type === 'bonuses'
+    firstVisible.type === 'bonuses' ||
+    firstVisible.type === 'subscribe'
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(
     firstVisible.type === 'platform' ||
       firstVisible.type === 'textPhoto' ||
-      firstVisible.type === 'certificate'
+      firstVisible.type === 'certificate' ||
+      firstVisible.type === 'subscribe'
       ? firstVisible.content.description
       : firstVisible.type === 'tabs'
         ? (firstVisible.items[0]?.title ?? '')
@@ -374,7 +376,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
           firstVisible.type === 'cta' ||
           firstVisible.type === 'platform' ||
           firstVisible.type === 'timer' ||
-          firstVisible.type === 'textPhoto'
+          firstVisible.type === 'textPhoto' ||
+          firstVisible.type === 'subscribe'
         ? firstVisible.content.buttonText
         : firstVisible.type === 'carousel' ||
             firstVisible.type === 'grid' ||
