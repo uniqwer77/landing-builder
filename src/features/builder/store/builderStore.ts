@@ -86,6 +86,8 @@ import type {
   TabsItem,
   ChecklistBlock,
   ChecklistItem,
+  AudienceBlock,
+  AudienceItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -136,7 +138,8 @@ export type BlockPatch =
   | Partial<Omit<ZigzagBlock, 'id' | 'type'>>
   | Partial<Omit<CardsGridBlock, 'id' | 'type'>>
   | Partial<Omit<TabsBlock, 'id' | 'type'>>
-  | Partial<Omit<ChecklistBlock, 'id' | 'type'>>;
+  | Partial<Omit<ChecklistBlock, 'id' | 'type'>>
+  | Partial<Omit<AudienceBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -354,6 +357,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<ChecklistItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateAudienceItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<AudienceItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1310,6 +1319,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateChecklistItem', id, itemId, patch },
+        ),
+
+      updateAudienceItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'audience') return s;
+            const current = target.items.find((item) => item.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((item) =>
+              item.id === itemId ? { ...item, ...patch } : item,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'audience' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateAudienceItem', id, itemId, patch },
         ),
 
       updateContactsItem: (id, itemId, patch, coalesceKey) =>

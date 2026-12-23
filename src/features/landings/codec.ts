@@ -66,6 +66,8 @@ import {
   sanitizeTabsSizeMap,
   sanitizeChecklistOffsetMap,
   sanitizeChecklistSizeMap,
+  sanitizeAudienceOffsetMap,
+  sanitizeAudienceSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -86,6 +88,7 @@ import { createZigzag } from '../../../core/zigzagDefaults';
 import { createCardsGrid } from '../../../core/cardsGridDefaults';
 import { createTabs } from '../../../core/tabsDefaults';
 import { createChecklist } from '../../../core/checklistDefaults';
+import { createAudience } from '../../../core/audienceDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -269,6 +272,11 @@ import type {
   TimerBlock,
   TimerTextId,
   TimerTheme,
+  AudienceBlock,
+  AudienceContentWidth,
+  AudienceItem,
+  AudienceLayout,
+  AudienceTextId,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
 import type { LandingContent } from '../../api/types';
@@ -544,6 +552,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   cardsGrid: 'promo',
   tabs: 'promo',
   checklist: 'promo',
+  audience: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2779,6 +2788,80 @@ function sanitizeChecklistBlock(candidate: Record<string, unknown>): ChecklistBl
   };
 }
 
+const VALID_AUDIENCE_LAYOUTS: readonly AudienceLayout[] = ['cards', 'photo', 'list'];
+const VALID_AUDIENCE_WIDTHS: readonly AudienceContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const AUDIENCE_TEXT_KEYS: AudienceTextId[] = ['title', 'subtitle'];
+
+function sanitizeAudienceBlock(candidate: Record<string, unknown>): AudienceBlock {
+  const fallback = createAudience();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<AudienceTextId, string> = { ...fallback.content };
+  for (const key of AUDIENCE_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: AudienceItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: AudienceItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `au-item-${crypto.randomUUID().slice(0, 8)}`,
+        tag: typeof obj.tag === 'string' ? obj.tag : '<p></p>',
+        title: typeof obj.title === 'string' ? obj.title : '<p></p>',
+        text: typeof obj.text === 'string' ? obj.text : '<p></p>',
+        image: typeof obj.image === 'string' ? obj.image : '',
+      });
+    }
+    if (parsed.length > 0) {
+      items = parsed;
+    }
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'audience',
+    layout: VALID_AUDIENCE_LAYOUTS.includes(candidate.layout as AudienceLayout)
+      ? (candidate.layout as AudienceLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_AUDIENCE_WIDTHS.includes(
+      candidate.contentWidth as AudienceContentWidth,
+    )
+      ? (candidate.contentWidth as AudienceContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    items,
+    offsets: sanitizeAudienceOffsetMap(candidate.offsets),
+    sizes: sanitizeAudienceSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2874,6 +2957,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'checklist') {
     return sanitizeChecklistBlock(candidate);
+  }
+  if (candidate.type === 'audience') {
+    return sanitizeAudienceBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2975,6 +3061,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'cardsGrid' ||
       obj.type === 'tabs' ||
       obj.type === 'checklist' ||
+      obj.type === 'audience' ||
       obj.content)
   ) {
     return {

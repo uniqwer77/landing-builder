@@ -30,6 +30,7 @@ import { createZigzag } from '../../../../core/zigzagDefaults';
 import { createCardsGrid } from '../../../../core/cardsGridDefaults';
 import { createTabs } from '../../../../core/tabsDefaults';
 import { createChecklist } from '../../../../core/checklistDefaults';
+import { createAudience } from '../../../../core/audienceDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -97,6 +98,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createTabs();
     case 'checklist':
       return createChecklist();
+    case 'audience':
+      return createAudience();
     case 'cover':
     default:
       return createCover();

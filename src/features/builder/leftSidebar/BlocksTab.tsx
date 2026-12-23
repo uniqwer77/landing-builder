@@ -38,6 +38,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'cardsGrid',
   'tabs',
   'checklist',
+  'audience',
 ]);
 
 export function BlocksTab() {

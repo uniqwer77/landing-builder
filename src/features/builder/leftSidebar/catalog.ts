@@ -3,7 +3,7 @@ import { AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Chec
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -49,6 +49,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'cardsGrid',  title: 'Сетка карточек',   hint: 'Иконки · картинки · цветные плитки', icon: LayoutGrid,       category: 'Ещё блоки' },
   { type: 'tabs',       title: 'Табы',             hint: 'Вкладки сверху · слева · пилюли',   icon: Folder,           category: 'Ещё блоки' },
   { type: 'checklist',  title: 'Чек-лист',         hint: '2/3 колонки · карточка · тёмный',   icon: Check,            category: 'Ещё блоки' },
+  { type: 'audience',   title: 'Для кого',         hint: 'Карточки · с фото · список',        icon: Users,            category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

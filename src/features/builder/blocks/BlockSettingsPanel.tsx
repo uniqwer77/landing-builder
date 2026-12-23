@@ -32,6 +32,7 @@ import { ZigzagSettingsPanel } from './zigzag/ZigzagSettingsPanel';
 import { CardsGridSettingsPanel } from './cardsGrid/CardsGridSettingsPanel';
 import { TabsSettingsPanel } from './tabs/TabsSettingsPanel';
 import { ChecklistSettingsPanel } from './checklist/ChecklistSettingsPanel';
+import { AudienceSettingsPanel } from './audience/AudienceSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -107,6 +108,8 @@ export function BlockSettingsPanel() {
       return <TabsSettingsPanel key={block.id} block={block} />;
     case 'checklist':
       return <ChecklistSettingsPanel key={block.id} block={block} />;
+    case 'audience':
+      return <AudienceSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

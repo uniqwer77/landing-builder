@@ -139,6 +139,10 @@ export type ChecklistTextId = 'title' | 'subtitle';
 
 export type ChecklistElementId = 'title' | 'subtitle' | 'list';
 
+export type AudienceTextId = 'title' | 'subtitle';
+
+export type AudienceElementId = 'title' | 'subtitle' | 'items';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -170,7 +174,8 @@ export type AnyTextId =
   | ZigzagTextId
   | CardsGridTextId
   | TabsTextId
-  | ChecklistTextId;
+  | ChecklistTextId
+  | AudienceTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -201,7 +206,8 @@ export type AnyElementId =
   | ZigzagElementId
   | CardsGridElementId
   | TabsElementId
-  | ChecklistElementId;
+  | ChecklistElementId
+  | AudienceElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1138,6 +1144,35 @@ export interface ChecklistBlock {
   hidden: boolean;
 }
 
+export type AudienceLayout = 'cards' | 'photo' | 'list';
+export type AudienceContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface AudienceItem {
+  id: string;
+  /** Возраст или сегмент аудитории (метка-бейдж). */
+  tag: string;
+  title: string;
+  text: string;
+  /** Загруженное фото (Data URL или URL) для вида «С фото». */
+  image: string;
+}
+
+export interface AudienceBlock {
+  id: string;
+  type: 'audience';
+  layout: AudienceLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: AudienceContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<AudienceTextId, string>;
+  items: AudienceItem[];
+  offsets: Partial<Record<AudienceElementId, Offset>>;
+  sizes: Partial<Record<AudienceElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1170,4 +1205,5 @@ export type LandingBlock =
   | ZigzagBlock
   | CardsGridBlock
   | TabsBlock
-  | ChecklistBlock;
+  | ChecklistBlock
+  | AudienceBlock;
