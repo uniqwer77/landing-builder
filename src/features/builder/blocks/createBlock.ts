@@ -35,6 +35,7 @@ import { createAuthor } from '../../../../core/authorDefaults';
 import { createSchedule } from '../../../../core/scheduleDefaults';
 import { createBeforeAfter } from '../../../../core/beforeAfterDefaults';
 import { createBonuses } from '../../../../core/bonusesDefaults';
+import { createCertificate } from '../../../../core/certificateDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -112,6 +113,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createBeforeAfter();
     case 'bonuses':
       return createBonuses();
+    case 'certificate':
+      return createCertificate();
     case 'cover':
     default:
       return createCover();

@@ -76,6 +76,8 @@ import {
   sanitizeBeforeAfterSizeMap,
   sanitizeBonusesOffsetMap,
   sanitizeBonusesSizeMap,
+  sanitizeCertificateOffsetMap,
+  sanitizeCertificateSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -101,6 +103,7 @@ import { createAuthor } from '../../../core/authorDefaults';
 import { createSchedule } from '../../../core/scheduleDefaults';
 import { createBeforeAfter } from '../../../core/beforeAfterDefaults';
 import { createBonuses } from '../../../core/bonusesDefaults';
+import { createCertificate } from '../../../core/certificateDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -308,6 +311,11 @@ import type {
   BonusesContentWidth,
   BonusesLayout,
   BonusesTextId,
+  CertificateBlock,
+  CertificateContentWidth,
+  CertificateLayout,
+  CertificatePoint,
+  CertificateTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -589,6 +597,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   schedule: 'promo',
   beforeAfter: 'promo',
   bonuses: 'promo',
+  certificate: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3200,6 +3209,80 @@ function sanitizeBonusesBlock(candidate: Record<string, unknown>): BonusesBlock 
   };
 }
 
+const VALID_CERTIFICATE_LAYOUTS: readonly CertificateLayout[] = ['right', 'left', 'center'];
+const VALID_CERTIFICATE_WIDTHS: readonly CertificateContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const CERTIFICATE_TEXT_KEYS: CertificateTextId[] = ['eyebrow', 'title', 'description'];
+
+function sanitizeCertificateBlock(candidate: Record<string, unknown>): CertificateBlock {
+  const fallback = createCertificate();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<CertificateTextId, string> = { ...fallback.content };
+  for (const key of CERTIFICATE_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let points: CertificatePoint[] = fallback.points;
+  if (Array.isArray(candidate.points)) {
+    const parsed: CertificatePoint[] = [];
+    for (const rawPoint of candidate.points) {
+      if (!rawPoint || typeof rawPoint !== 'object') continue;
+      const obj = rawPoint as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `ce-pt-${crypto.randomUUID().slice(0, 8)}`,
+        text: typeof obj.text === 'string' ? obj.text : '<p></p>',
+      });
+    }
+    points = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'certificate',
+    layout: VALID_CERTIFICATE_LAYOUTS.includes(candidate.layout as CertificateLayout)
+      ? (candidate.layout as CertificateLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_CERTIFICATE_WIDTHS.includes(
+      candidate.contentWidth as CertificateContentWidth,
+    )
+      ? (candidate.contentWidth as CertificateContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    image: typeof candidate.image === 'string' ? candidate.image : '',
+    imagePlaceholder:
+      typeof candidate.imagePlaceholder === 'string'
+        ? candidate.imagePlaceholder
+        : fallback.imagePlaceholder,
+    content,
+    points,
+    offsets: sanitizeCertificateOffsetMap(candidate.offsets),
+    sizes: sanitizeCertificateSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3311,6 +3394,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'bonuses') {
     return sanitizeBonusesBlock(candidate);
   }
+  if (candidate.type === 'certificate') {
+    return sanitizeCertificateBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -3416,6 +3502,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'schedule' ||
       obj.type === 'beforeAfter' ||
       obj.type === 'bonuses' ||
+      obj.type === 'certificate' ||
       obj.content)
   ) {
     return {

@@ -359,7 +359,9 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(
-    firstVisible.type === 'platform' || firstVisible.type === 'textPhoto'
+    firstVisible.type === 'platform' ||
+      firstVisible.type === 'textPhoto' ||
+      firstVisible.type === 'certificate'
       ? firstVisible.content.description
       : firstVisible.type === 'tabs'
         ? (firstVisible.items[0]?.title ?? '')
@@ -396,7 +398,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
             firstVisible.type === 'audience' ||
             firstVisible.type === 'schedule' ||
             firstVisible.type === 'beforeAfter' ||
-            firstVisible.type === 'bonuses'
+            firstVisible.type === 'bonuses' ||
+            firstVisible.type === 'certificate'
           ? 'Оставить заявку'
           : firstVisible.content.primaryButton,
   ).join(' ');

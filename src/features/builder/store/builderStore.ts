@@ -95,6 +95,7 @@ import type {
   BeforeAfterBlock,
   BonusesBlock,
   BonusItem,
+  CertificateBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -150,7 +151,8 @@ export type BlockPatch =
   | Partial<Omit<AuthorBlock, 'id' | 'type'>>
   | Partial<Omit<ScheduleBlock, 'id' | 'type'>>
   | Partial<Omit<BeforeAfterBlock, 'id' | 'type'>>
-  | Partial<Omit<BonusesBlock, 'id' | 'type'>>;
+  | Partial<Omit<BonusesBlock, 'id' | 'type'>>
+  | Partial<Omit<CertificateBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -399,6 +401,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<BonusItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateCertificatePoint: (
+    id: string,
+    pointId: string,
+    text: string,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1723,6 +1731,31 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateBonusItem', id, itemId, patch },
+        ),
+
+      updateCertificatePoint: (id, pointId, text, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'certificate') return s;
+            const current = target.points.find((pt) => pt.id === pointId);
+            if (!current || current.text === text) return s;
+            const nextPoints = target.points.map((pt) =>
+              pt.id === pointId ? { ...pt, text } : pt,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'certificate' ? { ...b, points: nextPoints } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateCertificatePoint', id, pointId, text },
         ),
 
       setElementBox: (id, el, box) =>

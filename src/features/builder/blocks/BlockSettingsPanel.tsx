@@ -37,6 +37,7 @@ import { AuthorSettingsPanel } from './author/AuthorSettingsPanel';
 import { ScheduleSettingsPanel } from './schedule/ScheduleSettingsPanel';
 import { BeforeAfterSettingsPanel } from './beforeAfter/BeforeAfterSettingsPanel';
 import { BonusesSettingsPanel } from './bonuses/BonusesSettingsPanel';
+import { CertificateSettingsPanel } from './certificate/CertificateSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -122,6 +123,8 @@ export function BlockSettingsPanel() {
       return <BeforeAfterSettingsPanel key={block.id} block={block} />;
     case 'bonuses':
       return <BonusesSettingsPanel key={block.id} block={block} />;
+    case 'certificate':
+      return <CertificateSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

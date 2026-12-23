@@ -166,6 +166,10 @@ export type BonusesTextId = 'title' | 'subtitle' | 'totalLabel' | 'totalSum';
 
 export type BonusesElementId = 'title' | 'subtitle' | 'items' | 'summary';
 
+export type CertificateTextId = 'eyebrow' | 'title' | 'description';
+
+export type CertificateElementId = 'eyebrow' | 'title' | 'description' | 'points' | 'media';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -202,7 +206,8 @@ export type AnyTextId =
   | AuthorTextId
   | ScheduleTextId
   | BeforeAfterTextId
-  | BonusesTextId;
+  | BonusesTextId
+  | CertificateTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -238,7 +243,8 @@ export type AnyElementId =
   | AuthorElementId
   | ScheduleElementId
   | BeforeAfterElementId
-  | BonusesElementId;
+  | BonusesElementId
+  | CertificateElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1319,6 +1325,35 @@ export interface BonusesBlock {
   hidden: boolean;
 }
 
+export type CertificateLayout = 'right' | 'left' | 'center';
+export type CertificateContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface CertificatePoint {
+  id: string;
+  /** Текст пункта списка. */
+  text: string;
+}
+
+export interface CertificateBlock {
+  id: string;
+  type: 'certificate';
+  layout: CertificateLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: CertificateContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  /** Загруженное изображение сертификата (Data URL или URL). Пустая строка — плейсхолдер. */
+  image: string;
+  /** Подпись внутри плейсхолдера, когда изображение не загружено. */
+  imagePlaceholder: string;
+  content: Record<CertificateTextId, string>;
+  points: CertificatePoint[];
+  offsets: Partial<Record<CertificateElementId, Offset>>;
+  sizes: Partial<Record<CertificateElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1356,4 +1391,5 @@ export type LandingBlock =
   | AuthorBlock
   | ScheduleBlock
   | BeforeAfterBlock
-  | BonusesBlock;
+  | BonusesBlock
+  | CertificateBlock;

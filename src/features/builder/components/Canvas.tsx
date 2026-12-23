@@ -39,6 +39,7 @@ import { AuthorBlockView } from '../blocks/author/AuthorBlockView';
 import { ScheduleBlockView } from '../blocks/schedule/ScheduleBlockView';
 import { BeforeAfterBlockView } from '../blocks/beforeAfter/BeforeAfterBlockView';
 import { BonusesBlockView } from '../blocks/bonuses/BonusesBlockView';
+import { CertificateBlockView } from '../blocks/certificate/CertificateBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -138,6 +139,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <BeforeAfterBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'bonuses' ? (
             <BonusesBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'certificate' ? (
+            <CertificateBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

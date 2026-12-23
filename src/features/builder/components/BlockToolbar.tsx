@@ -219,6 +219,12 @@ import {
   findBonusesPreset,
   getBonusesPresetLabel,
 } from '../blocks/bonuses/presets';
+import {
+  CERTIFICATE_PRESETS,
+  buildCertificatePresetPatch,
+  findCertificatePreset,
+  getCertificatePresetLabel,
+} from '../blocks/certificate/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -309,7 +315,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                           ? getBeforeAfterPresetLabel(block)
                                                                           : block.type === 'bonuses'
                                                                             ? getBonusesPresetLabel(block)
-                                                                            : getCoverPresetLabel(block);
+                                                                            : block.type === 'certificate'
+                                                                              ? getCertificatePresetLabel(block)
+                                                                              : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -499,6 +507,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? BONUSES_PRESETS.indexOf(current) : -1;
       const next = BONUSES_PRESETS[(currentIdx + 1) % BONUSES_PRESETS.length];
       updateBlock(block.id, buildBonusesPresetPatch(next));
+    } else if (block.type === 'certificate') {
+      const current = findCertificatePreset(block);
+      const currentIdx = current ? CERTIFICATE_PRESETS.indexOf(current) : -1;
+      const next = CERTIFICATE_PRESETS[(currentIdx + 1) % CERTIFICATE_PRESETS.length];
+      updateBlock(block.id, buildCertificatePresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

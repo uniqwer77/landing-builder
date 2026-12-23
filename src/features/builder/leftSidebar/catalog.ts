@@ -3,7 +3,7 @@ import { AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Cale
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -54,6 +54,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'schedule',   title: 'Расписание',       hint: 'Таймлайн · таблица · карточки',     icon: Calendar,          category: 'Ещё блоки' },
   { type: 'beforeAfter', title: 'До / после',      hint: 'Две колонки · строки · тёмный',     icon: Columns3,          category: 'Ещё блоки' },
   { type: 'bonuses',    title: 'Бонусы',           hint: 'Карточки · чек-лист с итогом · тёмный', icon: Gift,          category: 'Ещё блоки' },
+  { type: 'certificate', title: 'Сертификат',      hint: 'Фото справа · слева · по центру',   icon: Award,             category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

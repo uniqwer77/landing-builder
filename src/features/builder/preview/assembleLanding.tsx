@@ -36,6 +36,7 @@ import { AuthorSection } from '../../../../core/AuthorSection';
 import { ScheduleSection } from '../../../../core/ScheduleSection';
 import { BeforeAfterSection } from '../../../../core/BeforeAfterSection';
 import { BonusesSection } from '../../../../core/BonusesSection';
+import { CertificateSection } from '../../../../core/CertificateSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -83,6 +84,7 @@ import authorCss from '../../../../core/author.css?inline';
 import scheduleCss from '../../../../core/schedule.css?inline';
 import beforeAfterCss from '../../../../core/beforeAfter.css?inline';
 import bonusesCss from '../../../../core/bonuses.css?inline';
+import certificateCss from '../../../../core/certificate.css?inline';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -211,6 +213,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <BeforeAfterSection key={block.id} block={block} />
               ) : block.type === 'bonuses' ? (
                 <BonusesSection key={block.id} block={block} />
+              ) : block.type === 'certificate' ? (
+                <CertificateSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -336,6 +340,7 @@ ${authorCss}
 ${scheduleCss}
 ${beforeAfterCss}
 ${bonusesCss}
+${certificateCss}
     </style>
   </head>
   <body>

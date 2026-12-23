@@ -79,6 +79,8 @@ import type {
   BeforeAfterElementId,
   BonusesBlock,
   BonusesElementId,
+  CertificateBlock,
+  CertificateElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -399,6 +401,16 @@ export const BONUSES_ELEMENT_IDS: readonly BonusesElementId[] = [
 ] as const;
 
 const BONUSES_ELEMENT_ID_SET = new Set<string>(BONUSES_ELEMENT_IDS);
+
+export const CERTIFICATE_ELEMENT_IDS: readonly CertificateElementId[] = [
+  'eyebrow',
+  'title',
+  'description',
+  'points',
+  'media',
+] as const;
+
+const CERTIFICATE_ELEMENT_ID_SET = new Set<string>(CERTIFICATE_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -1011,6 +1023,22 @@ export function sanitizeBonusesSizeMap(
   >;
 }
 
+export function sanitizeCertificateOffsetMap(
+  raw: unknown,
+): Partial<Record<CertificateElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => CERTIFICATE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<CertificateElementId, Offset>
+  >;
+}
+
+export function sanitizeCertificateSizeMap(
+  raw: unknown,
+): Partial<Record<CertificateElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => CERTIFICATE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<CertificateElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1095,7 +1123,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'author' ||
     block.type === 'schedule' ||
     block.type === 'beforeAfter' ||
-    block.type === 'bonuses'
+    block.type === 'bonuses' ||
+    block.type === 'certificate'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1146,6 +1175,7 @@ export function normalizeBlockResponsive(block: AuthorBlock): AuthorBlock;
 export function normalizeBlockResponsive(block: ScheduleBlock): ScheduleBlock;
 export function normalizeBlockResponsive(block: BeforeAfterBlock): BeforeAfterBlock;
 export function normalizeBlockResponsive(block: BonusesBlock): BonusesBlock;
+export function normalizeBlockResponsive(block: CertificateBlock): CertificateBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1384,6 +1414,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeBonusesOffsetMap(block.offsets),
       sizes: sanitizeBonusesSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'certificate') {
+    return {
+      ...block,
+      offsets: sanitizeCertificateOffsetMap(block.offsets),
+      sizes: sanitizeCertificateSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup') {
@@ -1732,6 +1769,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'certificate') {
+    const key = el as CertificateElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
@@ -1796,7 +1842,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'author' ||
     block.type === 'schedule' ||
     block.type === 'beforeAfter' ||
-    block.type === 'bonuses'
+    block.type === 'bonuses' ||
+    block.type === 'certificate'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }
