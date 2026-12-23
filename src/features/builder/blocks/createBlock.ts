@@ -32,6 +32,7 @@ import { createTabs } from '../../../../core/tabsDefaults';
 import { createChecklist } from '../../../../core/checklistDefaults';
 import { createAudience } from '../../../../core/audienceDefaults';
 import { createAuthor } from '../../../../core/authorDefaults';
+import { createSchedule } from '../../../../core/scheduleDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -103,6 +104,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createAudience();
     case 'author':
       return createAuthor();
+    case 'schedule':
+      return createSchedule();
     case 'cover':
     default:
       return createCover();

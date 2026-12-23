@@ -34,6 +34,7 @@ import { TabsSettingsPanel } from './tabs/TabsSettingsPanel';
 import { ChecklistSettingsPanel } from './checklist/ChecklistSettingsPanel';
 import { AudienceSettingsPanel } from './audience/AudienceSettingsPanel';
 import { AuthorSettingsPanel } from './author/AuthorSettingsPanel';
+import { ScheduleSettingsPanel } from './schedule/ScheduleSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -113,6 +114,8 @@ export function BlockSettingsPanel() {
       return <AudienceSettingsPanel key={block.id} block={block} />;
     case 'author':
       return <AuthorSettingsPanel key={block.id} block={block} />;
+    case 'schedule':
+      return <ScheduleSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

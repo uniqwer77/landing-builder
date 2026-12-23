@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Check, Columns3, Folder, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Table, Timer, Type, Users } from 'lucide-react';
+import { AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Calendar, Check, Columns3, Folder, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Table, Timer, Type, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -51,6 +51,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'checklist',  title: 'Чек-лист',         hint: '2/3 колонки · карточка · тёмный',   icon: Check,            category: 'Ещё блоки' },
   { type: 'audience',   title: 'Для кого',         hint: 'Карточки · с фото · список',        icon: Users,            category: 'Ещё блоки' },
   { type: 'author',     title: 'Автор / эксперт',  hint: 'Фото слева · справа · по центру · тёмный', icon: Award,     category: 'Ещё блоки' },
+  { type: 'schedule',   title: 'Расписание',       hint: 'Таймлайн · таблица · карточки',     icon: Calendar,          category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

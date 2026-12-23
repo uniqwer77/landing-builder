@@ -154,6 +154,10 @@ export type AuthorElementId =
   | 'achievements'
   | 'button';
 
+export type ScheduleTextId = 'title' | 'subtitle';
+
+export type ScheduleElementId = 'title' | 'subtitle' | 'items';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -187,7 +191,8 @@ export type AnyTextId =
   | TabsTextId
   | ChecklistTextId
   | AudienceTextId
-  | AuthorTextId;
+  | AuthorTextId
+  | ScheduleTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -220,7 +225,8 @@ export type AnyElementId =
   | TabsElementId
   | ChecklistElementId
   | AudienceElementId
-  | AuthorElementId;
+  | AuthorElementId
+  | ScheduleElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1215,6 +1221,37 @@ export interface AuthorBlock {
   hidden: boolean;
 }
 
+export type ScheduleLayout = 'timeline' | 'table' | 'cards';
+export type ScheduleContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface ScheduleItem {
+  id: string;
+  /** Время или дата (например, «11:00»). */
+  time: string;
+  /** Название пункта расписания. */
+  title: string;
+  /** Описание пункта (опционально). */
+  description: string;
+  /** Метка / бейдж рядом с названием (опционально). */
+  tag: string;
+}
+
+export interface ScheduleBlock {
+  id: string;
+  type: 'schedule';
+  layout: ScheduleLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: ScheduleContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<ScheduleTextId, string>;
+  items: ScheduleItem[];
+  offsets: Partial<Record<ScheduleElementId, Offset>>;
+  sizes: Partial<Record<ScheduleElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1249,4 +1286,5 @@ export type LandingBlock =
   | TabsBlock
   | ChecklistBlock
   | AudienceBlock
-  | AuthorBlock;
+  | AuthorBlock
+  | ScheduleBlock;

@@ -90,6 +90,8 @@ import type {
   AudienceItem,
   AuthorBlock,
   AuthorAchievement,
+  ScheduleBlock,
+  ScheduleItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -142,7 +144,8 @@ export type BlockPatch =
   | Partial<Omit<TabsBlock, 'id' | 'type'>>
   | Partial<Omit<ChecklistBlock, 'id' | 'type'>>
   | Partial<Omit<AudienceBlock, 'id' | 'type'>>
-  | Partial<Omit<AuthorBlock, 'id' | 'type'>>;
+  | Partial<Omit<AuthorBlock, 'id' | 'type'>>
+  | Partial<Omit<ScheduleBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -372,6 +375,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<AuthorAchievement, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateScheduleItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<ScheduleItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1610,6 +1619,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateLogosItem', id, itemId, patch },
+        ),
+
+      updateScheduleItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'schedule') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'schedule' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateScheduleItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

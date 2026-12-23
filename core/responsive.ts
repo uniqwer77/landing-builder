@@ -73,6 +73,8 @@ import type {
   AudienceElementId,
   AuthorBlock,
   AuthorElementId,
+  ScheduleBlock,
+  ScheduleElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -368,6 +370,14 @@ export const AUTHOR_ELEMENT_IDS: readonly AuthorElementId[] = [
 ] as const;
 
 const AUTHOR_ELEMENT_ID_SET = new Set<string>(AUTHOR_ELEMENT_IDS);
+
+export const SCHEDULE_ELEMENT_IDS: readonly ScheduleElementId[] = [
+  'title',
+  'subtitle',
+  'items',
+] as const;
+
+const SCHEDULE_ELEMENT_ID_SET = new Set<string>(SCHEDULE_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -932,6 +942,22 @@ export function sanitizeAuthorSizeMap(
   >;
 }
 
+export function sanitizeScheduleOffsetMap(
+  raw: unknown,
+): Partial<Record<ScheduleElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => SCHEDULE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<ScheduleElementId, Offset>
+  >;
+}
+
+export function sanitizeScheduleSizeMap(
+  raw: unknown,
+): Partial<Record<ScheduleElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => SCHEDULE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<ScheduleElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1013,7 +1039,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'tabs' ||
     block.type === 'checklist' ||
     block.type === 'audience' ||
-    block.type === 'author'
+    block.type === 'author' ||
+    block.type === 'schedule'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1061,6 +1088,7 @@ export function normalizeBlockResponsive(block: TabsBlock): TabsBlock;
 export function normalizeBlockResponsive(block: ChecklistBlock): ChecklistBlock;
 export function normalizeBlockResponsive(block: AudienceBlock): AudienceBlock;
 export function normalizeBlockResponsive(block: AuthorBlock): AuthorBlock;
+export function normalizeBlockResponsive(block: ScheduleBlock): ScheduleBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1278,6 +1306,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeAuthorOffsetMap(block.offsets),
       sizes: sanitizeAuthorSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'schedule') {
+    return {
+      ...block,
+      offsets: sanitizeScheduleOffsetMap(block.offsets),
+      sizes: sanitizeScheduleSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup') {
@@ -1599,6 +1634,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'schedule') {
+    const key = el as ScheduleElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
@@ -1660,7 +1704,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'tabs' ||
     block.type === 'checklist' ||
     block.type === 'audience' ||
-    block.type === 'author'
+    block.type === 'author' ||
+    block.type === 'schedule'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

@@ -70,6 +70,8 @@ import {
   sanitizeAudienceSizeMap,
   sanitizeAuthorOffsetMap,
   sanitizeAuthorSizeMap,
+  sanitizeScheduleOffsetMap,
+  sanitizeScheduleSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -92,6 +94,7 @@ import { createTabs } from '../../../core/tabsDefaults';
 import { createChecklist } from '../../../core/checklistDefaults';
 import { createAudience } from '../../../core/audienceDefaults';
 import { createAuthor } from '../../../core/authorDefaults';
+import { createSchedule } from '../../../core/scheduleDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -285,6 +288,11 @@ import type {
   AuthorContentWidth,
   AuthorLayout,
   AuthorTextId,
+  ScheduleBlock,
+  ScheduleContentWidth,
+  ScheduleItem,
+  ScheduleLayout,
+  ScheduleTextId,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
 import type { LandingContent } from '../../api/types';
@@ -562,6 +570,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   checklist: 'promo',
   audience: 'promo',
   author: 'promo',
+  schedule: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2940,6 +2949,80 @@ function sanitizeAuthorBlock(candidate: Record<string, unknown>): AuthorBlock {
   };
 }
 
+const VALID_SCHEDULE_LAYOUTS: readonly ScheduleLayout[] = ['timeline', 'table', 'cards'];
+const VALID_SCHEDULE_WIDTHS: readonly ScheduleContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const SCHEDULE_TEXT_KEYS: ScheduleTextId[] = ['title', 'subtitle'];
+
+function sanitizeScheduleBlock(candidate: Record<string, unknown>): ScheduleBlock {
+  const fallback = createSchedule();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<ScheduleTextId, string> = { ...fallback.content };
+  for (const key of SCHEDULE_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: ScheduleItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: ScheduleItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `sc-item-${crypto.randomUUID().slice(0, 8)}`,
+        time: typeof obj.time === 'string' ? obj.time : '<p></p>',
+        title: typeof obj.title === 'string' ? obj.title : '<p></p>',
+        description: typeof obj.description === 'string' ? obj.description : '',
+        tag: typeof obj.tag === 'string' ? obj.tag : '',
+      });
+    }
+    if (parsed.length > 0) {
+      items = parsed;
+    }
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'schedule',
+    layout: VALID_SCHEDULE_LAYOUTS.includes(candidate.layout as ScheduleLayout)
+      ? (candidate.layout as ScheduleLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_SCHEDULE_WIDTHS.includes(
+      candidate.contentWidth as ScheduleContentWidth,
+    )
+      ? (candidate.contentWidth as ScheduleContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    items,
+    offsets: sanitizeScheduleOffsetMap(candidate.offsets),
+    sizes: sanitizeScheduleSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3041,6 +3124,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'author') {
     return sanitizeAuthorBlock(candidate);
+  }
+  if (candidate.type === 'schedule') {
+    return sanitizeScheduleBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -3144,6 +3230,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'checklist' ||
       obj.type === 'audience' ||
       obj.type === 'author' ||
+      obj.type === 'schedule' ||
       obj.content)
   ) {
     return {

@@ -201,6 +201,12 @@ import {
   findAuthorPreset,
   getAuthorPresetLabel,
 } from '../blocks/author/presets';
+import {
+  SCHEDULE_PRESETS,
+  buildSchedulePresetPatch,
+  findSchedulePreset,
+  getSchedulePresetLabel,
+} from '../blocks/schedule/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -285,7 +291,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                     ? getAudiencePresetLabel(block)
                                                                     : block.type === 'author'
                                                                       ? getAuthorPresetLabel(block)
-                                                                      : getCoverPresetLabel(block);
+                                                                      : block.type === 'schedule'
+                                                                        ? getSchedulePresetLabel(block)
+                                                                        : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -460,6 +468,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? AUTHOR_PRESETS.indexOf(current) : -1;
       const next = AUTHOR_PRESETS[(currentIdx + 1) % AUTHOR_PRESETS.length];
       updateBlock(block.id, buildAuthorPresetPatch(next));
+    } else if (block.type === 'schedule') {
+      const current = findSchedulePreset(block);
+      const currentIdx = current ? SCHEDULE_PRESETS.indexOf(current) : -1;
+      const next = SCHEDULE_PRESETS[(currentIdx + 1) % SCHEDULE_PRESETS.length];
+      updateBlock(block.id, buildSchedulePresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;
