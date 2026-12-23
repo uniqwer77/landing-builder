@@ -131,6 +131,10 @@ export type CardsGridTextId = 'title' | 'subtitle';
 
 export type CardsGridElementId = 'title' | 'subtitle' | 'grid';
 
+export type TabsTextId = 'title';
+
+export type TabsElementId = 'title' | 'tabs';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -160,7 +164,8 @@ export type AnyTextId =
   | PopupTextId
   | TextPhotoTextId
   | ZigzagTextId
-  | CardsGridTextId;
+  | CardsGridTextId
+  | TabsTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -189,7 +194,8 @@ export type AnyElementId =
   | MapElementId
   | TextPhotoElementId
   | ZigzagElementId
-  | CardsGridElementId;
+  | CardsGridElementId
+  | TabsElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1067,6 +1073,39 @@ export interface CardsGridBlock {
   hidden: boolean;
 }
 
+export type TabsLayout = 'top' | 'side' | 'pills';
+export type TabsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface TabsItem {
+  id: string;
+  /** Название вкладки на кнопке переключения. */
+  label: string;
+  title: string;
+  text: string;
+  /** Загруженное фото (Data URL или URL). */
+  image: string;
+  /** Подпись плейсхолдера, когда фото не загружено. */
+  imagePlaceholder: string;
+}
+
+export interface TabsBlock {
+  id: string;
+  type: 'tabs';
+  layout: TabsLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: TabsContentWidth;
+  /** Показывать ли картинку внутри активного таба. */
+  showImage: boolean;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<TabsTextId, string>;
+  items: TabsItem[];
+  offsets: Partial<Record<TabsElementId, Offset>>;
+  sizes: Partial<Record<TabsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1097,4 +1136,5 @@ export type LandingBlock =
   | PopupBlock
   | TextPhotoBlock
   | ZigzagBlock
-  | CardsGridBlock;
+  | CardsGridBlock
+  | TabsBlock;

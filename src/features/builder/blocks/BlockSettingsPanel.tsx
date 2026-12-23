@@ -30,6 +30,7 @@ import { TextPhotoSettingsPanel } from './textPhoto/TextPhotoSettingsPanel';
 import { TimerSettingsPanel } from './timer/TimerSettingsPanel';
 import { ZigzagSettingsPanel } from './zigzag/ZigzagSettingsPanel';
 import { CardsGridSettingsPanel } from './cardsGrid/CardsGridSettingsPanel';
+import { TabsSettingsPanel } from './tabs/TabsSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -101,6 +102,8 @@ export function BlockSettingsPanel() {
       return <ZigzagSettingsPanel key={block.id} block={block} />;
     case 'cardsGrid':
       return <CardsGridSettingsPanel key={block.id} block={block} />;
+    case 'tabs':
+      return <TabsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

@@ -65,6 +65,8 @@ import type {
   ZigzagElementId,
   CardsGridBlock,
   CardsGridElementId,
+  TabsBlock,
+  TabsElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -325,6 +327,13 @@ export const CARDS_GRID_ELEMENT_IDS: readonly CardsGridElementId[] = [
 ] as const;
 
 const CARDS_GRID_ELEMENT_ID_SET = new Set<string>(CARDS_GRID_ELEMENT_IDS);
+
+export const TABS_ELEMENT_IDS: readonly TabsElementId[] = [
+  'title',
+  'tabs',
+] as const;
+
+const TABS_ELEMENT_ID_SET = new Set<string>(TABS_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -825,6 +834,22 @@ export function sanitizeCardsGridSizeMap(
   >;
 }
 
+export function sanitizeTabsOffsetMap(
+  raw: unknown,
+): Partial<Record<TabsElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => TABS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<TabsElementId, Offset>
+  >;
+}
+
+export function sanitizeTabsSizeMap(
+  raw: unknown,
+): Partial<Record<TabsElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => TABS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<TabsElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -902,7 +927,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'map' ||
     block.type === 'textPhoto' ||
     block.type === 'zigzag' ||
-    block.type === 'cardsGrid'
+    block.type === 'cardsGrid' ||
+    block.type === 'tabs'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -946,6 +972,7 @@ export function normalizeBlockResponsive(block: PopupBlock): PopupBlock;
 export function normalizeBlockResponsive(block: TextPhotoBlock): TextPhotoBlock;
 export function normalizeBlockResponsive(block: ZigzagBlock): ZigzagBlock;
 export function normalizeBlockResponsive(block: CardsGridBlock): CardsGridBlock;
+export function normalizeBlockResponsive(block: TabsBlock): TabsBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1135,6 +1162,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeCardsGridOffsetMap(block.offsets),
       sizes: sanitizeCardsGridSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'tabs') {
+    return {
+      ...block,
+      offsets: sanitizeTabsOffsetMap(block.offsets),
+      sizes: sanitizeTabsSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup') {
@@ -1420,6 +1454,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'tabs') {
+    const key = el as TabsElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
@@ -1477,7 +1520,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'map' ||
     block.type === 'textPhoto' ||
     block.type === 'zigzag' ||
-    block.type === 'cardsGrid'
+    block.type === 'cardsGrid' ||
+    block.type === 'tabs'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

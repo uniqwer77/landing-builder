@@ -36,6 +36,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'textPhoto',
   'zigzag',
   'cardsGrid',
+  'tabs',
 ]);
 
 export function BlocksTab() {

@@ -337,13 +337,16 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     firstVisible.type === 'timer' ||
     firstVisible.type === 'pricingTable' ||
     firstVisible.type === 'zigzag' ||
-    firstVisible.type === 'cardsGrid'
+    firstVisible.type === 'cardsGrid' ||
+    firstVisible.type === 'tabs'
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(
     firstVisible.type === 'platform' || firstVisible.type === 'textPhoto'
       ? firstVisible.content.description
-      : firstVisible.content.subtitle,
+      : firstVisible.type === 'tabs'
+        ? (firstVisible.items[0]?.title ?? '')
+        : firstVisible.content.subtitle,
   ).join(' ');
   const primaryBtnText = htmlToLines(
     firstVisible.type === 'leadForm'
@@ -370,7 +373,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
             firstVisible.type === 'gallery' ||
             firstVisible.type === 'pricingTable' ||
             firstVisible.type === 'zigzag' ||
-            firstVisible.type === 'cardsGrid'
+            firstVisible.type === 'cardsGrid' ||
+            firstVisible.type === 'tabs'
           ? 'Оставить заявку'
           : firstVisible.content.primaryButton,
   ).join(' ');

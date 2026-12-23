@@ -177,6 +177,12 @@ import {
   findCardsGridPreset,
   getCardsGridPresetLabel,
 } from '../blocks/cardsGrid/presets';
+import {
+  buildTabsPresetPatch,
+  findTabsPreset,
+  getTabsPresetLabel,
+  TABS_PRESETS,
+} from '../blocks/tabs/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -253,7 +259,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                             ? getZigzagPresetLabel(block)
                                                             : block.type === 'cardsGrid'
                                                               ? getCardsGridPresetLabel(block)
-                                                              : getCoverPresetLabel(block);
+                                                              : block.type === 'tabs'
+                                                                ? getTabsPresetLabel(block)
+                                                                : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -408,6 +416,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? CARDS_GRID_PRESETS.indexOf(current) : -1;
       const next = CARDS_GRID_PRESETS[(currentIdx + 1) % CARDS_GRID_PRESETS.length];
       updateBlock(block.id, buildCardsGridPresetPatch(next));
+    } else if (block.type === 'tabs') {
+      const current = findTabsPreset(block);
+      const currentIdx = current ? TABS_PRESETS.indexOf(current) : -1;
+      const next = TABS_PRESETS[(currentIdx + 1) % TABS_PRESETS.length];
+      updateBlock(block.id, buildTabsPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

@@ -29,6 +29,7 @@ import { TextPhotoSection } from '../../../../core/TextPhotoSection';
 import { TimerSection } from '../../../../core/TimerSection';
 import { ZigzagSection } from '../../../../core/ZigzagSection';
 import { CardsGridSection } from '../../../../core/CardsGridSection';
+import { TabsSection } from '../../../../core/TabsSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -68,6 +69,8 @@ import textColsCss from '../../../../core/textCols.css?inline';
 import textPhotoCss from '../../../../core/textPhoto.css?inline';
 import zigzagCss from '../../../../core/zigzag.css?inline';
 import cardsGridCss from '../../../../core/cardsGrid.css?inline';
+import tabsCss from '../../../../core/tabs.css?inline';
+import { TABS_INLINE_SCRIPT } from '../../../../core/tabsRuntime';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -182,6 +185,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <ZigzagSection key={block.id} block={block} />
               ) : block.type === 'cardsGrid' ? (
                 <CardsGridSection key={block.id} block={block} />
+              ) : block.type === 'tabs' ? (
+                <TabsSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -300,6 +305,7 @@ ${popupCss}
 ${textPhotoCss}
 ${zigzagCss}
 ${cardsGridCss}
+${tabsCss}
     </style>
   </head>
   <body>
@@ -360,6 +366,7 @@ ${cardsGridCss}
       ${TIMER_INLINE_SCRIPT}
       ${PRICING_TABLE_INLINE_SCRIPT}
       ${POPUP_INLINE_SCRIPT}
+      ${TABS_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;
