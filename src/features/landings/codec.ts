@@ -52,10 +52,13 @@ import {
   sanitizePricingTableSizeMap,
   sanitizeLogosOffsetMap,
   sanitizeLogosSizeMap,
+  sanitizeMapOffsetMap,
+  sanitizeMapSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
 import { createLogos } from '../../../core/logosDefaults';
+import { createMap } from '../../../core/mapDefaults';
 import { createMenu } from '../../../core/menuDefaults';
 import { createMerits } from '../../../core/meritsDefaults';
 import { createPlatform } from '../../../core/platformDefaults';
@@ -142,6 +145,10 @@ import type {
   LogosItem,
   LogosLayout,
   LogosTextId,
+  MapBlock,
+  MapHeight,
+  MapTextId,
+  MapView,
   MenuAlign,
   MenuBlock,
   MenuNavItem,
@@ -394,6 +401,9 @@ const VALID_GALLERY_WIDTHS: GalleryContentWidth[] = ['narrow', 'normal', 'wide',
 const GALLERY_TEXT_KEYS: GalleryTextId[] = ['title', 'subtitle'];
 const VALID_TIMER_THEMES: TimerTheme[] = ['auto', 'dark', 'light', 'accent'];
 const TIMER_TEXT_KEYS: TimerTextId[] = ['title', 'subtitle', 'buttonText', 'expiredText'];
+const VALID_MAP_VIEWS: MapView[] = ['card', 'full', 'only'];
+const VALID_MAP_HEIGHTS: MapHeight[] = ['sm', 'md', 'lg'];
+const MAP_TEXT_KEYS: MapTextId[] = ['title', 'subtitle', 'address', 'hint', 'buttonText'];
 
 export interface ExportedLandingJson {
   app: 'lp-editor';
@@ -475,6 +485,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   timer: 'promo',
   pricingTable: 'promo',
   logos: 'promo',
+  map: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2229,6 +2240,42 @@ function sanitizeLogosBlock(candidate: Record<string, unknown>): LogosBlock {
   };
 }
 
+function sanitizeMapBlock(candidate: Record<string, unknown>): MapBlock {
+  const fallback = createMap();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content = { ...fallback.content };
+  for (const key of MAP_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'map',
+    view: VALID_MAP_VIEWS.includes(candidate.view as MapView)
+      ? (candidate.view as MapView)
+      : fallback.view,
+    height: VALID_MAP_HEIGHTS.includes(candidate.height as MapHeight)
+      ? (candidate.height as MapHeight)
+      : fallback.height,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    embedCode: typeof candidate.embedCode === 'string' ? candidate.embedCode : fallback.embedCode,
+    content,
+    offsets: sanitizeMapOffsetMap(candidate.offsets),
+    sizes: sanitizeMapSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2300,6 +2347,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'logos') {
     return sanitizeLogosBlock(candidate);
+  }
+  if (candidate.type === 'map') {
+    return sanitizeMapBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2393,6 +2443,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'timer' ||
       obj.type === 'pricingTable' ||
       obj.type === 'logos' ||
+      obj.type === 'map' ||
       obj.content)
   ) {
     return {

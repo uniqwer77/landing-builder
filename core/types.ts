@@ -107,6 +107,10 @@ export type LogosTextId = 'label';
 
 export type LogosElementId = 'label' | 'logos';
 
+export type MapTextId = 'title' | 'subtitle' | 'address' | 'hint' | 'buttonText';
+
+export type MapElementId = 'title' | 'subtitle' | 'map';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -131,7 +135,8 @@ export type AnyTextId =
   | GalleryTextId
   | TimerTextId
   | PricingTableTextId
-  | LogosTextId;
+  | LogosTextId
+  | MapTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -156,7 +161,8 @@ export type AnyElementId =
   | GalleryElementId
   | TimerElementId
   | PricingTableElementId
-  | LogosElementId;
+  | LogosElementId
+  | MapElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -897,6 +903,23 @@ export interface LogosBlock {
   hidden: boolean;
 }
 
+export type MapView = 'card' | 'full' | 'only';
+export type MapHeight = 'sm' | 'md' | 'lg';
+
+export interface MapBlock {
+  id: string;
+  type: 'map';
+  view: MapView;
+  height: MapHeight;
+  theme: Theme;
+  spacing: Spacing;
+  embedCode: string;
+  content: Record<MapTextId, string>;
+  offsets: Partial<Record<MapElementId, Offset>>;
+  sizes: Partial<Record<MapElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -921,4 +944,5 @@ export type LandingBlock =
   | GalleryBlock
   | TimerBlock
   | PricingTableBlock
-  | LogosBlock;
+  | LogosBlock
+  | MapBlock;

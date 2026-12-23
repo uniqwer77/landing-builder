@@ -44,6 +44,7 @@ import type {
   LocationsItem,
   LogosBlock,
   LogosItem,
+  MapBlock,
   MenuBlock,
   MenuNavItem,
   MeritsBlock,
@@ -115,7 +116,8 @@ export type BlockPatch =
   | Partial<Omit<GalleryBlock, 'id' | 'type'>>
   | Partial<Omit<TimerBlock, 'id' | 'type'>>
   | Partial<Omit<PricingTableBlock, 'id' | 'type'>>
-  | Partial<Omit<LogosBlock, 'id' | 'type'>>;
+  | Partial<Omit<LogosBlock, 'id' | 'type'>>
+  | Partial<Omit<MapBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];

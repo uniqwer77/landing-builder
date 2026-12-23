@@ -12,6 +12,7 @@ import { HeadingSection } from '../../../../core/HeadingSection';
 import { LeadFormSection } from '../../../../core/LeadFormSection';
 import { LocationsSection } from '../../../../core/LocationsSection';
 import { LogosSection } from '../../../../core/LogosSection';
+import { MapSection } from '../../../../core/MapSection';
 import { MenuSection } from '../../../../core/MenuSection';
 import { MeritsSection } from '../../../../core/MeritsSection';
 import { PlatformSection } from '../../../../core/PlatformSection';
@@ -40,6 +41,7 @@ import { PRICING_INLINE_SCRIPT } from '../../../../core/pricingRuntime';
 import pricingTableCss from '../../../../core/pricingTable.css?inline';
 import { PRICING_TABLE_INLINE_SCRIPT } from '../../../../core/pricingTableRuntime';
 import logosCss from '../../../../core/logos.css?inline';
+import mapCss from '../../../../core/map.css?inline';
 import statsCss from '../../../../core/stats.css?inline';
 import meritsCss from '../../../../core/merits.css?inline';
 import stepsCss from '../../../../core/steps.css?inline';
@@ -157,6 +159,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <PricingTableSection key={block.id} block={block} />
               ) : block.type === 'logos' ? (
                 <LogosSection key={block.id} block={block} />
+              ) : block.type === 'map' ? (
+                <MapSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -269,6 +273,7 @@ ${galleryCss}
 ${timerCss}
 ${pricingTableCss}
 ${logosCss}
+${mapCss}
     </style>
   </head>
   <body>

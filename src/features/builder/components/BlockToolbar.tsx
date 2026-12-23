@@ -141,6 +141,12 @@ import {
   getLogosPresetLabel,
   LOGOS_PRESETS,
 } from '../blocks/logos/presets';
+import {
+  buildMapPresetPatch,
+  findMapPreset,
+  getMapPresetLabel,
+  MAP_PRESETS,
+} from '../blocks/map/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -205,7 +211,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                 ? getPricingTablePresetLabel(block)
                                                 : block.type === 'logos'
                                                   ? getLogosPresetLabel(block)
-                                                  : getCoverPresetLabel(block);
+                                                  : block.type === 'map'
+                                                    ? getMapPresetLabel(block)
+                                                    : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -330,6 +338,11 @@ export function BlockToolbar({ block, index, total }: Props) {
           (LOGOS_PRESETS.indexOf(current) + 1) % LOGOS_PRESETS.length
         ];
       updateBlock(block.id, buildLogosPresetPatch(next));
+    } else if (block.type === 'map') {
+      const current = findMapPreset(block);
+      const currentIdx = current ? MAP_PRESETS.indexOf(current) : -1;
+      const next = MAP_PRESETS[(currentIdx + 1) % MAP_PRESETS.length];
+      updateBlock(block.id, buildMapPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

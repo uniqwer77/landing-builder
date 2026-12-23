@@ -11,6 +11,7 @@ import { createHeading } from '../../../../core/headingDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
 import { createLocations } from '../../../../core/locationsDefaults';
 import { createLogos } from '../../../../core/logosDefaults';
+import { createMap } from '../../../../core/mapDefaults';
 import { createMenu } from '../../../../core/menuDefaults';
 import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
@@ -73,6 +74,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createPricingTable();
     case 'logos':
       return createLogos();
+    case 'map':
+      return createMap();
     case 'cover':
     default:
       return createCover();

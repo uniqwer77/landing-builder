@@ -296,6 +296,17 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'map') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const addressText = htmlToLines(firstVisible.content.address).join(' ');
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: addressText || 'Как нас найти',
+      ctaLabel: btnText || 'Построить маршрут',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

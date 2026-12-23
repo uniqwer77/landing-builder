@@ -15,6 +15,7 @@ import { HeadingBlockView } from '../blocks/heading/HeadingBlockView';
 import { LeadFormBlockView } from '../blocks/leadForm/LeadFormBlockView';
 import { LocationsBlockView } from '../blocks/locations/LocationsBlockView';
 import { LogosBlockView } from '../blocks/logos/LogosBlockView';
+import { MapBlockView } from '../blocks/map/MapBlockView';
 import { MenuBlockView } from '../blocks/menu/MenuBlockView';
 import { MeritsBlockView } from '../blocks/merits/MeritsBlockView';
 import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
@@ -99,6 +100,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <PricingTableBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'logos' ? (
             <LogosBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'map' ? (
+            <MapBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

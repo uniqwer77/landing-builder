@@ -30,6 +30,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'timer',
   'pricingTable',
   'logos',
+  'map',
 ]);
 
 export function BlocksTab() {

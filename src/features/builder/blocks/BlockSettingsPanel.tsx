@@ -13,6 +13,7 @@ import { HeadingSettingsPanel } from './heading/HeadingSettingsPanel';
 import { LeadFormSettingsPanel } from './leadForm/LeadFormSettingsPanel';
 import { LocationsSettingsPanel } from './locations/LocationsSettingsPanel';
 import { LogosSettingsPanel } from './logos/LogosSettingsPanel';
+import { MapSettingsPanel } from './map/MapSettingsPanel';
 import { MenuSettingsPanel } from './menu/MenuSettingsPanel';
 import { MeritsSettingsPanel } from './merits/MeritsSettingsPanel';
 import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
@@ -83,6 +84,8 @@ export function BlockSettingsPanel() {
       return <PricingTableSettingsPanel key={block.id} block={block} />;
     case 'logos':
       return <LogosSettingsPanel key={block.id} block={block} />;
+    case 'map':
+      return <MapSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;
