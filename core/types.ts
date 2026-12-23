@@ -143,6 +143,17 @@ export type AudienceTextId = 'title' | 'subtitle';
 
 export type AudienceElementId = 'title' | 'subtitle' | 'items';
 
+export type AuthorTextId = 'eyebrow' | 'name' | 'role' | 'bio' | 'buttonText';
+
+export type AuthorElementId =
+  | 'media'
+  | 'eyebrow'
+  | 'name'
+  | 'role'
+  | 'bio'
+  | 'achievements'
+  | 'button';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -175,7 +186,8 @@ export type AnyTextId =
   | CardsGridTextId
   | TabsTextId
   | ChecklistTextId
-  | AudienceTextId;
+  | AudienceTextId
+  | AuthorTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -207,7 +219,8 @@ export type AnyElementId =
   | CardsGridElementId
   | TabsElementId
   | ChecklistElementId
-  | AudienceElementId;
+  | AudienceElementId
+  | AuthorElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1173,6 +1186,35 @@ export interface AudienceBlock {
   hidden: boolean;
 }
 
+export type AuthorLayout = 'left' | 'right' | 'center';
+export type AuthorContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface AuthorAchievement {
+  id: string;
+  /** Число или короткое значение (например, «12 лет», «3 000+»). */
+  value: string;
+  /** Подпись под значением. */
+  label: string;
+}
+
+export interface AuthorBlock {
+  id: string;
+  type: 'author';
+  layout: AuthorLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: AuthorContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  /** Загруженное фото автора (Data URL или URL). */
+  image: string;
+  content: Record<AuthorTextId, string>;
+  achievements: AuthorAchievement[];
+  offsets: Partial<Record<AuthorElementId, Offset>>;
+  sizes: Partial<Record<AuthorElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1206,4 +1248,5 @@ export type LandingBlock =
   | CardsGridBlock
   | TabsBlock
   | ChecklistBlock
-  | AudienceBlock;
+  | AudienceBlock
+  | AuthorBlock;

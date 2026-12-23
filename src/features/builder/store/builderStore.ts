@@ -88,6 +88,8 @@ import type {
   ChecklistItem,
   AudienceBlock,
   AudienceItem,
+  AuthorBlock,
+  AuthorAchievement,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -139,7 +141,8 @@ export type BlockPatch =
   | Partial<Omit<CardsGridBlock, 'id' | 'type'>>
   | Partial<Omit<TabsBlock, 'id' | 'type'>>
   | Partial<Omit<ChecklistBlock, 'id' | 'type'>>
-  | Partial<Omit<AudienceBlock, 'id' | 'type'>>;
+  | Partial<Omit<AudienceBlock, 'id' | 'type'>>
+  | Partial<Omit<AuthorBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -363,6 +366,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<AudienceItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateAuthorAchievement: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<AuthorAchievement, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1348,6 +1357,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateAudienceItem', id, itemId, patch },
+        ),
+
+      updateAuthorAchievement: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'author') return s;
+            const current = target.achievements.find((item) => item.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextAchievements = target.achievements.map((item) =>
+              item.id === itemId ? { ...item, ...patch } : item,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'author' ? { ...b, achievements: nextAchievements } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateAuthorAchievement', id, itemId, patch },
         ),
 
       updateContactsItem: (id, itemId, patch, coalesceKey) =>

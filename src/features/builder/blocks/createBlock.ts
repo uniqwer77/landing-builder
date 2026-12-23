@@ -31,6 +31,7 @@ import { createCardsGrid } from '../../../../core/cardsGridDefaults';
 import { createTabs } from '../../../../core/tabsDefaults';
 import { createChecklist } from '../../../../core/checklistDefaults';
 import { createAudience } from '../../../../core/audienceDefaults';
+import { createAuthor } from '../../../../core/authorDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -100,6 +101,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createChecklist();
     case 'audience':
       return createAudience();
+    case 'author':
+      return createAuthor();
     case 'cover':
     default:
       return createCover();

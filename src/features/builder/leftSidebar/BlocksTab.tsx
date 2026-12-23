@@ -39,6 +39,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'tabs',
   'checklist',
   'audience',
+  'author',
 ]);
 
 export function BlocksTab() {

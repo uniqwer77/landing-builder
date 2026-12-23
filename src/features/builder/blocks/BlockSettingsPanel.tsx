@@ -33,6 +33,7 @@ import { CardsGridSettingsPanel } from './cardsGrid/CardsGridSettingsPanel';
 import { TabsSettingsPanel } from './tabs/TabsSettingsPanel';
 import { ChecklistSettingsPanel } from './checklist/ChecklistSettingsPanel';
 import { AudienceSettingsPanel } from './audience/AudienceSettingsPanel';
+import { AuthorSettingsPanel } from './author/AuthorSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -110,6 +111,8 @@ export function BlockSettingsPanel() {
       return <ChecklistSettingsPanel key={block.id} block={block} />;
     case 'audience':
       return <AudienceSettingsPanel key={block.id} block={block} />;
+    case 'author':
+      return <AuthorSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

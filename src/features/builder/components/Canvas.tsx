@@ -35,6 +35,7 @@ import { CardsGridBlockView } from '../blocks/cardsGrid/CardsGridBlockView';
 import { TabsBlockView } from '../blocks/tabs/TabsBlockView';
 import { ChecklistBlockView } from '../blocks/checklist/ChecklistBlockView';
 import { AudienceBlockView } from '../blocks/audience/AudienceBlockView';
+import { AuthorBlockView } from '../blocks/author/AuthorBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -126,6 +127,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <ChecklistBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'audience' ? (
             <AudienceBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'author' ? (
+            <AuthorBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

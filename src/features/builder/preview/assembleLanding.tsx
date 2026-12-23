@@ -32,6 +32,7 @@ import { CardsGridSection } from '../../../../core/CardsGridSection';
 import { TabsSection } from '../../../../core/TabsSection';
 import { ChecklistSection } from '../../../../core/ChecklistSection';
 import { AudienceSection } from '../../../../core/AudienceSection';
+import { AuthorSection } from '../../../../core/AuthorSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -75,6 +76,7 @@ import tabsCss from '../../../../core/tabs.css?inline';
 import { TABS_INLINE_SCRIPT } from '../../../../core/tabsRuntime';
 import checklistCss from '../../../../core/checklist.css?inline';
 import audienceCss from '../../../../core/audience.css?inline';
+import authorCss from '../../../../core/author.css?inline';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -195,6 +197,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <ChecklistSection key={block.id} block={block} />
               ) : block.type === 'audience' ? (
                 <AudienceSection key={block.id} block={block} />
+              ) : block.type === 'author' ? (
+                <AuthorSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -316,6 +320,7 @@ ${cardsGridCss}
 ${tabsCss}
 ${checklistCss}
 ${audienceCss}
+${authorCss}
     </style>
   </head>
   <body>

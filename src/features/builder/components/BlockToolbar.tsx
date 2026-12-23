@@ -195,6 +195,12 @@ import {
   findAudiencePreset,
   getAudiencePresetLabel,
 } from '../blocks/audience/presets';
+import {
+  AUTHOR_PRESETS,
+  buildAuthorPresetPatch,
+  findAuthorPreset,
+  getAuthorPresetLabel,
+} from '../blocks/author/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -277,7 +283,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                   ? getChecklistPresetLabel(block)
                                                                   : block.type === 'audience'
                                                                     ? getAudiencePresetLabel(block)
-                                                                    : getCoverPresetLabel(block);
+                                                                    : block.type === 'author'
+                                                                      ? getAuthorPresetLabel(block)
+                                                                      : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -447,6 +455,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? AUDIENCE_PRESETS.indexOf(current) : -1;
       const next = AUDIENCE_PRESETS[(currentIdx + 1) % AUDIENCE_PRESETS.length];
       updateBlock(block.id, buildAudiencePresetPatch(next));
+    } else if (block.type === 'author') {
+      const current = findAuthorPreset(block);
+      const currentIdx = current ? AUTHOR_PRESETS.indexOf(current) : -1;
+      const next = AUTHOR_PRESETS[(currentIdx + 1) % AUTHOR_PRESETS.length];
+      updateBlock(block.id, buildAuthorPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

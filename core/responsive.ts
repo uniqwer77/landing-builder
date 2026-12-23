@@ -71,6 +71,8 @@ import type {
   ChecklistElementId,
   AudienceBlock,
   AudienceElementId,
+  AuthorBlock,
+  AuthorElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -354,6 +356,18 @@ export const AUDIENCE_ELEMENT_IDS: readonly AudienceElementId[] = [
 ] as const;
 
 const AUDIENCE_ELEMENT_ID_SET = new Set<string>(AUDIENCE_ELEMENT_IDS);
+
+export const AUTHOR_ELEMENT_IDS: readonly AuthorElementId[] = [
+  'media',
+  'eyebrow',
+  'name',
+  'role',
+  'bio',
+  'achievements',
+  'button',
+] as const;
+
+const AUTHOR_ELEMENT_ID_SET = new Set<string>(AUTHOR_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -902,6 +916,22 @@ export function sanitizeAudienceSizeMap(
   >;
 }
 
+export function sanitizeAuthorOffsetMap(
+  raw: unknown,
+): Partial<Record<AuthorElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => AUTHOR_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<AuthorElementId, Offset>
+  >;
+}
+
+export function sanitizeAuthorSizeMap(
+  raw: unknown,
+): Partial<Record<AuthorElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => AUTHOR_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<AuthorElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -982,7 +1012,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'cardsGrid' ||
     block.type === 'tabs' ||
     block.type === 'checklist' ||
-    block.type === 'audience'
+    block.type === 'audience' ||
+    block.type === 'author'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1029,6 +1060,7 @@ export function normalizeBlockResponsive(block: CardsGridBlock): CardsGridBlock;
 export function normalizeBlockResponsive(block: TabsBlock): TabsBlock;
 export function normalizeBlockResponsive(block: ChecklistBlock): ChecklistBlock;
 export function normalizeBlockResponsive(block: AudienceBlock): AudienceBlock;
+export function normalizeBlockResponsive(block: AuthorBlock): AuthorBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1239,6 +1271,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeAudienceOffsetMap(block.offsets),
       sizes: sanitizeAudienceSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'author') {
+    return {
+      ...block,
+      offsets: sanitizeAuthorOffsetMap(block.offsets),
+      sizes: sanitizeAuthorSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup') {
@@ -1551,6 +1590,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'author') {
+    const key = el as AuthorElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
@@ -1611,7 +1659,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'cardsGrid' ||
     block.type === 'tabs' ||
     block.type === 'checklist' ||
-    block.type === 'audience'
+    block.type === 'audience' ||
+    block.type === 'author'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

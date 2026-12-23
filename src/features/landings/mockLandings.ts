@@ -328,6 +328,18 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'author') {
+    const nameLines = htmlToLines(firstVisible.content.name);
+    const rolePreview = htmlToLines(firstVisible.content.role).join(' ');
+    const bioPreview = htmlToLines(firstVisible.content.bio).join(' ');
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(nameLines, landing.title),
+      subtitle: rolePreview || bioPreview || 'Автор / эксперт',
+      ctaLabel: btnText || 'Узнать подробнее',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

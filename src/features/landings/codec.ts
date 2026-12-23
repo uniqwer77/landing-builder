@@ -68,6 +68,8 @@ import {
   sanitizeChecklistSizeMap,
   sanitizeAudienceOffsetMap,
   sanitizeAudienceSizeMap,
+  sanitizeAuthorOffsetMap,
+  sanitizeAuthorSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -89,6 +91,7 @@ import { createCardsGrid } from '../../../core/cardsGridDefaults';
 import { createTabs } from '../../../core/tabsDefaults';
 import { createChecklist } from '../../../core/checklistDefaults';
 import { createAudience } from '../../../core/audienceDefaults';
+import { createAuthor } from '../../../core/authorDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -277,6 +280,11 @@ import type {
   AudienceItem,
   AudienceLayout,
   AudienceTextId,
+  AuthorAchievement,
+  AuthorBlock,
+  AuthorContentWidth,
+  AuthorLayout,
+  AuthorTextId,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
 import type { LandingContent } from '../../api/types';
@@ -553,6 +561,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   tabs: 'promo',
   checklist: 'promo',
   audience: 'promo',
+  author: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2862,6 +2871,75 @@ function sanitizeAudienceBlock(candidate: Record<string, unknown>): AudienceBloc
   };
 }
 
+const VALID_AUTHOR_LAYOUTS: readonly AuthorLayout[] = ['left', 'right', 'center'];
+const VALID_AUTHOR_WIDTHS: readonly AuthorContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const AUTHOR_TEXT_KEYS: AuthorTextId[] = ['eyebrow', 'name', 'role', 'bio', 'buttonText'];
+
+function sanitizeAuthorBlock(candidate: Record<string, unknown>): AuthorBlock {
+  const fallback = createAuthor();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<AuthorTextId, string> = { ...fallback.content };
+  for (const key of AUTHOR_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let achievements: AuthorAchievement[] = fallback.achievements;
+  if (Array.isArray(candidate.achievements)) {
+    const parsed: AuthorAchievement[] = [];
+    for (const rawItem of candidate.achievements) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `ax-ach-${crypto.randomUUID().slice(0, 8)}`,
+        value: typeof obj.value === 'string' ? obj.value : '<p></p>',
+        label: typeof obj.label === 'string' ? obj.label : '<p></p>',
+      });
+    }
+    achievements = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'author',
+    layout: VALID_AUTHOR_LAYOUTS.includes(candidate.layout as AuthorLayout)
+      ? (candidate.layout as AuthorLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_AUTHOR_WIDTHS.includes(candidate.contentWidth as AuthorContentWidth)
+      ? (candidate.contentWidth as AuthorContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    image: typeof candidate.image === 'string' ? candidate.image : '',
+    content,
+    achievements,
+    offsets: sanitizeAuthorOffsetMap(candidate.offsets),
+    sizes: sanitizeAuthorSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2960,6 +3038,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'audience') {
     return sanitizeAudienceBlock(candidate);
+  }
+  if (candidate.type === 'author') {
+    return sanitizeAuthorBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -3062,6 +3143,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'tabs' ||
       obj.type === 'checklist' ||
       obj.type === 'audience' ||
+      obj.type === 'author' ||
       obj.content)
   ) {
     return {
