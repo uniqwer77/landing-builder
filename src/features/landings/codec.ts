@@ -50,9 +50,12 @@ import {
   sanitizeTimerSizeMap,
   sanitizePricingTableOffsetMap,
   sanitizePricingTableSizeMap,
+  sanitizeLogosOffsetMap,
+  sanitizeLogosSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
+import { createLogos } from '../../../core/logosDefaults';
 import { createMenu } from '../../../core/menuDefaults';
 import { createMerits } from '../../../core/meritsDefaults';
 import { createPlatform } from '../../../core/platformDefaults';
@@ -135,6 +138,10 @@ import type {
   LocationsItem,
   LocationsLayout,
   LocationsTextId,
+  LogosBlock,
+  LogosItem,
+  LogosLayout,
+  LogosTextId,
   MenuAlign,
   MenuBlock,
   MenuNavItem,
@@ -327,6 +334,9 @@ const PRICING_TABLE_TEXT_KEYS: PricingTableTextId[] = ['title', 'subtitle'];
 const VALID_PRICING_TABLE_VARIANTS: PricingTableVariant[] = ['classic', 'striped', 'cards'];
 const VALID_PRICING_TABLE_WIDTHS: PricingTableContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 
+const LOGOS_TEXT_KEYS: LogosTextId[] = ['label'];
+const VALID_LOGOS_LAYOUTS: LogosLayout[] = ['grid', 'marquee'];
+
 const CTA_TEXT_KEYS: CtaTextId[] = ['title', 'subtitle', 'buttonText'];
 const VALID_CAROUSEL_THEMES: CarouselTheme[] = ['auto', 'light', 'dark'];
 const CAROUSEL_TEXT_KEYS: CarouselTextId[] = ['eyebrow', 'title', 'subtitle'];
@@ -464,6 +474,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   gallery: 'promo',
   timer: 'promo',
   pricingTable: 'promo',
+  logos: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2167,6 +2178,57 @@ function sanitizePricingTableBlock(candidate: Record<string, unknown>): PricingT
   };
 }
 
+function sanitizeLogosItems(raw: unknown, fallback: LogosItem[]): LogosItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const result: LogosItem[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const id =
+      typeof obj.id === 'string' && obj.id.trim()
+        ? obj.id.trim()
+        : `lg-${crypto.randomUUID().slice(0, 8)}`;
+    const name = typeof obj.name === 'string' ? obj.name : '';
+    const image = typeof obj.image === 'string' ? obj.image : '';
+    result.push({ id, name, image });
+  }
+  return result.length > 0 ? result : fallback;
+}
+
+function sanitizeLogosBlock(candidate: Record<string, unknown>): LogosBlock {
+  const fallback = createLogos();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content = { ...fallback.content };
+  for (const key of LOGOS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'logos',
+    layout: VALID_LOGOS_LAYOUTS.includes(candidate.layout as LogosLayout)
+      ? (candidate.layout as LogosLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    grayscale: typeof candidate.grayscale === 'boolean' ? candidate.grayscale : fallback.grayscale,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    content,
+    items: sanitizeLogosItems(candidate.items, fallback.items),
+    offsets: sanitizeLogosOffsetMap(candidate.offsets),
+    sizes: sanitizeLogosSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2235,6 +2297,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'pricingTable') {
     return sanitizePricingTableBlock(candidate);
+  }
+  if (candidate.type === 'logos') {
+    return sanitizeLogosBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2327,6 +2392,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'gallery' ||
       obj.type === 'timer' ||
       obj.type === 'pricingTable' ||
+      obj.type === 'logos' ||
       obj.content)
   ) {
     return {

@@ -282,6 +282,20 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'logos') {
+    const labelLines = htmlToLines(firstVisible.content.label);
+    const names = firstVisible.items
+      .map((it) => it.name.trim())
+      .filter(Boolean)
+      .slice(0, 4)
+      .join(' · ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(labelLines, landing.title),
+      subtitle: names || 'Логотипы партнёров',
+      ctaLabel: 'Оставить заявку',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

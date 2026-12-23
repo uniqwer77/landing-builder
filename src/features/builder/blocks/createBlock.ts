@@ -10,6 +10,7 @@ import { createGallery } from '../../../../core/galleryDefaults';
 import { createHeading } from '../../../../core/headingDefaults';
 import { createLeadForm } from '../../../../core/leadFormDefaults';
 import { createLocations } from '../../../../core/locationsDefaults';
+import { createLogos } from '../../../../core/logosDefaults';
 import { createMenu } from '../../../../core/menuDefaults';
 import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
@@ -70,6 +71,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createTimer();
     case 'pricingTable':
       return createPricingTable();
+    case 'logos':
+      return createLogos();
     case 'cover':
     default:
       return createCover();

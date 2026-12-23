@@ -28,6 +28,8 @@ import type {
   LeadFormElementId,
   LocationsBlock,
   LocationsElementId,
+  LogosBlock,
+  LogosElementId,
   MenuBlock,
   MenuElementId,
   MeritsBlock,
@@ -271,6 +273,13 @@ export const PRICING_TABLE_ELEMENT_IDS: readonly PricingTableElementId[] = [
 ] as const;
 
 const PRICING_TABLE_ELEMENT_ID_SET = new Set<string>(PRICING_TABLE_ELEMENT_IDS);
+
+export const LOGOS_ELEMENT_IDS: readonly LogosElementId[] = [
+  'label',
+  'logos',
+] as const;
+
+const LOGOS_ELEMENT_ID_SET = new Set<string>(LOGOS_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -691,6 +700,22 @@ export function sanitizePricingTableSizeMap(
   >;
 }
 
+export function sanitizeLogosOffsetMap(
+  raw: unknown,
+): Partial<Record<LogosElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => LOGOS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<LogosElementId, Offset>
+  >;
+}
+
+export function sanitizeLogosSizeMap(
+  raw: unknown,
+): Partial<Record<LogosElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => LOGOS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<LogosElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -760,7 +785,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'textCols' ||
     block.type === 'gallery' ||
     block.type === 'timer' ||
-    block.type === 'pricingTable'
+    block.type === 'pricingTable' ||
+    block.type === 'logos'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -797,6 +823,7 @@ export function normalizeBlockResponsive(block: TextColsBlock): TextColsBlock;
 export function normalizeBlockResponsive(block: GalleryBlock): GalleryBlock;
 export function normalizeBlockResponsive(block: TimerBlock): TimerBlock;
 export function normalizeBlockResponsive(block: PricingTableBlock): PricingTableBlock;
+export function normalizeBlockResponsive(block: LogosBlock): LogosBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -951,6 +978,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizePricingTableOffsetMap(block.offsets),
       sizes: sanitizePricingTableSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'logos') {
+    return {
+      ...block,
+      offsets: sanitizeLogosOffsetMap(block.offsets),
+      sizes: sanitizeLogosSizeMap(block.sizes),
     };
   }
   return {
@@ -1188,6 +1222,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'logos') {
+    const key = el as LogosElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
   const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
@@ -1233,7 +1276,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'textCols' ||
     block.type === 'gallery' ||
     block.type === 'timer' ||
-    block.type === 'pricingTable'
+    block.type === 'pricingTable' ||
+    block.type === 'logos'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

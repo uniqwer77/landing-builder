@@ -1,0 +1,298 @@
+/* Стили блока «Логотипы партнёров». Общие для редактора и опубликованной страницы. */
+
+.lg-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--lg-bg);
+  color: var(--lg-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --lg-bg: var(--site-bg, #ffffff);
+  --lg-fg: var(--site-page-fg, #17171c);
+  --lg-muted: var(--site-page-muted, #8a8a96);
+  --lg-card-bg: var(--site-page-ghost-bg, rgba(128, 128, 148, 0.06));
+  --lg-card-border: var(--site-page-ghost-border, rgba(128, 128, 148, 0.18));
+  --lg-card-fg: var(--site-page-muted, #5a5a66);
+  --lg-card-fg-hover: var(--site-page-fg, #17171c);
+  --lg-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --lg-radius: calc(var(--site-radius, 14px) * 12 / 14);
+}
+
+/* Принудительная светлая тема */
+.lg-block[data-theme='light'] {
+  --lg-bg: #f6f6f9;
+  --lg-fg: #17171c;
+  --lg-muted: #8a8a96;
+  --lg-card-bg: #ffffff;
+  --lg-card-border: #e6e6ec;
+  --lg-card-fg: #5a5a66;
+  --lg-card-fg-hover: #17171c;
+  --lg-accent: var(--site-accent, #7c3aed);
+}
+
+/* Принудительная тёмная тема */
+.lg-block[data-theme='dark'] {
+  --lg-bg: #14141a;
+  --lg-fg: #ffffff;
+  --lg-muted: #b9b9c6;
+  --lg-card-bg: #1c1c24;
+  --lg-card-border: #2a2a34;
+  --lg-card-fg: #b9b9c6;
+  --lg-card-fg-hover: #ffffff;
+  --lg-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+}
+
+/* Вертикальные отступы */
+.lg-block[data-spacing='compact'] { --lg-pad: 32px; }
+.lg-block[data-spacing='normal'] { --lg-pad: 56px; }
+.lg-block[data-spacing='spacious'] { --lg-pad: 88px; }
+
+.lg-wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--lg-pad) 56px;
+}
+
+.lg-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* Слоты элементов */
+.lg-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.lg-item-box {
+  max-width: 100%;
+}
+
+.lg-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.lg-item-slot[data-resized='true'] .lg-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Подпись сверху */
+.lg-head {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.lg-label {
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: var(--lg-muted);
+  text-align: center;
+}
+
+.lg-label p {
+  margin: 0;
+}
+
+.lg-body {
+  width: 100%;
+}
+
+/* Вариант: Сетка */
+.lg-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.lg-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 74px;
+  padding: 12px 20px;
+  background: var(--lg-card-bg);
+  border: 1px solid var(--lg-card-border);
+  border-radius: var(--lg-radius);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lg-card:hover {
+  border-color: color-mix(in srgb, var(--lg-accent) 42%, var(--lg-card-border));
+}
+
+.lg-card-grid {
+  flex: 1 1 140px;
+  min-width: 140px;
+  max-width: 210px;
+}
+
+/* Вариант: Бегущая строка */
+.lg-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.lg-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: lg-marquee-scroll var(--lg-marquee-duration, 28s) linear infinite;
+}
+
+.lg-marquee:hover .lg-track,
+.lg-marquee:focus-within .lg-track {
+  animation-play-state: paused;
+}
+
+.lg-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 14px;
+  flex-shrink: 0;
+}
+
+.lg-card-marquee {
+  flex: 0 0 auto;
+  width: 200px;
+}
+
+@keyframes lg-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Содержимое карточки: текст или картинка */
+.lg-card-name {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--lg-card-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.lg-card:hover .lg-card-name {
+  color: var(--lg-card-fg-hover);
+}
+
+.lg-card-img {
+  display: block;
+  max-width: 100%;
+  max-height: 40px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: filter 0.22s ease, opacity 0.22s ease;
+}
+
+/* Режим «Чёрно-белые логотипы» (цвет появляется при наведении) */
+.lg-block[data-grayscale='true'] .lg-card-img {
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+
+.lg-block[data-grayscale='true'] .lg-card:hover .lg-card-img {
+  filter: grayscale(0);
+  opacity: 1;
+}
+
+.lg-block[data-grayscale='true'] .lg-card-name {
+  opacity: 0.78;
+}
+
+.lg-block[data-grayscale='true'] .lg-card:hover .lg-card-name {
+  opacity: 1;
+}
+
+/* Инлайн-редактирование названия на холсте */
+.lg-editable-inline {
+  cursor: text;
+}
+
+.lg-inline-input {
+  width: 100%;
+  min-width: 48px;
+  padding: 2px 6px;
+  border: 1.5px solid var(--lg-accent);
+  border-radius: 6px;
+  background: var(--lg-card-bg);
+  color: var(--lg-fg);
+  font: inherit;
+  text-align: center;
+  outline: none;
+}
+
+/* Адаптив: планшет */
+@container (max-width: 900px) {
+  .lg-wrap {
+    padding: calc(var(--lg-pad) * 0.85) 32px;
+  }
+}
+
+/* Адаптив: мобильный */
+@container (max-width: 560px) {
+  .lg-wrap {
+    padding: calc(var(--lg-pad) * 0.72) 20px;
+  }
+
+  .lg-head {
+    margin-bottom: 22px;
+  }
+
+  .lg-grid {
+    gap: 10px;
+  }
+
+  .lg-card-grid {
+    flex: 1 1 calc(50% - 5px);
+    min-width: 130px;
+    max-width: none;
+  }
+
+  .lg-card-marquee {
+    width: 176px;
+  }
+
+  .lg-card {
+    height: 68px;
+    padding: 10px 16px;
+  }
+
+  .lg-card-name {
+    font-size: 16px;
+  }
+}

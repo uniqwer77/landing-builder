@@ -42,6 +42,8 @@ import type {
   LeadFormBlock,
   LocationsBlock,
   LocationsItem,
+  LogosBlock,
+  LogosItem,
   MenuBlock,
   MenuNavItem,
   MeritsBlock,
@@ -112,7 +114,8 @@ export type BlockPatch =
   | Partial<Omit<TextColsBlock, 'id' | 'type'>>
   | Partial<Omit<GalleryBlock, 'id' | 'type'>>
   | Partial<Omit<TimerBlock, 'id' | 'type'>>
-  | Partial<Omit<PricingTableBlock, 'id' | 'type'>>;
+  | Partial<Omit<PricingTableBlock, 'id' | 'type'>>
+  | Partial<Omit<LogosBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -294,6 +297,12 @@ interface BuilderState {
     id: string,
     rowId: string,
     patch: Partial<Omit<PricingTableRow, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateLogosItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<LogosItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1302,6 +1311,31 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updatePricingTableRow', id, rowId, patch },
+        ),
+
+      updateLogosItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'logos') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'logos' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateLogosItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

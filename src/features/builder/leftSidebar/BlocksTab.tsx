@@ -29,6 +29,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'gallery',
   'timer',
   'pricingTable',
+  'logos',
 ]);
 
 export function BlocksTab() {

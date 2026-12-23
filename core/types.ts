@@ -103,6 +103,10 @@ export type PricingTableTextId = 'title' | 'subtitle';
 
 export type PricingTableElementId = 'title' | 'subtitle' | 'table';
 
+export type LogosTextId = 'label';
+
+export type LogosElementId = 'label' | 'logos';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -126,7 +130,8 @@ export type AnyTextId =
   | TextColsTextId
   | GalleryTextId
   | TimerTextId
-  | PricingTableTextId;
+  | PricingTableTextId
+  | LogosTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -150,7 +155,8 @@ export type AnyElementId =
   | TextColsElementId
   | GalleryElementId
   | TimerElementId
-  | PricingTableElementId;
+  | PricingTableElementId
+  | LogosElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -869,6 +875,28 @@ export interface PricingTableBlock {
   hidden: boolean;
 }
 
+export type LogosLayout = 'grid' | 'marquee';
+
+export interface LogosItem {
+  id: string;
+  name: string;
+  image: string;
+}
+
+export interface LogosBlock {
+  id: string;
+  type: 'logos';
+  layout: LogosLayout;
+  theme: Theme;
+  grayscale: boolean;
+  spacing: Spacing;
+  content: Record<LogosTextId, string>;
+  items: LogosItem[];
+  offsets: Partial<Record<LogosElementId, Offset>>;
+  sizes: Partial<Record<LogosElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -892,4 +920,5 @@ export type LandingBlock =
   | TextColsBlock
   | GalleryBlock
   | TimerBlock
-  | PricingTableBlock;
+  | PricingTableBlock
+  | LogosBlock;

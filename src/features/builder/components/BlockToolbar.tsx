@@ -135,6 +135,12 @@ import {
   getPricingTablePresetLabel,
   PRICING_TABLE_PRESETS,
 } from '../blocks/pricingTable/presets';
+import {
+  buildLogosPresetPatch,
+  findLogosPreset,
+  getLogosPresetLabel,
+  LOGOS_PRESETS,
+} from '../blocks/logos/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -197,7 +203,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                               ? getTimerPresetLabel(block)
                                               : block.type === 'pricingTable'
                                                 ? getPricingTablePresetLabel(block)
-                                                : getCoverPresetLabel(block);
+                                                : block.type === 'logos'
+                                                  ? getLogosPresetLabel(block)
+                                                  : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -315,6 +323,13 @@ export function BlockToolbar({ block, index, total }: Props) {
           (PRICING_TABLE_PRESETS.indexOf(current) + 1) % PRICING_TABLE_PRESETS.length
         ];
       updateBlock(block.id, buildPricingTablePresetPatch(next));
+    } else if (block.type === 'logos') {
+      const current = findLogosPreset(block);
+      const next =
+        LOGOS_PRESETS[
+          (LOGOS_PRESETS.indexOf(current) + 1) % LOGOS_PRESETS.length
+        ];
+      updateBlock(block.id, buildLogosPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;
