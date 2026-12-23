@@ -1,0 +1,110 @@
+/* Стили блока «Разделитель». Общие для редактора и опубликованной страницы. */
+
+.dv-block {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  height: var(--dv-height, 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dv-bg);
+
+  --dv-bg: var(--site-bg, #ffffff);
+  --dv-line-default: var(--site-page-ghost-border, #e5e5ea);
+  --dv-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+}
+
+/* Принудительная светлая тема */
+.dv-block[data-theme='light'] {
+  --dv-bg: #f6f6f9;
+  --dv-line-default: #e5e5ea;
+  --dv-accent: var(--site-accent, #7c3aed);
+}
+
+/* Принудительная тёмная тема */
+.dv-block[data-theme='dark'] {
+  --dv-bg: #14141a;
+  --dv-line-default: #2a2a34;
+  --dv-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+}
+
+.dv-wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dv-block[data-width='narrow'] .dv-wrap {
+  max-width: 640px;
+}
+
+.dv-block[data-width='normal'] .dv-wrap {
+  max-width: 1000px;
+}
+
+.dv-block[data-width='wide'] .dv-wrap {
+  max-width: 1180px;
+}
+
+.dv-block[data-width='full'] .dv-wrap {
+  max-width: none;
+  padding: 0;
+}
+
+/* Сплошная и пунктирная линии */
+.dv-line {
+  display: block;
+  width: 100%;
+  height: 0;
+  border: 0;
+}
+
+.dv-line-solid {
+  border-top: 1px solid var(--dv-color, var(--dv-line-default));
+}
+
+.dv-line-dashed {
+  border-top: 1px dashed var(--dv-color, var(--dv-line-default));
+}
+
+/* Три точки */
+.dv-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dv-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--dv-color, var(--dv-line-default));
+}
+
+/* Акцентная полоска */
+.dv-accentbar {
+  display: block;
+  width: 64px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--dv-color, var(--dv-accent));
+}
+
+@container (max-width: 340px) {
+  .dv-wrap {
+    padding: 0 24px;
+  }
+
+  .dv-block[data-width='full'] .dv-wrap {
+    padding: 0;
+  }
+}

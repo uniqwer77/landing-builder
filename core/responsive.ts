@@ -13,6 +13,7 @@ import type {
   CtaElementId,
   DeviceBoxMap,
   DeviceMode,
+  DividerBlock,
   ElementBox,
   ElementId,
   FaqBlock,
@@ -789,6 +790,9 @@ interface AnyBoxMap {
  * у обложки они хранятся по устройствам в `responsive`, у лид-формы и пакетов цен — плоско в `offsets`/`sizes`.
  */
 function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
+  if (block.type === 'divider') {
+    return { offsets: {}, sizes: {} };
+  }
   if (
     block.type === 'leadForm' ||
     block.type === 'pricing' ||
@@ -852,6 +856,7 @@ export function normalizeBlockResponsive(block: TimerBlock): TimerBlock;
 export function normalizeBlockResponsive(block: PricingTableBlock): PricingTableBlock;
 export function normalizeBlockResponsive(block: LogosBlock): LogosBlock;
 export function normalizeBlockResponsive(block: MapBlock): MapBlock;
+export function normalizeBlockResponsive(block: DividerBlock): DividerBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1021,6 +1026,9 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       offsets: sanitizeMapOffsetMap(block.offsets),
       sizes: sanitizeMapSizeMap(block.sizes),
     };
+  }
+  if (block.type === 'divider') {
+    return block;
   }
   return {
     ...block,
@@ -1275,6 +1283,10 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'divider') {
+    return block;
+  }
+
   const element = el as ElementId;
   const current = getDeviceBoxes(block, device);
   const nextOffsets = box.offset ? { ...current.offsets, [element]: box.offset } : current.offsets;
@@ -1298,6 +1310,9 @@ export function setElementBoxForDevice(
 }
 
 export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): LandingBlock {
+  if (block.type === 'divider') {
+    return block;
+  }
   if (
     block.type === 'leadForm' ||
     block.type === 'pricing' ||

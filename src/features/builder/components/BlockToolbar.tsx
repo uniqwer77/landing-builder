@@ -147,6 +147,12 @@ import {
   getMapPresetLabel,
   MAP_PRESETS,
 } from '../blocks/map/presets';
+import {
+  buildDividerPresetPatch,
+  DIVIDER_PRESETS,
+  findDividerPreset,
+  getDividerPresetLabel,
+} from '../blocks/divider/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -213,7 +219,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                   ? getLogosPresetLabel(block)
                                                   : block.type === 'map'
                                                     ? getMapPresetLabel(block)
-                                                    : getCoverPresetLabel(block);
+                                                    : block.type === 'divider'
+                                                      ? getDividerPresetLabel(block)
+                                                      : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -343,6 +351,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? MAP_PRESETS.indexOf(current) : -1;
       const next = MAP_PRESETS[(currentIdx + 1) % MAP_PRESETS.length];
       updateBlock(block.id, buildMapPresetPatch(next));
+    } else if (block.type === 'divider') {
+      const current = findDividerPreset(block);
+      const next =
+        DIVIDER_PRESETS[(DIVIDER_PRESETS.indexOf(current) + 1) % DIVIDER_PRESETS.length];
+      updateBlock(block.id, buildDividerPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

@@ -30,6 +30,7 @@ import type {
   CoverBlock,
   CtaBlock,
   DeviceMode,
+  DividerBlock,
   ElementBox,
   FaqBlock,
   FaqItem,
@@ -117,7 +118,8 @@ export type BlockPatch =
   | Partial<Omit<TimerBlock, 'id' | 'type'>>
   | Partial<Omit<PricingTableBlock, 'id' | 'type'>>
   | Partial<Omit<LogosBlock, 'id' | 'type'>>
-  | Partial<Omit<MapBlock, 'id' | 'type'>>;
+  | Partial<Omit<MapBlock, 'id' | 'type'>>
+  | Partial<Omit<DividerBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -554,7 +556,7 @@ export const useBuilderStore = create<BuilderState>()(
         set(
           (s) => {
             const target = s.blocks.find((b) => b.id === id);
-            if (!target) return s;
+            if (!target || target.type === 'divider') return s;
             const currentContent = target.content as Record<string, string>;
             if (currentContent[key] === html) return s;
             return commit(
@@ -564,10 +566,12 @@ export const useBuilderStore = create<BuilderState>()(
                   s.blocks,
                   id,
                   (b) =>
-                    ({
-                      ...b,
-                      content: { ...b.content, [key]: html },
-                    }) as LandingBlock,
+                    b.type === 'divider'
+                      ? b
+                      : ({
+                          ...b,
+                          content: { ...b.content, [key]: html },
+                        }) as LandingBlock,
                 ),
               },
               {},

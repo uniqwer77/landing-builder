@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, Award, BarChart2, BarChart3, Building2, Columns3, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, Table, Timer, Type, Users } from 'lucide-react';
+import { AppWindow, Award, BarChart2, BarChart3, Building2, Columns3, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Table, Timer, Type, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider';
 
 export interface CatalogItem {
   type: BlockType;
@@ -42,6 +42,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'pricingTable', title: 'Таблица тарифов', hint: 'Сравнение планов и опций',          icon: Table,           category: 'Ещё блоки' },
   { type: 'logos',      title: 'Логотипы партнёров', hint: 'Сетка · бегущая строка',          icon: Building2,       category: 'Ещё блоки' },
   { type: 'map',        title: 'Карта',            hint: 'С текстом · на всю ширину',         icon: MapPin,          category: 'Ещё блоки' },
+  { type: 'divider',    title: 'Разделитель',      hint: 'Линия · пунктир · точки · отступ',  icon: SeparatorHorizontal, category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

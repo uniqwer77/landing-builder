@@ -4,6 +4,7 @@ import { createCourseGrid } from '../../../../core/courseGridDefaults';
 import { createCourses } from '../../../../core/coursesDefaults';
 import { createCover } from '../../../../core/coverDefaults';
 import { createCta } from '../../../../core/ctaDefaults';
+import { createDivider } from '../../../../core/dividerDefaults';
 import { createFaq } from '../../../../core/faqDefaults';
 import { createFeatures } from '../../../../core/featuresDefaults';
 import { createGallery } from '../../../../core/galleryDefaults';
@@ -76,6 +77,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createLogos();
     case 'map':
       return createMap();
+    case 'divider':
+      return createDivider();
     case 'cover':
     default:
       return createCover();

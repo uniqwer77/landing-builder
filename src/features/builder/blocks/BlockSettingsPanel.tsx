@@ -6,6 +6,7 @@ import { CoursesSettingsPanel } from './courses/CoursesSettingsPanel';
 import { CoverSettingsPanel } from './cover/CoverSettingsPanel';
 import styles from './cover/CoverSettings.module.css';
 import { CtaSettingsPanel } from './cta/CtaSettingsPanel';
+import { DividerSettingsPanel } from './divider/DividerSettingsPanel';
 import { FaqSettingsPanel } from './faq/FaqSettingsPanel';
 import { FeaturesSettingsPanel } from './features/FeaturesSettingsPanel';
 import { GallerySettingsPanel } from './gallery/GallerySettingsPanel';
@@ -86,6 +87,8 @@ export function BlockSettingsPanel() {
       return <LogosSettingsPanel key={block.id} block={block} />;
     case 'map':
       return <MapSettingsPanel key={block.id} block={block} />;
+    case 'divider':
+      return <DividerSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

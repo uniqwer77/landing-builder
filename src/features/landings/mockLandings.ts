@@ -244,7 +244,7 @@ function splitHeadlineIntoTwoLines(rawLines: string[], fallbackTitle: string): [
 
 export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData {
   const firstVisible =
-    landing.blocks.find((b) => !b.hidden && b.type !== 'menu') ??
+    landing.blocks.find((b) => !b.hidden && b.type !== 'menu' && b.type !== 'divider') ??
     landing.blocks.find((b) => !b.hidden) ??
     landing.blocks[0];
   if (!firstVisible) {
@@ -304,6 +304,14 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
       headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
       subtitle: addressText || 'Как нас найти',
       ctaLabel: btnText || 'Построить маршрут',
+    };
+  }
+
+  if (firstVisible.type === 'divider') {
+    return {
+      headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
+      subtitle: 'Разделитель секций',
+      ctaLabel: 'Открыть редактор',
     };
   }
 

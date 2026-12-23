@@ -920,6 +920,21 @@ export interface MapBlock {
   hidden: boolean;
 }
 
+export type DividerLineStyle = 'solid' | 'dashed' | 'dots' | 'accent';
+export type DividerWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface DividerBlock {
+  id: string;
+  type: 'divider';
+  theme: Theme;
+  height: number;
+  showLine: boolean;
+  lineStyle: DividerLineStyle;
+  color: string;
+  width: DividerWidth;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -945,4 +960,5 @@ export type LandingBlock =
   | TimerBlock
   | PricingTableBlock
   | LogosBlock
-  | MapBlock;
+  | MapBlock
+  | DividerBlock;

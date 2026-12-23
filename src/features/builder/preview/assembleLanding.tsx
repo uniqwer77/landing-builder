@@ -5,6 +5,7 @@ import { CourseGridSection } from '../../../../core/CourseGridSection';
 import { CoursesSection } from '../../../../core/CoursesSection';
 import { CoverSection } from '../../../../core/CoverSection';
 import { CtaSection } from '../../../../core/CtaSection';
+import { DividerSection } from '../../../../core/DividerSection';
 import { FaqSection } from '../../../../core/FaqSection';
 import { FeaturesSection } from '../../../../core/FeaturesSection';
 import { GallerySection } from '../../../../core/GallerySection';
@@ -42,6 +43,7 @@ import pricingTableCss from '../../../../core/pricingTable.css?inline';
 import { PRICING_TABLE_INLINE_SCRIPT } from '../../../../core/pricingTableRuntime';
 import logosCss from '../../../../core/logos.css?inline';
 import mapCss from '../../../../core/map.css?inline';
+import dividerCss from '../../../../core/divider.css?inline';
 import statsCss from '../../../../core/stats.css?inline';
 import meritsCss from '../../../../core/merits.css?inline';
 import stepsCss from '../../../../core/steps.css?inline';
@@ -161,6 +163,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <LogosSection key={block.id} block={block} />
               ) : block.type === 'map' ? (
                 <MapSection key={block.id} block={block} />
+              ) : block.type === 'divider' ? (
+                <DividerSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -274,6 +278,7 @@ ${timerCss}
 ${pricingTableCss}
 ${logosCss}
 ${mapCss}
+${dividerCss}
     </style>
   </head>
   <body>

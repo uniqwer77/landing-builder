@@ -4,6 +4,7 @@ import { createCourseGrid } from '../../../core/courseGridDefaults';
 import { createCourses } from '../../../core/coursesDefaults';
 import { createCover } from '../../../core/coverDefaults';
 import { createCta } from '../../../core/ctaDefaults';
+import { clampDividerHeight, createDivider } from '../../../core/dividerDefaults';
 import { createFaq } from '../../../core/faqDefaults';
 import { createFeatures } from '../../../core/featuresDefaults';
 import { createGallery, GALLERY_MAX_GAP, GALLERY_MIN_GAP } from '../../../core/galleryDefaults';
@@ -98,6 +99,9 @@ import type {
   CoursesLayout,
   CoursesTextId,
   CoursesTheme,
+  DividerBlock,
+  DividerLineStyle,
+  DividerWidth,
   CoverBlock,
   CtaBlock,
   CtaContentWidth,
@@ -486,6 +490,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   pricingTable: 'promo',
   logos: 'promo',
   map: 'promo',
+  divider: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2276,6 +2281,40 @@ function sanitizeMapBlock(candidate: Record<string, unknown>): MapBlock {
   };
 }
 
+const VALID_DIVIDER_LINE_STYLES: readonly DividerLineStyle[] = [
+  'solid',
+  'dashed',
+  'dots',
+  'accent',
+];
+const VALID_DIVIDER_WIDTHS: readonly DividerWidth[] = ['narrow', 'normal', 'wide', 'full'];
+
+function sanitizeDividerBlock(candidate: Record<string, unknown>): DividerBlock {
+  const fallback = createDivider();
+  const rawColor = typeof candidate.color === 'string' ? candidate.color.trim() : '';
+  const color = isValidHexColor(rawColor)
+    ? normalizeHexColor(rawColor, fallback.color).toLowerCase()
+    : fallback.color;
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'divider',
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    height: clampDividerHeight(candidate.height, fallback.height),
+    showLine: typeof candidate.showLine === 'boolean' ? candidate.showLine : fallback.showLine,
+    lineStyle: VALID_DIVIDER_LINE_STYLES.includes(candidate.lineStyle as DividerLineStyle)
+      ? (candidate.lineStyle as DividerLineStyle)
+      : fallback.lineStyle,
+    color,
+    width: VALID_DIVIDER_WIDTHS.includes(candidate.width as DividerWidth)
+      ? (candidate.width as DividerWidth)
+      : fallback.width,
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2350,6 +2389,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'map') {
     return sanitizeMapBlock(candidate);
+  }
+  if (candidate.type === 'divider') {
+    return sanitizeDividerBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2444,6 +2486,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'pricingTable' ||
       obj.type === 'logos' ||
       obj.type === 'map' ||
+      obj.type === 'divider' ||
       obj.content)
   ) {
     return {
