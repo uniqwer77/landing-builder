@@ -288,7 +288,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     firstVisible.type === 'stats' ||
     firstVisible.type === 'merits' ||
     firstVisible.type === 'gallery' ||
-    firstVisible.type === 'timer'
+    firstVisible.type === 'timer' ||
+    firstVisible.type === 'pricingTable'
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(
@@ -317,7 +318,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
             firstVisible.type === 'locations' ||
             firstVisible.type === 'contacts' ||
             firstVisible.type === 'faq' ||
-            firstVisible.type === 'gallery'
+            firstVisible.type === 'gallery' ||
+            firstVisible.type === 'pricingTable'
           ? 'Оставить заявку'
           : firstVisible.content.primaryButton,
   ).join(' ');

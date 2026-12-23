@@ -16,6 +16,7 @@ import { MenuSettingsPanel } from './menu/MenuSettingsPanel';
 import { MeritsSettingsPanel } from './merits/MeritsSettingsPanel';
 import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
+import { PricingTableSettingsPanel } from './pricingTable/PricingTableSettingsPanel';
 import { ReviewsSettingsPanel } from './reviews/ReviewsSettingsPanel';
 import { StatsSettingsPanel } from './stats/StatsSettingsPanel';
 import { StepsSettingsPanel } from './steps/StepsSettingsPanel';
@@ -77,6 +78,8 @@ export function BlockSettingsPanel() {
       return <GallerySettingsPanel key={block.id} block={block} />;
     case 'timer':
       return <TimerSettingsPanel key={block.id} block={block} />;
+    case 'pricingTable':
+      return <PricingTableSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

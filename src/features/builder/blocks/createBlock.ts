@@ -14,6 +14,7 @@ import { createMenu } from '../../../../core/menuDefaults';
 import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
+import { createPricingTable } from '../../../../core/pricingTableDefaults';
 import { createReviews } from '../../../../core/reviewsDefaults';
 import { createStats } from '../../../../core/statsDefaults';
 import { createSteps } from '../../../../core/stepsDefaults';
@@ -67,6 +68,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createGallery();
     case 'timer':
       return createTimer();
+    case 'pricingTable':
+      return createPricingTable();
     case 'cover':
     default:
       return createCover();

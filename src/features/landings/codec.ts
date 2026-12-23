@@ -48,6 +48,8 @@ import {
   sanitizeTextColsSizeMap,
   sanitizeTimerOffsetMap,
   sanitizeTimerSizeMap,
+  sanitizePricingTableOffsetMap,
+  sanitizePricingTableSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -55,6 +57,7 @@ import { createMenu } from '../../../core/menuDefaults';
 import { createMerits } from '../../../core/meritsDefaults';
 import { createPlatform } from '../../../core/platformDefaults';
 import { createPricing } from '../../../core/pricingDefaults';
+import { createPricingTable } from '../../../core/pricingTableDefaults';
 import { createReviews } from '../../../core/reviewsDefaults';
 import { createStats } from '../../../core/statsDefaults';
 import { createSteps } from '../../../core/stepsDefaults';
@@ -164,6 +167,12 @@ import type {
   PricingContentWidth,
   PricingPackage,
   PricingStat,
+  PricingTableBlock,
+  PricingTableContentWidth,
+  PricingTablePlan,
+  PricingTableRow,
+  PricingTableTextId,
+  PricingTableVariant,
   PricingTextId,
   PricingTheme,
   ReviewsBlock,
@@ -314,6 +323,10 @@ const PRICING_TEXT_KEYS: PricingTextId[] = [
   'buttonNote',
 ];
 
+const PRICING_TABLE_TEXT_KEYS: PricingTableTextId[] = ['title', 'subtitle'];
+const VALID_PRICING_TABLE_VARIANTS: PricingTableVariant[] = ['classic', 'striped', 'cards'];
+const VALID_PRICING_TABLE_WIDTHS: PricingTableContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+
 const CTA_TEXT_KEYS: CtaTextId[] = ['title', 'subtitle', 'buttonText'];
 const VALID_CAROUSEL_THEMES: CarouselTheme[] = ['auto', 'light', 'dark'];
 const CAROUSEL_TEXT_KEYS: CarouselTextId[] = ['eyebrow', 'title', 'subtitle'];
@@ -450,6 +463,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   textCols: 'promo',
   gallery: 'promo',
   timer: 'promo',
+  pricingTable: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2063,6 +2077,96 @@ function sanitizeTimerBlock(candidate: Record<string, unknown>): TimerBlock {
   };
 }
 
+function sanitizePricingTablePlans(
+  raw: unknown,
+  fallback: PricingTablePlan[],
+): PricingTablePlan[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const result: PricingTablePlan[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    result.push({
+      id: typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : crypto.randomUUID(),
+      name: typeof obj.name === 'string' ? obj.name : 'Тариф',
+      price: typeof obj.price === 'string' ? obj.price : '',
+      period: typeof obj.period === 'string' ? obj.period : '',
+      buttonText: typeof obj.buttonText === 'string' ? obj.buttonText : 'Выбрать',
+      featured: typeof obj.featured === 'boolean' ? obj.featured : false,
+    });
+  }
+  return result.length > 0 ? result : fallback;
+}
+
+function sanitizePricingTableRows(
+  raw: unknown,
+  planCount: number,
+  fallback: PricingTableRow[],
+): PricingTableRow[] {
+  if (!Array.isArray(raw)) return fallback;
+  const result: PricingTableRow[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const rawVals = Array.isArray(obj.values) ? obj.values : [];
+    const values = Array.from({ length: Math.max(planCount, 1) }, (_, idx) =>
+      typeof rawVals[idx] === 'string' ? (rawVals[idx] as string) : '—',
+    );
+    result.push({
+      id: typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : crypto.randomUUID(),
+      label: typeof obj.label === 'string' ? obj.label : 'Опция',
+      values,
+    });
+  }
+  return result;
+}
+
+function sanitizePricingTableBlock(candidate: Record<string, unknown>): PricingTableBlock {
+  const fallback = createPricingTable();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const content = { ...fallback.content };
+  for (const key of PRICING_TABLE_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  const plans = sanitizePricingTablePlans(candidate.plans, fallback.plans);
+  const rows = sanitizePricingTableRows(candidate.rows, plans.length, fallback.rows);
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor = rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'pricingTable',
+    variant: VALID_PRICING_TABLE_VARIANTS.includes(candidate.variant as PricingTableVariant)
+      ? (candidate.variant as PricingTableVariant)
+      : fallback.variant,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_PRICING_TABLE_WIDTHS.includes(
+      candidate.contentWidth as PricingTableContentWidth,
+    )
+      ? (candidate.contentWidth as PricingTableContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    plans,
+    rows,
+    offsets: sanitizePricingTableOffsetMap(candidate.offsets),
+    sizes: sanitizePricingTableSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2128,6 +2232,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'timer') {
     return sanitizeTimerBlock(candidate);
+  }
+  if (candidate.type === 'pricingTable') {
+    return sanitizePricingTableBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2219,6 +2326,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'textCols' ||
       obj.type === 'gallery' ||
       obj.type === 'timer' ||
+      obj.type === 'pricingTable' ||
       obj.content)
   ) {
     return {

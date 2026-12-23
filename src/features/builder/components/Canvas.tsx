@@ -18,6 +18,7 @@ import { MenuBlockView } from '../blocks/menu/MenuBlockView';
 import { MeritsBlockView } from '../blocks/merits/MeritsBlockView';
 import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
 import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
+import { PricingTableBlockView } from '../blocks/pricingTable/PricingTableBlockView';
 import { ReviewsBlockView } from '../blocks/reviews/ReviewsBlockView';
 import { StatsBlockView } from '../blocks/stats/StatsBlockView';
 import { StepsBlockView } from '../blocks/steps/StepsBlockView';
@@ -93,6 +94,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <GalleryBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'timer' ? (
             <TimerBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'pricingTable' ? (
+            <PricingTableBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

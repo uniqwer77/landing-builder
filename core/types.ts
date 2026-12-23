@@ -99,6 +99,10 @@ export type TimerTextId = 'title' | 'subtitle' | 'buttonText' | 'expiredText';
 
 export type TimerElementId = 'title' | 'subtitle' | 'timer' | 'button';
 
+export type PricingTableTextId = 'title' | 'subtitle';
+
+export type PricingTableElementId = 'title' | 'subtitle' | 'table';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -121,7 +125,8 @@ export type AnyTextId =
   | MenuTextId
   | TextColsTextId
   | GalleryTextId
-  | TimerTextId;
+  | TimerTextId
+  | PricingTableTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -144,7 +149,8 @@ export type AnyElementId =
   | MenuElementId
   | TextColsElementId
   | GalleryElementId
-  | TimerElementId;
+  | TimerElementId
+  | PricingTableElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -828,6 +834,41 @@ export interface TimerBlock {
   hidden: boolean;
 }
 
+export type PricingTableVariant = 'classic' | 'striped' | 'cards';
+export type PricingTableContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface PricingTablePlan {
+  id: string;
+  name: string;
+  price: string;
+  period: string;
+  buttonText: string;
+  featured: boolean;
+}
+
+export interface PricingTableRow {
+  id: string;
+  label: string;
+  values: string[];
+}
+
+export interface PricingTableBlock {
+  id: string;
+  type: 'pricingTable';
+  variant: PricingTableVariant;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: PricingTableContentWidth;
+  /** Собственный акцентный цвет таблицы (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<PricingTableTextId, string>;
+  plans: PricingTablePlan[];
+  rows: PricingTableRow[];
+  offsets: Partial<Record<PricingTableElementId, Offset>>;
+  sizes: Partial<Record<PricingTableElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -850,4 +891,5 @@ export type LandingBlock =
   | MenuBlock
   | TextColsBlock
   | GalleryBlock
-  | TimerBlock;
+  | TimerBlock
+  | PricingTableBlock;

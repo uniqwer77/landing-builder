@@ -54,6 +54,9 @@ import type {
   PricingBlock,
   PricingPackage,
   PricingStat,
+  PricingTableBlock,
+  PricingTablePlan,
+  PricingTableRow,
   ReviewsBlock,
   ReviewsItem,
   SiteStyle,
@@ -108,7 +111,8 @@ export type BlockPatch =
   | Partial<Omit<MenuBlock, 'id' | 'type'>>
   | Partial<Omit<TextColsBlock, 'id' | 'type'>>
   | Partial<Omit<GalleryBlock, 'id' | 'type'>>
-  | Partial<Omit<TimerBlock, 'id' | 'type'>>;
+  | Partial<Omit<TimerBlock, 'id' | 'type'>>
+  | Partial<Omit<PricingTableBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -278,6 +282,18 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<GalleryItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updatePricingTablePlan: (
+    id: string,
+    planId: string,
+    patch: Partial<Omit<PricingTablePlan, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updatePricingTableRow: (
+    id: string,
+    rowId: string,
+    patch: Partial<Omit<PricingTableRow, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1232,6 +1248,60 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateGalleryItem', id, itemId, patch },
+        ),
+
+      updatePricingTablePlan: (id, planId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'pricingTable') return s;
+            const current = target.plans.find((p) => p.id === planId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextPlans = target.plans.map((p) =>
+              p.id === planId ? { ...p, ...patch } : p,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'pricingTable' ? { ...b, plans: nextPlans } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updatePricingTablePlan', id, planId, patch },
+        ),
+
+      updatePricingTableRow: (id, rowId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'pricingTable') return s;
+            const current = target.rows.find((r) => r.id === rowId);
+            if (!current) return s;
+            const nextRows = target.rows.map((r) =>
+              r.id === rowId ? { ...r, ...patch } : r,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'pricingTable' ? { ...b, rows: nextRows } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updatePricingTableRow', id, rowId, patch },
         ),
 
       setElementBox: (id, el, box) =>

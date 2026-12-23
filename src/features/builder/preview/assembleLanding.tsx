@@ -15,6 +15,7 @@ import { MenuSection } from '../../../../core/MenuSection';
 import { MeritsSection } from '../../../../core/MeritsSection';
 import { PlatformSection } from '../../../../core/PlatformSection';
 import { PricingSection } from '../../../../core/PricingSection';
+import { PricingTableSection } from '../../../../core/PricingTableSection';
 import { ReviewsSection } from '../../../../core/ReviewsSection';
 import { StatsSection } from '../../../../core/StatsSection';
 import { StepsSection } from '../../../../core/StepsSection';
@@ -35,6 +36,8 @@ import platformCss from '../../../../core/platform.css?inline';
 import { PLATFORM_INLINE_SCRIPT } from '../../../../core/platformRuntime';
 import pricingCss from '../../../../core/pricing.css?inline';
 import { PRICING_INLINE_SCRIPT } from '../../../../core/pricingRuntime';
+import pricingTableCss from '../../../../core/pricingTable.css?inline';
+import { PRICING_TABLE_INLINE_SCRIPT } from '../../../../core/pricingTableRuntime';
 import statsCss from '../../../../core/stats.css?inline';
 import meritsCss from '../../../../core/merits.css?inline';
 import stepsCss from '../../../../core/steps.css?inline';
@@ -148,6 +151,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <GallerySection key={block.id} block={block} />
               ) : block.type === 'timer' ? (
                 <TimerSection key={block.id} block={block} />
+              ) : block.type === 'pricingTable' ? (
+                <PricingTableSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -258,6 +263,7 @@ ${menuCss}
 ${textColsCss}
 ${galleryCss}
 ${timerCss}
+${pricingTableCss}
     </style>
   </head>
   <body>
@@ -313,6 +319,7 @@ ${timerCss}
       ${MENU_INLINE_SCRIPT}
       ${GALLERY_INLINE_SCRIPT}
       ${TIMER_INLINE_SCRIPT}
+      ${PRICING_TABLE_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;
