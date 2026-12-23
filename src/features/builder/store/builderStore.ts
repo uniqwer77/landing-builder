@@ -92,6 +92,7 @@ import type {
   AuthorAchievement,
   ScheduleBlock,
   ScheduleItem,
+  BeforeAfterBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -145,7 +146,8 @@ export type BlockPatch =
   | Partial<Omit<ChecklistBlock, 'id' | 'type'>>
   | Partial<Omit<AudienceBlock, 'id' | 'type'>>
   | Partial<Omit<AuthorBlock, 'id' | 'type'>>
-  | Partial<Omit<ScheduleBlock, 'id' | 'type'>>;
+  | Partial<Omit<ScheduleBlock, 'id' | 'type'>>
+  | Partial<Omit<BeforeAfterBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -381,6 +383,13 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<ScheduleItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateBeforeAfterItem: (
+    id: string,
+    side: 'left' | 'right',
+    itemId: string,
+    text: string,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1648,6 +1657,34 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateScheduleItem', id, itemId, patch },
+        ),
+
+      updateBeforeAfterItem: (id, side, itemId, text, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'beforeAfter') return s;
+            const list = side === 'left' ? target.leftItems : target.rightItems;
+            const current = list.find((it) => it.id === itemId);
+            if (!current || current.text === text) return s;
+            const nextList = list.map((it) => (it.id === itemId ? { ...it, text } : it));
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'beforeAfter'
+                    ? side === 'left'
+                      ? { ...b, leftItems: nextList }
+                      : { ...b, rightItems: nextList }
+                    : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateBeforeAfterItem', id, side, itemId, text },
         ),
 
       setElementBox: (id, el, box) =>

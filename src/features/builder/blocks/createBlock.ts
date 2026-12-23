@@ -33,6 +33,7 @@ import { createChecklist } from '../../../../core/checklistDefaults';
 import { createAudience } from '../../../../core/audienceDefaults';
 import { createAuthor } from '../../../../core/authorDefaults';
 import { createSchedule } from '../../../../core/scheduleDefaults';
+import { createBeforeAfter } from '../../../../core/beforeAfterDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -106,6 +107,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createAuthor();
     case 'schedule':
       return createSchedule();
+    case 'beforeAfter':
+      return createBeforeAfter();
     case 'cover':
     default:
       return createCover();

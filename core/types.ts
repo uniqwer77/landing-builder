@@ -158,6 +158,10 @@ export type ScheduleTextId = 'title' | 'subtitle';
 
 export type ScheduleElementId = 'title' | 'subtitle' | 'items';
 
+export type BeforeAfterTextId = 'title' | 'subtitle' | 'leftTitle' | 'rightTitle';
+
+export type BeforeAfterElementId = 'title' | 'subtitle' | 'comparison';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -192,7 +196,8 @@ export type AnyTextId =
   | ChecklistTextId
   | AudienceTextId
   | AuthorTextId
-  | ScheduleTextId;
+  | ScheduleTextId
+  | BeforeAfterTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -226,7 +231,8 @@ export type AnyElementId =
   | ChecklistElementId
   | AudienceElementId
   | AuthorElementId
-  | ScheduleElementId;
+  | ScheduleElementId
+  | BeforeAfterElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1252,6 +1258,32 @@ export interface ScheduleBlock {
   hidden: boolean;
 }
 
+export type BeforeAfterLayout = 'columns' | 'rows';
+export type BeforeAfterContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface BeforeAfterItem {
+  id: string;
+  /** Текст пункта сравнения. */
+  text: string;
+}
+
+export interface BeforeAfterBlock {
+  id: string;
+  type: 'beforeAfter';
+  layout: BeforeAfterLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: BeforeAfterContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<BeforeAfterTextId, string>;
+  leftItems: BeforeAfterItem[];
+  rightItems: BeforeAfterItem[];
+  offsets: Partial<Record<BeforeAfterElementId, Offset>>;
+  sizes: Partial<Record<BeforeAfterElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1287,4 +1319,5 @@ export type LandingBlock =
   | ChecklistBlock
   | AudienceBlock
   | AuthorBlock
-  | ScheduleBlock;
+  | ScheduleBlock
+  | BeforeAfterBlock;

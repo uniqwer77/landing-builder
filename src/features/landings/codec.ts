@@ -72,6 +72,8 @@ import {
   sanitizeAuthorSizeMap,
   sanitizeScheduleOffsetMap,
   sanitizeScheduleSizeMap,
+  sanitizeBeforeAfterOffsetMap,
+  sanitizeBeforeAfterSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -95,6 +97,7 @@ import { createChecklist } from '../../../core/checklistDefaults';
 import { createAudience } from '../../../core/audienceDefaults';
 import { createAuthor } from '../../../core/authorDefaults';
 import { createSchedule } from '../../../core/scheduleDefaults';
+import { createBeforeAfter } from '../../../core/beforeAfterDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -293,6 +296,11 @@ import type {
   ScheduleItem,
   ScheduleLayout,
   ScheduleTextId,
+  BeforeAfterBlock,
+  BeforeAfterContentWidth,
+  BeforeAfterItem,
+  BeforeAfterLayout,
+  BeforeAfterTextId,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
 import type { LandingContent } from '../../api/types';
@@ -571,6 +579,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   audience: 'promo',
   author: 'promo',
   schedule: 'promo',
+  beforeAfter: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3023,6 +3032,96 @@ function sanitizeScheduleBlock(candidate: Record<string, unknown>): ScheduleBloc
   };
 }
 
+const VALID_BEFORE_AFTER_LAYOUTS: readonly BeforeAfterLayout[] = ['columns', 'rows'];
+const VALID_BEFORE_AFTER_WIDTHS: readonly BeforeAfterContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const BEFORE_AFTER_TEXT_KEYS: BeforeAfterTextId[] = [
+  'title',
+  'subtitle',
+  'leftTitle',
+  'rightTitle',
+];
+
+function sanitizeBeforeAfterItemList(
+  rawList: unknown,
+  side: 'left' | 'right',
+  fallback: BeforeAfterItem[],
+): BeforeAfterItem[] {
+  if (!Array.isArray(rawList)) return fallback;
+  const parsed: BeforeAfterItem[] = [];
+  for (const rawItem of rawList) {
+    if (!rawItem || typeof rawItem !== 'object') continue;
+    const obj = rawItem as Record<string, unknown>;
+    parsed.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `ba-${side}-${crypto.randomUUID().slice(0, 8)}`,
+      text: typeof obj.text === 'string' ? obj.text : '<p></p>',
+    });
+  }
+  return parsed.length > 0 ? parsed : fallback;
+}
+
+function sanitizeBeforeAfterBlock(candidate: Record<string, unknown>): BeforeAfterBlock {
+  const fallback = createBeforeAfter();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<BeforeAfterTextId, string> = { ...fallback.content };
+  for (const key of BEFORE_AFTER_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  const leftItems = sanitizeBeforeAfterItemList(
+    candidate.leftItems,
+    'left',
+    fallback.leftItems,
+  );
+  const rightItems = sanitizeBeforeAfterItemList(
+    candidate.rightItems,
+    'right',
+    fallback.rightItems,
+  );
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'beforeAfter',
+    layout: VALID_BEFORE_AFTER_LAYOUTS.includes(candidate.layout as BeforeAfterLayout)
+      ? (candidate.layout as BeforeAfterLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_BEFORE_AFTER_WIDTHS.includes(
+      candidate.contentWidth as BeforeAfterContentWidth,
+    )
+      ? (candidate.contentWidth as BeforeAfterContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    leftItems,
+    rightItems,
+    offsets: sanitizeBeforeAfterOffsetMap(candidate.offsets),
+    sizes: sanitizeBeforeAfterSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3128,6 +3227,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'schedule') {
     return sanitizeScheduleBlock(candidate);
   }
+  if (candidate.type === 'beforeAfter') {
+    return sanitizeBeforeAfterBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -3231,6 +3333,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'audience' ||
       obj.type === 'author' ||
       obj.type === 'schedule' ||
+      obj.type === 'beforeAfter' ||
       obj.content)
   ) {
     return {

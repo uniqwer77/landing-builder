@@ -41,6 +41,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'audience',
   'author',
   'schedule',
+  'beforeAfter',
 ]);
 
 export function BlocksTab() {

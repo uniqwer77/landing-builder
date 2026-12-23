@@ -353,7 +353,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     firstVisible.type === 'tabs' ||
     firstVisible.type === 'checklist' ||
     firstVisible.type === 'audience' ||
-    firstVisible.type === 'schedule'
+    firstVisible.type === 'schedule' ||
+    firstVisible.type === 'beforeAfter'
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(
@@ -392,7 +393,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
             firstVisible.type === 'tabs' ||
             firstVisible.type === 'checklist' ||
             firstVisible.type === 'audience' ||
-            firstVisible.type === 'schedule'
+            firstVisible.type === 'schedule' ||
+            firstVisible.type === 'beforeAfter'
           ? 'Оставить заявку'
           : firstVisible.content.primaryButton,
   ).join(' ');
