@@ -183,6 +183,12 @@ import {
   getTabsPresetLabel,
   TABS_PRESETS,
 } from '../blocks/tabs/presets';
+import {
+  buildChecklistPresetPatch,
+  CHECKLIST_PRESETS,
+  findChecklistPreset,
+  getChecklistPresetLabel,
+} from '../blocks/checklist/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -261,7 +267,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                               ? getCardsGridPresetLabel(block)
                                                               : block.type === 'tabs'
                                                                 ? getTabsPresetLabel(block)
-                                                                : getCoverPresetLabel(block);
+                                                                : block.type === 'checklist'
+                                                                  ? getChecklistPresetLabel(block)
+                                                                  : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -421,6 +429,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? TABS_PRESETS.indexOf(current) : -1;
       const next = TABS_PRESETS[(currentIdx + 1) % TABS_PRESETS.length];
       updateBlock(block.id, buildTabsPresetPatch(next));
+    } else if (block.type === 'checklist') {
+      const current = findChecklistPreset(block);
+      const currentIdx = current ? CHECKLIST_PRESETS.indexOf(current) : -1;
+      const next = CHECKLIST_PRESETS[(currentIdx + 1) % CHECKLIST_PRESETS.length];
+      updateBlock(block.id, buildChecklistPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

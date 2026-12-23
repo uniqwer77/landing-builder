@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Columns3, Folder, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Table, Timer, Type, Users } from 'lucide-react';
+import { AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Check, Columns3, Folder, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Table, Timer, Type, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -48,6 +48,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'zigzag',     title: 'Чередование',      hint: 'Чередование · фото слева · справа · компакт', icon: ArrowLeftRight, category: 'Ещё блоки' },
   { type: 'cardsGrid',  title: 'Сетка карточек',   hint: 'Иконки · картинки · цветные плитки', icon: LayoutGrid,       category: 'Ещё блоки' },
   { type: 'tabs',       title: 'Табы',             hint: 'Вкладки сверху · слева · пилюли',   icon: Folder,           category: 'Ещё блоки' },
+  { type: 'checklist',  title: 'Чек-лист',         hint: '2/3 колонки · карточка · тёмный',   icon: Check,            category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

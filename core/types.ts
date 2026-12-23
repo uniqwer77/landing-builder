@@ -135,6 +135,10 @@ export type TabsTextId = 'title';
 
 export type TabsElementId = 'title' | 'tabs';
 
+export type ChecklistTextId = 'title' | 'subtitle';
+
+export type ChecklistElementId = 'title' | 'subtitle' | 'list';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -165,7 +169,8 @@ export type AnyTextId =
   | TextPhotoTextId
   | ZigzagTextId
   | CardsGridTextId
-  | TabsTextId;
+  | TabsTextId
+  | ChecklistTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -195,7 +200,8 @@ export type AnyElementId =
   | TextPhotoElementId
   | ZigzagElementId
   | CardsGridElementId
-  | TabsElementId;
+  | TabsElementId
+  | ChecklistElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1106,6 +1112,32 @@ export interface TabsBlock {
   hidden: boolean;
 }
 
+export type ChecklistLayout = 'plain' | 'card';
+export type ChecklistColumns = 1 | 2 | 3;
+export type ChecklistContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+}
+
+export interface ChecklistBlock {
+  id: string;
+  type: 'checklist';
+  layout: ChecklistLayout;
+  columns: ChecklistColumns;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: ChecklistContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<ChecklistTextId, string>;
+  items: ChecklistItem[];
+  offsets: Partial<Record<ChecklistElementId, Offset>>;
+  sizes: Partial<Record<ChecklistElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1137,4 +1169,5 @@ export type LandingBlock =
   | TextPhotoBlock
   | ZigzagBlock
   | CardsGridBlock
-  | TabsBlock;
+  | TabsBlock
+  | ChecklistBlock;

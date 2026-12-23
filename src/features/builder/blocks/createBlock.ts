@@ -29,6 +29,7 @@ import { createTimer } from '../../../../core/timerDefaults';
 import { createZigzag } from '../../../../core/zigzagDefaults';
 import { createCardsGrid } from '../../../../core/cardsGridDefaults';
 import { createTabs } from '../../../../core/tabsDefaults';
+import { createChecklist } from '../../../../core/checklistDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -94,6 +95,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createCardsGrid();
     case 'tabs':
       return createTabs();
+    case 'checklist':
+      return createChecklist();
     case 'cover':
     default:
       return createCover();

@@ -30,6 +30,7 @@ import { TimerSection } from '../../../../core/TimerSection';
 import { ZigzagSection } from '../../../../core/ZigzagSection';
 import { CardsGridSection } from '../../../../core/CardsGridSection';
 import { TabsSection } from '../../../../core/TabsSection';
+import { ChecklistSection } from '../../../../core/ChecklistSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -71,6 +72,7 @@ import zigzagCss from '../../../../core/zigzag.css?inline';
 import cardsGridCss from '../../../../core/cardsGrid.css?inline';
 import tabsCss from '../../../../core/tabs.css?inline';
 import { TABS_INLINE_SCRIPT } from '../../../../core/tabsRuntime';
+import checklistCss from '../../../../core/checklist.css?inline';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -187,6 +189,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <CardsGridSection key={block.id} block={block} />
               ) : block.type === 'tabs' ? (
                 <TabsSection key={block.id} block={block} />
+              ) : block.type === 'checklist' ? (
+                <ChecklistSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -306,6 +310,7 @@ ${textPhotoCss}
 ${zigzagCss}
 ${cardsGridCss}
 ${tabsCss}
+${checklistCss}
     </style>
   </head>
   <body>

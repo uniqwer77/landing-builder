@@ -33,6 +33,7 @@ import { TimerBlockView } from '../blocks/timer/TimerBlockView';
 import { ZigzagBlockView } from '../blocks/zigzag/ZigzagBlockView';
 import { CardsGridBlockView } from '../blocks/cardsGrid/CardsGridBlockView';
 import { TabsBlockView } from '../blocks/tabs/TabsBlockView';
+import { ChecklistBlockView } from '../blocks/checklist/ChecklistBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -120,6 +121,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <CardsGridBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'tabs' ? (
             <TabsBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'checklist' ? (
+            <ChecklistBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

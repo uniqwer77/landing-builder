@@ -31,6 +31,7 @@ import { TimerSettingsPanel } from './timer/TimerSettingsPanel';
 import { ZigzagSettingsPanel } from './zigzag/ZigzagSettingsPanel';
 import { CardsGridSettingsPanel } from './cardsGrid/CardsGridSettingsPanel';
 import { TabsSettingsPanel } from './tabs/TabsSettingsPanel';
+import { ChecklistSettingsPanel } from './checklist/ChecklistSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -104,6 +105,8 @@ export function BlockSettingsPanel() {
       return <CardsGridSettingsPanel key={block.id} block={block} />;
     case 'tabs':
       return <TabsSettingsPanel key={block.id} block={block} />;
+    case 'checklist':
+      return <ChecklistSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;
