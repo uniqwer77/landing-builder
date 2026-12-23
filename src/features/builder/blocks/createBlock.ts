@@ -24,6 +24,7 @@ import { createStats } from '../../../../core/statsDefaults';
 import { createSteps } from '../../../../core/stepsDefaults';
 import { createTeachers } from '../../../../core/teachersDefaults';
 import { createTextCols } from '../../../../core/textColsDefaults';
+import { createTextPhoto } from '../../../../core/textPhotoDefaults';
 import { createTimer } from '../../../../core/timerDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
@@ -82,6 +83,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createDivider();
     case 'popup':
       return createPopup();
+    case 'textPhoto':
+      return createTextPhoto();
     case 'cover':
     default:
       return createCover();

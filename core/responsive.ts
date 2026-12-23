@@ -57,6 +57,8 @@ import type {
   TeachersElementId,
   TextColsBlock,
   TextColsElementId,
+  TextPhotoBlock,
+  TextPhotoElementId,
   TimerBlock,
   TimerElementId,
 } from './types';
@@ -292,6 +294,17 @@ export const MAP_ELEMENT_IDS: readonly MapElementId[] = [
 ] as const;
 
 const MAP_ELEMENT_ID_SET = new Set<string>(MAP_ELEMENT_IDS);
+
+export const TEXT_PHOTO_ELEMENT_IDS: readonly TextPhotoElementId[] = [
+  'eyebrow',
+  'title',
+  'description',
+  'facts',
+  'button',
+  'media',
+] as const;
+
+const TEXT_PHOTO_ELEMENT_ID_SET = new Set<string>(TEXT_PHOTO_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -744,6 +757,22 @@ export function sanitizeMapSizeMap(
   >;
 }
 
+export function sanitizeTextPhotoOffsetMap(
+  raw: unknown,
+): Partial<Record<TextPhotoElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => TEXT_PHOTO_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<TextPhotoElementId, Offset>
+  >;
+}
+
+export function sanitizeTextPhotoSizeMap(
+  raw: unknown,
+): Partial<Record<TextPhotoElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => TEXT_PHOTO_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<TextPhotoElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -818,7 +847,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'timer' ||
     block.type === 'pricingTable' ||
     block.type === 'logos' ||
-    block.type === 'map'
+    block.type === 'map' ||
+    block.type === 'textPhoto'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -859,6 +889,7 @@ export function normalizeBlockResponsive(block: LogosBlock): LogosBlock;
 export function normalizeBlockResponsive(block: MapBlock): MapBlock;
 export function normalizeBlockResponsive(block: DividerBlock): DividerBlock;
 export function normalizeBlockResponsive(block: PopupBlock): PopupBlock;
+export function normalizeBlockResponsive(block: TextPhotoBlock): TextPhotoBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1027,6 +1058,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeMapOffsetMap(block.offsets),
       sizes: sanitizeMapSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'textPhoto') {
+    return {
+      ...block,
+      offsets: sanitizeTextPhotoOffsetMap(block.offsets),
+      sizes: sanitizeTextPhotoSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup') {
@@ -1285,6 +1323,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'textPhoto') {
+    const key = el as TextPhotoElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
@@ -1339,7 +1386,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'timer' ||
     block.type === 'pricingTable' ||
     block.type === 'logos' ||
-    block.type === 'map'
+    block.type === 'map' ||
+    block.type === 'textPhoto'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

@@ -159,6 +159,12 @@ import {
   getPopupPresetLabel,
   POPUP_PRESETS,
 } from '../blocks/popup/presets';
+import {
+  buildTextPhotoPresetPatch,
+  findTextPhotoPreset,
+  getTextPhotoPresetLabel,
+  TEXT_PHOTO_PRESETS,
+} from '../blocks/textPhoto/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -229,7 +235,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                       ? getDividerPresetLabel(block)
                                                       : block.type === 'popup'
                                                         ? getPopupPresetLabel(block)
-                                                        : getCoverPresetLabel(block);
+                                                        : block.type === 'textPhoto'
+                                                          ? getTextPhotoPresetLabel(block)
+                                                          : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -369,6 +377,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const next =
         POPUP_PRESETS[(POPUP_PRESETS.indexOf(current) + 1) % POPUP_PRESETS.length];
       updateBlock(block.id, buildPopupPresetPatch(next));
+    } else if (block.type === 'textPhoto') {
+      const current = findTextPhotoPreset(block);
+      const currentIdx = current ? TEXT_PHOTO_PRESETS.indexOf(current) : -1;
+      const next = TEXT_PHOTO_PRESETS[(currentIdx + 1) % TEXT_PHOTO_PRESETS.length];
+      updateBlock(block.id, buildTextPhotoPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

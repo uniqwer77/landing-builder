@@ -56,6 +56,8 @@ import {
   sanitizeLogosSizeMap,
   sanitizeMapOffsetMap,
   sanitizeMapSizeMap,
+  sanitizeTextPhotoOffsetMap,
+  sanitizeTextPhotoSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -71,6 +73,7 @@ import { createStats } from '../../../core/statsDefaults';
 import { createSteps } from '../../../core/stepsDefaults';
 import { createTeachers } from '../../../core/teachersDefaults';
 import { createTextCols } from '../../../core/textColsDefaults';
+import { createTextPhoto } from '../../../core/textPhotoDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -170,6 +173,11 @@ import type {
   TextColsMode,
   TextColsQuoteSize,
   TextColsTextId,
+  TextPhotoBlock,
+  TextPhotoContentWidth,
+  TextPhotoFact,
+  TextPhotoLayout,
+  TextPhotoTextId,
   MeritsBlock,
   MeritsCardStyle,
   MeritsContentWidth,
@@ -497,6 +505,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   map: 'promo',
   divider: 'promo',
   popup: 'promo',
+  textPhoto: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2359,6 +2368,79 @@ function sanitizePopupBlock(candidate: Record<string, unknown>): PopupBlock {
   };
 }
 
+const VALID_TEXT_PHOTO_LAYOUTS: readonly TextPhotoLayout[] = ['right', 'left', 'top'];
+const VALID_TEXT_PHOTO_WIDTHS: readonly TextPhotoContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const TEXT_PHOTO_TEXT_KEYS: TextPhotoTextId[] = ['eyebrow', 'title', 'description', 'buttonText'];
+
+function sanitizeTextPhotoBlock(candidate: Record<string, unknown>): TextPhotoBlock {
+  const fallback = createTextPhoto();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<TextPhotoTextId, string> = { ...fallback.content };
+  for (const key of TEXT_PHOTO_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let facts: TextPhotoFact[] = fallback.facts;
+  if (Array.isArray(candidate.facts)) {
+    const parsed: TextPhotoFact[] = [];
+    for (const rawFact of candidate.facts) {
+      if (!rawFact || typeof rawFact !== 'object') continue;
+      const obj = rawFact as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `tp-fact-${crypto.randomUUID().slice(0, 8)}`,
+        value: typeof obj.value === 'string' ? obj.value : '<p>0</p>',
+        label: typeof obj.label === 'string' ? obj.label : '<p>факт</p>',
+      });
+    }
+    facts = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'textPhoto',
+    layout: VALID_TEXT_PHOTO_LAYOUTS.includes(candidate.layout as TextPhotoLayout)
+      ? (candidate.layout as TextPhotoLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_TEXT_PHOTO_WIDTHS.includes(candidate.contentWidth as TextPhotoContentWidth)
+      ? (candidate.contentWidth as TextPhotoContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    image: typeof candidate.image === 'string' ? candidate.image : fallback.image,
+    imagePlaceholder:
+      typeof candidate.imagePlaceholder === 'string'
+        ? candidate.imagePlaceholder
+        : fallback.imagePlaceholder,
+    content,
+    facts,
+    offsets: sanitizeTextPhotoOffsetMap(candidate.offsets),
+    sizes: sanitizeTextPhotoSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2439,6 +2521,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'popup') {
     return sanitizePopupBlock(candidate);
+  }
+  if (candidate.type === 'textPhoto') {
+    return sanitizeTextPhotoBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2535,6 +2620,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'map' ||
       obj.type === 'divider' ||
       obj.type === 'popup' ||
+      obj.type === 'textPhoto' ||
       obj.content)
   ) {
     return {

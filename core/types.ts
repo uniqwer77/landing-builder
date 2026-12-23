@@ -113,6 +113,16 @@ export type MapElementId = 'title' | 'subtitle' | 'map';
 
 export type PopupTextId = 'title' | 'text' | 'buttonText' | 'note';
 
+export type TextPhotoTextId = 'eyebrow' | 'title' | 'description' | 'buttonText';
+
+export type TextPhotoElementId =
+  | 'eyebrow'
+  | 'title'
+  | 'description'
+  | 'facts'
+  | 'button'
+  | 'media';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -139,7 +149,8 @@ export type AnyTextId =
   | PricingTableTextId
   | LogosTextId
   | MapTextId
-  | PopupTextId;
+  | PopupTextId
+  | TextPhotoTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -165,7 +176,8 @@ export type AnyElementId =
   | TimerElementId
   | PricingTableElementId
   | LogosElementId
-  | MapElementId;
+  | MapElementId
+  | TextPhotoElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -954,6 +966,35 @@ export interface PopupBlock {
   hidden: boolean;
 }
 
+export type TextPhotoLayout = 'right' | 'left' | 'top';
+export type TextPhotoContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface TextPhotoFact {
+  id: string;
+  value: string;
+  label: string;
+}
+
+export interface TextPhotoBlock {
+  id: string;
+  type: 'textPhoto';
+  layout: TextPhotoLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: TextPhotoContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  /** Загруженное фото (Data URL или URL). */
+  image: string;
+  /** Подпись плейсхолдера, когда фото не загружено. */
+  imagePlaceholder: string;
+  content: Record<TextPhotoTextId, string>;
+  facts: TextPhotoFact[];
+  offsets: Partial<Record<TextPhotoElementId, Offset>>;
+  sizes: Partial<Record<TextPhotoElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -981,4 +1022,5 @@ export type LandingBlock =
   | LogosBlock
   | MapBlock
   | DividerBlock
-  | PopupBlock;
+  | PopupBlock
+  | TextPhotoBlock;

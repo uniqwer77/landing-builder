@@ -74,6 +74,8 @@ import type {
   TeachersItem,
   TextColsBlock,
   TextColsItem,
+  TextPhotoBlock,
+  TextPhotoFact,
   Theme,
   TimerBlock,
 } from '../../../../core/types';
@@ -121,7 +123,8 @@ export type BlockPatch =
   | Partial<Omit<LogosBlock, 'id' | 'type'>>
   | Partial<Omit<MapBlock, 'id' | 'type'>>
   | Partial<Omit<DividerBlock, 'id' | 'type'>>
-  | Partial<Omit<PopupBlock, 'id' | 'type'>>;
+  | Partial<Omit<PopupBlock, 'id' | 'type'>>
+  | Partial<Omit<TextPhotoBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -309,6 +312,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<LogosItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateTextPhotoFact: (
+    id: string,
+    factId: string,
+    patch: Partial<Omit<TextPhotoFact, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1120,6 +1129,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateLocationsItem', id, itemId, patch },
+        ),
+
+      updateTextPhotoFact: (id, factId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'textPhoto') return s;
+            const current = target.facts.find((f) => f.id === factId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextFacts = target.facts.map((f) =>
+              f.id === factId ? { ...f, ...patch } : f,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'textPhoto' ? { ...b, facts: nextFacts } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateTextPhotoFact', id, factId, patch },
         ),
 
       updateContactsItem: (id, itemId, patch, coalesceKey) =>

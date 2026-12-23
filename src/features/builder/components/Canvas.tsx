@@ -28,6 +28,7 @@ import { StatsBlockView } from '../blocks/stats/StatsBlockView';
 import { StepsBlockView } from '../blocks/steps/StepsBlockView';
 import { TeachersBlockView } from '../blocks/teachers/TeachersBlockView';
 import { TextColsBlockView } from '../blocks/textCols/TextColsBlockView';
+import { TextPhotoBlockView } from '../blocks/textPhoto/TextPhotoBlockView';
 import { TimerBlockView } from '../blocks/timer/TimerBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
@@ -108,6 +109,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <DividerBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'popup' ? (
             <PopupBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'textPhoto' ? (
+            <TextPhotoBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

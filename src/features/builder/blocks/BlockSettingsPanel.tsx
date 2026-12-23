@@ -26,6 +26,7 @@ import { StatsSettingsPanel } from './stats/StatsSettingsPanel';
 import { StepsSettingsPanel } from './steps/StepsSettingsPanel';
 import { TeachersSettingsPanel } from './teachers/TeachersSettingsPanel';
 import { TextColsSettingsPanel } from './textCols/TextColsSettingsPanel';
+import { TextPhotoSettingsPanel } from './textPhoto/TextPhotoSettingsPanel';
 import { TimerSettingsPanel } from './timer/TimerSettingsPanel';
 
 export function BlockSettingsPanel() {
@@ -92,6 +93,8 @@ export function BlockSettingsPanel() {
       return <DividerSettingsPanel key={block.id} block={block} />;
     case 'popup':
       return <PopupSettingsPanel key={block.id} block={block} />;
+    case 'textPhoto':
+      return <TextPhotoSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

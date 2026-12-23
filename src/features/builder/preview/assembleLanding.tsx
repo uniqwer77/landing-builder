@@ -25,6 +25,7 @@ import { StatsSection } from '../../../../core/StatsSection';
 import { StepsSection } from '../../../../core/StepsSection';
 import { TeachersSection } from '../../../../core/TeachersSection';
 import { TextColsSection } from '../../../../core/TextColsSection';
+import { TextPhotoSection } from '../../../../core/TextPhotoSection';
 import { TimerSection } from '../../../../core/TimerSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
@@ -62,6 +63,7 @@ import { FAQ_INLINE_SCRIPT } from '../../../../core/faqRuntime';
 import menuCss from '../../../../core/menu.css?inline';
 import { MENU_INLINE_SCRIPT } from '../../../../core/menuRuntime';
 import textColsCss from '../../../../core/textCols.css?inline';
+import textPhotoCss from '../../../../core/textPhoto.css?inline';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -170,6 +172,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <DividerSection key={block.id} block={block} />
               ) : block.type === 'popup' ? (
                 <PopupSection key={block.id} block={block} />
+              ) : block.type === 'textPhoto' ? (
+                <TextPhotoSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -285,6 +289,7 @@ ${logosCss}
 ${mapCss}
 ${dividerCss}
 ${popupCss}
+${textPhotoCss}
     </style>
   </head>
   <body>
