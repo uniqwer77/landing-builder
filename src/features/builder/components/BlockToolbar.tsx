@@ -213,6 +213,12 @@ import {
   findBeforeAfterPreset,
   getBeforeAfterPresetLabel,
 } from '../blocks/beforeAfter/presets';
+import {
+  BONUSES_PRESETS,
+  buildBonusesPresetPatch,
+  findBonusesPreset,
+  getBonusesPresetLabel,
+} from '../blocks/bonuses/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -301,7 +307,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                         ? getSchedulePresetLabel(block)
                                                                         : block.type === 'beforeAfter'
                                                                           ? getBeforeAfterPresetLabel(block)
-                                                                          : getCoverPresetLabel(block);
+                                                                          : block.type === 'bonuses'
+                                                                            ? getBonusesPresetLabel(block)
+                                                                            : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -486,6 +494,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? BEFORE_AFTER_PRESETS.indexOf(current) : -1;
       const next = BEFORE_AFTER_PRESETS[(currentIdx + 1) % BEFORE_AFTER_PRESETS.length];
       updateBlock(block.id, buildBeforeAfterPresetPatch(next));
+    } else if (block.type === 'bonuses') {
+      const current = findBonusesPreset(block);
+      const currentIdx = current ? BONUSES_PRESETS.indexOf(current) : -1;
+      const next = BONUSES_PRESETS[(currentIdx + 1) % BONUSES_PRESETS.length];
+      updateBlock(block.id, buildBonusesPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

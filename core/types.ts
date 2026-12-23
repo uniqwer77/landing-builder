@@ -162,6 +162,10 @@ export type BeforeAfterTextId = 'title' | 'subtitle' | 'leftTitle' | 'rightTitle
 
 export type BeforeAfterElementId = 'title' | 'subtitle' | 'comparison';
 
+export type BonusesTextId = 'title' | 'subtitle' | 'totalLabel' | 'totalSum';
+
+export type BonusesElementId = 'title' | 'subtitle' | 'items' | 'summary';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -197,7 +201,8 @@ export type AnyTextId =
   | AudienceTextId
   | AuthorTextId
   | ScheduleTextId
-  | BeforeAfterTextId;
+  | BeforeAfterTextId
+  | BonusesTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -232,7 +237,8 @@ export type AnyElementId =
   | AudienceElementId
   | AuthorElementId
   | ScheduleElementId
-  | BeforeAfterElementId;
+  | BeforeAfterElementId
+  | BonusesElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1284,6 +1290,35 @@ export interface BeforeAfterBlock {
   hidden: boolean;
 }
 
+export type BonusesLayout = 'cards' | 'total';
+export type BonusesContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface BonusItem {
+  id: string;
+  /** Название бонуса. */
+  title: string;
+  /** Описание бонуса. */
+  description: string;
+  /** Зачёркнутая ценность (например, «9 900 ₽»). */
+  value: string;
+}
+
+export interface BonusesBlock {
+  id: string;
+  type: 'bonuses';
+  layout: BonusesLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: BonusesContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<BonusesTextId, string>;
+  items: BonusItem[];
+  offsets: Partial<Record<BonusesElementId, Offset>>;
+  sizes: Partial<Record<BonusesElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1320,4 +1355,5 @@ export type LandingBlock =
   | AudienceBlock
   | AuthorBlock
   | ScheduleBlock
-  | BeforeAfterBlock;
+  | BeforeAfterBlock
+  | BonusesBlock;

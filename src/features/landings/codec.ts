@@ -74,6 +74,8 @@ import {
   sanitizeScheduleSizeMap,
   sanitizeBeforeAfterOffsetMap,
   sanitizeBeforeAfterSizeMap,
+  sanitizeBonusesOffsetMap,
+  sanitizeBonusesSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -98,6 +100,7 @@ import { createAudience } from '../../../core/audienceDefaults';
 import { createAuthor } from '../../../core/authorDefaults';
 import { createSchedule } from '../../../core/scheduleDefaults';
 import { createBeforeAfter } from '../../../core/beforeAfterDefaults';
+import { createBonuses } from '../../../core/bonusesDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -301,6 +304,11 @@ import type {
   BeforeAfterItem,
   BeforeAfterLayout,
   BeforeAfterTextId,
+  BonusesBlock,
+  BonusesContentWidth,
+  BonusesLayout,
+  BonusesTextId,
+  BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
 import type { LandingContent } from '../../api/types';
@@ -580,6 +588,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   author: 'promo',
   schedule: 'promo',
   beforeAfter: 'promo',
+  bonuses: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3122,6 +3131,75 @@ function sanitizeBeforeAfterBlock(candidate: Record<string, unknown>): BeforeAft
   };
 }
 
+const VALID_BONUSES_LAYOUTS: readonly BonusesLayout[] = ['cards', 'total'];
+const VALID_BONUSES_WIDTHS: readonly BonusesContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const BONUSES_TEXT_KEYS: BonusesTextId[] = ['title', 'subtitle', 'totalLabel', 'totalSum'];
+
+function sanitizeBonusesBlock(candidate: Record<string, unknown>): BonusesBlock {
+  const fallback = createBonuses();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<BonusesTextId, string> = { ...fallback.content };
+  for (const key of BONUSES_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: BonusItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: BonusItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `bn-${crypto.randomUUID().slice(0, 8)}`,
+        title: typeof obj.title === 'string' ? obj.title : '<p></p>',
+        description: typeof obj.description === 'string' ? obj.description : '',
+        value: typeof obj.value === 'string' ? obj.value : '',
+      });
+    }
+    if (parsed.length > 0) items = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'bonuses',
+    layout: VALID_BONUSES_LAYOUTS.includes(candidate.layout as BonusesLayout)
+      ? (candidate.layout as BonusesLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_BONUSES_WIDTHS.includes(candidate.contentWidth as BonusesContentWidth)
+      ? (candidate.contentWidth as BonusesContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    items,
+    offsets: sanitizeBonusesOffsetMap(candidate.offsets),
+    sizes: sanitizeBonusesSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3230,6 +3308,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'beforeAfter') {
     return sanitizeBeforeAfterBlock(candidate);
   }
+  if (candidate.type === 'bonuses') {
+    return sanitizeBonusesBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -3334,6 +3415,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'author' ||
       obj.type === 'schedule' ||
       obj.type === 'beforeAfter' ||
+      obj.type === 'bonuses' ||
       obj.content)
   ) {
     return {

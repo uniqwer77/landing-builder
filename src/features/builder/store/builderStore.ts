@@ -93,6 +93,8 @@ import type {
   ScheduleBlock,
   ScheduleItem,
   BeforeAfterBlock,
+  BonusesBlock,
+  BonusItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -147,7 +149,8 @@ export type BlockPatch =
   | Partial<Omit<AudienceBlock, 'id' | 'type'>>
   | Partial<Omit<AuthorBlock, 'id' | 'type'>>
   | Partial<Omit<ScheduleBlock, 'id' | 'type'>>
-  | Partial<Omit<BeforeAfterBlock, 'id' | 'type'>>;
+  | Partial<Omit<BeforeAfterBlock, 'id' | 'type'>>
+  | Partial<Omit<BonusesBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -390,6 +393,12 @@ interface BuilderState {
     side: 'left' | 'right',
     itemId: string,
     text: string,
+    coalesceKey?: string,
+  ) => void;
+  updateBonusItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<BonusItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1685,6 +1694,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateBeforeAfterItem', id, side, itemId, text },
+        ),
+
+      updateBonusItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'bonuses') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = Object.entries(patch).some(
+              ([key, val]) => current[key as keyof Omit<BonusItem, 'id'>] !== val,
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'bonuses' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateBonusItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

@@ -354,7 +354,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     firstVisible.type === 'checklist' ||
     firstVisible.type === 'audience' ||
     firstVisible.type === 'schedule' ||
-    firstVisible.type === 'beforeAfter'
+    firstVisible.type === 'beforeAfter' ||
+    firstVisible.type === 'bonuses'
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(
@@ -394,7 +395,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
             firstVisible.type === 'checklist' ||
             firstVisible.type === 'audience' ||
             firstVisible.type === 'schedule' ||
-            firstVisible.type === 'beforeAfter'
+            firstVisible.type === 'beforeAfter' ||
+            firstVisible.type === 'bonuses'
           ? 'Оставить заявку'
           : firstVisible.content.primaryButton,
   ).join(' ');

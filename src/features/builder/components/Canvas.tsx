@@ -38,6 +38,7 @@ import { AudienceBlockView } from '../blocks/audience/AudienceBlockView';
 import { AuthorBlockView } from '../blocks/author/AuthorBlockView';
 import { ScheduleBlockView } from '../blocks/schedule/ScheduleBlockView';
 import { BeforeAfterBlockView } from '../blocks/beforeAfter/BeforeAfterBlockView';
+import { BonusesBlockView } from '../blocks/bonuses/BonusesBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -135,6 +136,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <ScheduleBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'beforeAfter' ? (
             <BeforeAfterBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'bonuses' ? (
+            <BonusesBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

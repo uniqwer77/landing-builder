@@ -34,6 +34,7 @@ import { createAudience } from '../../../../core/audienceDefaults';
 import { createAuthor } from '../../../../core/authorDefaults';
 import { createSchedule } from '../../../../core/scheduleDefaults';
 import { createBeforeAfter } from '../../../../core/beforeAfterDefaults';
+import { createBonuses } from '../../../../core/bonusesDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -109,6 +110,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createSchedule();
     case 'beforeAfter':
       return createBeforeAfter();
+    case 'bonuses':
+      return createBonuses();
     case 'cover':
     default:
       return createCover();

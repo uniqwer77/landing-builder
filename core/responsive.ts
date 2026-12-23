@@ -77,6 +77,8 @@ import type {
   ScheduleElementId,
   BeforeAfterBlock,
   BeforeAfterElementId,
+  BonusesBlock,
+  BonusesElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -388,6 +390,15 @@ export const BEFORE_AFTER_ELEMENT_IDS: readonly BeforeAfterElementId[] = [
 ] as const;
 
 const BEFORE_AFTER_ELEMENT_ID_SET = new Set<string>(BEFORE_AFTER_ELEMENT_IDS);
+
+export const BONUSES_ELEMENT_IDS: readonly BonusesElementId[] = [
+  'title',
+  'subtitle',
+  'items',
+  'summary',
+] as const;
+
+const BONUSES_ELEMENT_ID_SET = new Set<string>(BONUSES_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -984,6 +995,22 @@ export function sanitizeBeforeAfterSizeMap(
   >;
 }
 
+export function sanitizeBonusesOffsetMap(
+  raw: unknown,
+): Partial<Record<BonusesElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => BONUSES_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<BonusesElementId, Offset>
+  >;
+}
+
+export function sanitizeBonusesSizeMap(
+  raw: unknown,
+): Partial<Record<BonusesElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => BONUSES_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<BonusesElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1067,7 +1094,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'audience' ||
     block.type === 'author' ||
     block.type === 'schedule' ||
-    block.type === 'beforeAfter'
+    block.type === 'beforeAfter' ||
+    block.type === 'bonuses'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1117,6 +1145,7 @@ export function normalizeBlockResponsive(block: AudienceBlock): AudienceBlock;
 export function normalizeBlockResponsive(block: AuthorBlock): AuthorBlock;
 export function normalizeBlockResponsive(block: ScheduleBlock): ScheduleBlock;
 export function normalizeBlockResponsive(block: BeforeAfterBlock): BeforeAfterBlock;
+export function normalizeBlockResponsive(block: BonusesBlock): BonusesBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1348,6 +1377,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeBeforeAfterOffsetMap(block.offsets),
       sizes: sanitizeBeforeAfterSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'bonuses') {
+    return {
+      ...block,
+      offsets: sanitizeBonusesOffsetMap(block.offsets),
+      sizes: sanitizeBonusesSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup') {
@@ -1687,6 +1723,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'bonuses') {
+    const key = el as BonusesElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
@@ -1750,7 +1795,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'audience' ||
     block.type === 'author' ||
     block.type === 'schedule' ||
-    block.type === 'beforeAfter'
+    block.type === 'beforeAfter' ||
+    block.type === 'bonuses'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }
