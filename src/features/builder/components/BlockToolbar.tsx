@@ -165,6 +165,12 @@ import {
   getTextPhotoPresetLabel,
   TEXT_PHOTO_PRESETS,
 } from '../blocks/textPhoto/presets';
+import {
+  buildZigzagPresetPatch,
+  findZigzagPreset,
+  getZigzagPresetLabel,
+  ZIGZAG_PRESETS,
+} from '../blocks/zigzag/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -237,7 +243,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                         ? getPopupPresetLabel(block)
                                                         : block.type === 'textPhoto'
                                                           ? getTextPhotoPresetLabel(block)
-                                                          : getCoverPresetLabel(block);
+                                                          : block.type === 'zigzag'
+                                                            ? getZigzagPresetLabel(block)
+                                                            : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -382,6 +390,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? TEXT_PHOTO_PRESETS.indexOf(current) : -1;
       const next = TEXT_PHOTO_PRESETS[(currentIdx + 1) % TEXT_PHOTO_PRESETS.length];
       updateBlock(block.id, buildTextPhotoPresetPatch(next));
+    } else if (block.type === 'zigzag') {
+      const current = findZigzagPreset(block);
+      const currentIdx = current ? ZIGZAG_PRESETS.indexOf(current) : -1;
+      const next = ZIGZAG_PRESETS[(currentIdx + 1) % ZIGZAG_PRESETS.length];
+      updateBlock(block.id, buildZigzagPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

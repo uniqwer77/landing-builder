@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AppWindow, Award, BarChart2, BarChart3, Building2, Columns3, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Table, Timer, Type, Users } from 'lucide-react';
+import { AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Columns3, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Table, Timer, Type, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -45,6 +45,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'divider',    title: 'Разделитель',      hint: 'Линия · пунктир · точки · отступ',  icon: SeparatorHorizontal, category: 'Ещё блоки' },
   { type: 'popup',      title: 'Pop-up окно',      hint: 'Всплывающее окно с формой',         icon: AppWindow,           category: 'Ещё блоки' },
   { type: 'textPhoto',  title: 'Текст + фото',     hint: 'Фото справа · слева · сверху · факты', icon: Image,            category: 'Ещё блоки' },
+  { type: 'zigzag',     title: 'Чередование',      hint: 'Чередование · фото слева · справа · компакт', icon: ArrowLeftRight, category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

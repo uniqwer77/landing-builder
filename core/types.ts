@@ -123,6 +123,10 @@ export type TextPhotoElementId =
   | 'button'
   | 'media';
 
+export type ZigzagTextId = 'title' | 'subtitle';
+
+export type ZigzagElementId = 'title' | 'subtitle' | 'list';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -150,7 +154,8 @@ export type AnyTextId =
   | LogosTextId
   | MapTextId
   | PopupTextId
-  | TextPhotoTextId;
+  | TextPhotoTextId
+  | ZigzagTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -177,7 +182,8 @@ export type AnyElementId =
   | PricingTableElementId
   | LogosElementId
   | MapElementId
-  | TextPhotoElementId;
+  | TextPhotoElementId
+  | ZigzagElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -995,6 +1001,35 @@ export interface TextPhotoBlock {
   hidden: boolean;
 }
 
+export type ZigzagLayout = 'zigzag' | 'left' | 'right' | 'compact';
+export type ZigzagContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface ZigzagItem {
+  id: string;
+  title: string;
+  text: string;
+  /** Загруженное фото (Data URL или URL). */
+  image: string;
+  /** Подпись плейсхолдера, когда фото не загружено. */
+  imagePlaceholder: string;
+}
+
+export interface ZigzagBlock {
+  id: string;
+  type: 'zigzag';
+  layout: ZigzagLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: ZigzagContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<ZigzagTextId, string>;
+  items: ZigzagItem[];
+  offsets: Partial<Record<ZigzagElementId, Offset>>;
+  sizes: Partial<Record<ZigzagElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1023,4 +1058,5 @@ export type LandingBlock =
   | MapBlock
   | DividerBlock
   | PopupBlock
-  | TextPhotoBlock;
+  | TextPhotoBlock
+  | ZigzagBlock;

@@ -26,6 +26,7 @@ import { createTeachers } from '../../../../core/teachersDefaults';
 import { createTextCols } from '../../../../core/textColsDefaults';
 import { createTextPhoto } from '../../../../core/textPhotoDefaults';
 import { createTimer } from '../../../../core/timerDefaults';
+import { createZigzag } from '../../../../core/zigzagDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -85,6 +86,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createPopup();
     case 'textPhoto':
       return createTextPhoto();
+    case 'zigzag':
+      return createZigzag();
     case 'cover':
     default:
       return createCover();

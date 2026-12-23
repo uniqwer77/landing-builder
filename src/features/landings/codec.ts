@@ -58,6 +58,8 @@ import {
   sanitizeMapSizeMap,
   sanitizeTextPhotoOffsetMap,
   sanitizeTextPhotoSizeMap,
+  sanitizeZigzagOffsetMap,
+  sanitizeZigzagSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -74,6 +76,7 @@ import { createSteps } from '../../../core/stepsDefaults';
 import { createTeachers } from '../../../core/teachersDefaults';
 import { createTextCols } from '../../../core/textColsDefaults';
 import { createTextPhoto } from '../../../core/textPhotoDefaults';
+import { createZigzag } from '../../../core/zigzagDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -178,6 +181,11 @@ import type {
   TextPhotoFact,
   TextPhotoLayout,
   TextPhotoTextId,
+  ZigzagBlock,
+  ZigzagContentWidth,
+  ZigzagItem,
+  ZigzagLayout,
+  ZigzagTextId,
   MeritsBlock,
   MeritsCardStyle,
   MeritsContentWidth,
@@ -506,6 +514,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   divider: 'promo',
   popup: 'promo',
   textPhoto: 'promo',
+  zigzag: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2441,6 +2450,77 @@ function sanitizeTextPhotoBlock(candidate: Record<string, unknown>): TextPhotoBl
   };
 }
 
+const VALID_ZIGZAG_LAYOUTS: readonly ZigzagLayout[] = ['zigzag', 'left', 'right', 'compact'];
+const VALID_ZIGZAG_WIDTHS: readonly ZigzagContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const ZIGZAG_TEXT_KEYS: ZigzagTextId[] = ['title', 'subtitle'];
+
+function sanitizeZigzagBlock(candidate: Record<string, unknown>): ZigzagBlock {
+  const fallback = createZigzag();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<ZigzagTextId, string> = { ...fallback.content };
+  for (const key of ZIGZAG_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: ZigzagItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: ZigzagItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `zz-item-${crypto.randomUUID().slice(0, 8)}`,
+        title: typeof obj.title === 'string' ? obj.title : '<p>Пункт</p>',
+        text: typeof obj.text === 'string' ? obj.text : '<p></p>',
+        image: typeof obj.image === 'string' ? obj.image : '',
+        imagePlaceholder:
+          typeof obj.imagePlaceholder === 'string' ? obj.imagePlaceholder : 'фото',
+      });
+    }
+    items = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'zigzag',
+    layout: VALID_ZIGZAG_LAYOUTS.includes(candidate.layout as ZigzagLayout)
+      ? (candidate.layout as ZigzagLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_ZIGZAG_WIDTHS.includes(candidate.contentWidth as ZigzagContentWidth)
+      ? (candidate.contentWidth as ZigzagContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    items,
+    offsets: sanitizeZigzagOffsetMap(candidate.offsets),
+    sizes: sanitizeZigzagSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2524,6 +2604,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'textPhoto') {
     return sanitizeTextPhotoBlock(candidate);
+  }
+  if (candidate.type === 'zigzag') {
+    return sanitizeZigzagBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2621,6 +2704,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'divider' ||
       obj.type === 'popup' ||
       obj.type === 'textPhoto' ||
+      obj.type === 'zigzag' ||
       obj.content)
   ) {
     return {

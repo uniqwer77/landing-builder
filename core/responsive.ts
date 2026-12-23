@@ -61,6 +61,8 @@ import type {
   TextPhotoElementId,
   TimerBlock,
   TimerElementId,
+  ZigzagBlock,
+  ZigzagElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -305,6 +307,14 @@ export const TEXT_PHOTO_ELEMENT_IDS: readonly TextPhotoElementId[] = [
 ] as const;
 
 const TEXT_PHOTO_ELEMENT_ID_SET = new Set<string>(TEXT_PHOTO_ELEMENT_IDS);
+
+export const ZIGZAG_ELEMENT_IDS: readonly ZigzagElementId[] = [
+  'title',
+  'subtitle',
+  'list',
+] as const;
+
+const ZIGZAG_ELEMENT_ID_SET = new Set<string>(ZIGZAG_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -773,6 +783,22 @@ export function sanitizeTextPhotoSizeMap(
   >;
 }
 
+export function sanitizeZigzagOffsetMap(
+  raw: unknown,
+): Partial<Record<ZigzagElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => ZIGZAG_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<ZigzagElementId, Offset>
+  >;
+}
+
+export function sanitizeZigzagSizeMap(
+  raw: unknown,
+): Partial<Record<ZigzagElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => ZIGZAG_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<ZigzagElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -848,7 +874,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'pricingTable' ||
     block.type === 'logos' ||
     block.type === 'map' ||
-    block.type === 'textPhoto'
+    block.type === 'textPhoto' ||
+    block.type === 'zigzag'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -890,6 +917,7 @@ export function normalizeBlockResponsive(block: MapBlock): MapBlock;
 export function normalizeBlockResponsive(block: DividerBlock): DividerBlock;
 export function normalizeBlockResponsive(block: PopupBlock): PopupBlock;
 export function normalizeBlockResponsive(block: TextPhotoBlock): TextPhotoBlock;
+export function normalizeBlockResponsive(block: ZigzagBlock): ZigzagBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1065,6 +1093,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeTextPhotoOffsetMap(block.offsets),
       sizes: sanitizeTextPhotoSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'zigzag') {
+    return {
+      ...block,
+      offsets: sanitizeZigzagOffsetMap(block.offsets),
+      sizes: sanitizeZigzagSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup') {
@@ -1332,6 +1367,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'zigzag') {
+    const key = el as ZigzagElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
@@ -1387,7 +1431,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'pricingTable' ||
     block.type === 'logos' ||
     block.type === 'map' ||
-    block.type === 'textPhoto'
+    block.type === 'textPhoto' ||
+    block.type === 'zigzag'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

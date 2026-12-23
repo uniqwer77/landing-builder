@@ -28,6 +28,7 @@ import { TeachersSettingsPanel } from './teachers/TeachersSettingsPanel';
 import { TextColsSettingsPanel } from './textCols/TextColsSettingsPanel';
 import { TextPhotoSettingsPanel } from './textPhoto/TextPhotoSettingsPanel';
 import { TimerSettingsPanel } from './timer/TimerSettingsPanel';
+import { ZigzagSettingsPanel } from './zigzag/ZigzagSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -95,6 +96,8 @@ export function BlockSettingsPanel() {
       return <PopupSettingsPanel key={block.id} block={block} />;
     case 'textPhoto':
       return <TextPhotoSettingsPanel key={block.id} block={block} />;
+    case 'zigzag':
+      return <ZigzagSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;
