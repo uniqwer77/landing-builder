@@ -336,7 +336,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     firstVisible.type === 'gallery' ||
     firstVisible.type === 'timer' ||
     firstVisible.type === 'pricingTable' ||
-    firstVisible.type === 'zigzag'
+    firstVisible.type === 'zigzag' ||
+    firstVisible.type === 'cardsGrid'
       ? ''
       : htmlToLines(firstVisible.content.eyebrow).join(' · ');
   const subtitleText = htmlToLines(
@@ -368,7 +369,8 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
             firstVisible.type === 'faq' ||
             firstVisible.type === 'gallery' ||
             firstVisible.type === 'pricingTable' ||
-            firstVisible.type === 'zigzag'
+            firstVisible.type === 'zigzag' ||
+            firstVisible.type === 'cardsGrid'
           ? 'Оставить заявку'
           : firstVisible.content.primaryButton,
   ).join(' ');

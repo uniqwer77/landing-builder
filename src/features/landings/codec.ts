@@ -60,6 +60,8 @@ import {
   sanitizeTextPhotoSizeMap,
   sanitizeZigzagOffsetMap,
   sanitizeZigzagSizeMap,
+  sanitizeCardsGridOffsetMap,
+  sanitizeCardsGridSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -77,6 +79,7 @@ import { createTeachers } from '../../../core/teachersDefaults';
 import { createTextCols } from '../../../core/textColsDefaults';
 import { createTextPhoto } from '../../../core/textPhotoDefaults';
 import { createZigzag } from '../../../core/zigzagDefaults';
+import { createCardsGrid } from '../../../core/cardsGridDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -186,6 +189,12 @@ import type {
   ZigzagItem,
   ZigzagLayout,
   ZigzagTextId,
+  CardsGridBlock,
+  CardsGridColumns,
+  CardsGridContentWidth,
+  CardsGridItem,
+  CardsGridLayout,
+  CardsGridTextId,
   MeritsBlock,
   MeritsCardStyle,
   MeritsContentWidth,
@@ -515,6 +524,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   popup: 'promo',
   textPhoto: 'promo',
   zigzag: 'promo',
+  cardsGrid: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2521,6 +2531,82 @@ function sanitizeZigzagBlock(candidate: Record<string, unknown>): ZigzagBlock {
   };
 }
 
+const VALID_CARDS_GRID_LAYOUTS: readonly CardsGridLayout[] = ['icon', 'image', 'tint'];
+const VALID_CARDS_GRID_COLUMNS: readonly CardsGridColumns[] = [2, 3, 4];
+const VALID_CARDS_GRID_WIDTHS: readonly CardsGridContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const CARDS_GRID_TEXT_KEYS: CardsGridTextId[] = ['title', 'subtitle'];
+
+function sanitizeCardsGridBlock(candidate: Record<string, unknown>): CardsGridBlock {
+  const fallback = createCardsGrid();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<CardsGridTextId, string> = { ...fallback.content };
+  for (const key of CARDS_GRID_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: CardsGridItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: CardsGridItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `cg-card-${crypto.randomUUID().slice(0, 8)}`,
+        title: typeof obj.title === 'string' ? obj.title : '<p>Карточка</p>',
+        text: typeof obj.text === 'string' ? obj.text : '<p></p>',
+        icon: typeof obj.icon === 'string' ? obj.icon : 'bolt',
+        image: typeof obj.image === 'string' ? obj.image : '',
+      });
+    }
+    items = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'cardsGrid',
+    layout: VALID_CARDS_GRID_LAYOUTS.includes(candidate.layout as CardsGridLayout)
+      ? (candidate.layout as CardsGridLayout)
+      : fallback.layout,
+    columns: VALID_CARDS_GRID_COLUMNS.includes(candidate.columns as CardsGridColumns)
+      ? (candidate.columns as CardsGridColumns)
+      : fallback.columns,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_CARDS_GRID_WIDTHS.includes(
+      candidate.contentWidth as CardsGridContentWidth,
+    )
+      ? (candidate.contentWidth as CardsGridContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    items,
+    offsets: sanitizeCardsGridOffsetMap(candidate.offsets),
+    sizes: sanitizeCardsGridSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2607,6 +2693,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'zigzag') {
     return sanitizeZigzagBlock(candidate);
+  }
+  if (candidate.type === 'cardsGrid') {
+    return sanitizeCardsGridBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2705,6 +2794,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'popup' ||
       obj.type === 'textPhoto' ||
       obj.type === 'zigzag' ||
+      obj.type === 'cardsGrid' ||
       obj.content)
   ) {
     return {

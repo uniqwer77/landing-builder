@@ -3,7 +3,7 @@ import { AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Colu
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -46,6 +46,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'popup',      title: 'Pop-up окно',      hint: 'Всплывающее окно с формой',         icon: AppWindow,           category: 'Ещё блоки' },
   { type: 'textPhoto',  title: 'Текст + фото',     hint: 'Фото справа · слева · сверху · факты', icon: Image,            category: 'Ещё блоки' },
   { type: 'zigzag',     title: 'Чередование',      hint: 'Чередование · фото слева · справа · компакт', icon: ArrowLeftRight, category: 'Ещё блоки' },
+  { type: 'cardsGrid',  title: 'Сетка карточек',   hint: 'Иконки · картинки · цветные плитки', icon: LayoutGrid,       category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

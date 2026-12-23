@@ -1,0 +1,404 @@
+/* Стили блока «Сетка карточек». Общие для редактора и опубликованной страницы. */
+
+.cg-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--cg-bg);
+  color: var(--cg-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --cg-bg: var(--site-bg, #ffffff);
+  --cg-fg: var(--site-page-fg, #17171c);
+  --cg-muted: var(--site-page-muted, #5a5a66);
+  --cg-accent: var(--cg-accent-override, var(--site-page-accent, var(--site-accent, #7c3aed)));
+  --cg-accent-fg: var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff));
+  --cg-card-bg: var(--site-bg, #ffffff);
+  --cg-card-border: var(--site-page-ghost-border, #ececf1);
+  --cg-icon-bg: color-mix(in srgb, var(--cg-accent) 12%, transparent);
+  --cg-icon-fg: var(--cg-accent);
+  --cg-tint-bg: color-mix(in srgb, var(--cg-accent) 9%, var(--cg-bg));
+  --cg-tint-border: color-mix(in srgb, var(--cg-accent) 14%, transparent);
+  --cg-media-bg: var(--site-page-ghost-bg, #f1f1f5);
+  --cg-badge-bg: color-mix(in srgb, var(--cg-bg) 82%, transparent);
+  --cg-badge-border: var(--cg-card-border);
+  --cg-badge-fg: color-mix(in srgb, var(--cg-muted) 78%, var(--cg-bg));
+  --cg-radius: var(--site-radius, 14px);
+  --cg-pad-top: 98px;
+  --cg-pad-bottom: 84px;
+  --cg-side-pad: 56px;
+  --cg-max: 888px;
+}
+
+/* Принудительная светлая тема */
+.cg-block[data-theme='light'] {
+  --cg-bg: #f6f6f9;
+  --cg-fg: #17171c;
+  --cg-muted: #5a5a66;
+  --cg-accent: var(--cg-accent-override, var(--site-accent, #7c3aed));
+  --cg-accent-fg: var(--site-accent-contrast, #ffffff);
+  --cg-card-bg: #ffffff;
+  --cg-card-border: #e6e6ec;
+  --cg-icon-bg: color-mix(in srgb, var(--cg-accent) 12%, transparent);
+  --cg-icon-fg: var(--cg-accent);
+  --cg-tint-bg: color-mix(in srgb, var(--cg-accent) 10%, #ffffff);
+  --cg-tint-border: color-mix(in srgb, var(--cg-accent) 14%, transparent);
+  --cg-media-bg: #f1f1f5;
+  --cg-badge-bg: rgba(255, 255, 255, 0.78);
+  --cg-badge-border: #e3e3ea;
+  --cg-badge-fg: #9a9aa6;
+}
+
+/* Принудительная тёмная тема */
+.cg-block[data-theme='dark'] {
+  --cg-bg: #14141a;
+  --cg-fg: #ffffff;
+  --cg-muted: #b9b9c6;
+  --cg-accent: var(
+    --cg-accent-override,
+    var(--site-accent-on-dark, var(--site-accent, #7c3aed))
+  );
+  --cg-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
+  --cg-card-bg: #1c1c24;
+  --cg-card-border: #2a2a34;
+  --cg-icon-bg: rgba(255, 255, 255, 0.1);
+  --cg-icon-fg: #ffffff;
+  --cg-tint-bg: color-mix(in srgb, var(--cg-accent) 18%, #1c1c24);
+  --cg-tint-border: color-mix(in srgb, var(--cg-accent) 28%, transparent);
+  --cg-media-bg: #23232e;
+  --cg-badge-bg: rgba(20, 20, 26, 0.82);
+  --cg-badge-border: #2a2a34;
+  --cg-badge-fg: #9a9aa6;
+}
+
+/* Вертикальные отступы */
+.cg-block[data-spacing='compact'] {
+  --cg-pad-top: 56px;
+  --cg-pad-bottom: 56px;
+}
+
+.cg-block[data-spacing='normal'] {
+  --cg-pad-top: 98px;
+  --cg-pad-bottom: 84px;
+}
+
+.cg-block[data-spacing='spacious'] {
+  --cg-pad-top: 126px;
+  --cg-pad-bottom: 116px;
+}
+
+/* Ширина контента */
+.cg-block[data-width='narrow'] {
+  --cg-max: 760px;
+  --cg-side-pad: 40px;
+}
+
+.cg-block[data-width='normal'] {
+  --cg-max: 888px;
+  --cg-side-pad: 56px;
+}
+
+.cg-block[data-width='wide'] {
+  --cg-max: 1068px;
+  --cg-side-pad: 32px;
+}
+
+.cg-block[data-width='full'] {
+  --cg-max: 100%;
+  --cg-side-pad: 24px;
+}
+
+.cg-wrap {
+  width: 100%;
+  padding: var(--cg-pad-top) var(--cg-side-pad) var(--cg-pad-bottom);
+}
+
+.cg-inner {
+  width: 100%;
+  max-width: var(--cg-max);
+  margin: 0 auto;
+}
+
+/* Заголовок секции */
+.cg-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 680px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.cg-head > [data-cv-el='subtitle'] {
+  margin-top: 14px;
+}
+
+.cg-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 45px;
+  letter-spacing: -0.84px;
+  color: var(--cg-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.cg-subtitle {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 27px;
+  color: var(--cg-muted);
+  text-align: center;
+  word-break: break-word;
+}
+
+.cg-title p,
+.cg-subtitle p,
+.cg-card-title p,
+.cg-card-text p {
+  margin: 0;
+}
+
+/* Слоты элементов */
+.cg-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.cg-item-box {
+  max-width: 100%;
+}
+
+.cg-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.cg-item-slot[data-resized='true'] .cg-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Сетка карточек */
+.cg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.cg-block[data-cols='2'] .cg-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cg-block[data-cols='3'] .cg-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cg-block[data-cols='4'] .cg-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Карточка (общая база для вида «Иконки») */
+.cg-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid var(--cg-card-border);
+  border-radius: var(--cg-radius, 14px);
+  background: var(--cg-card-bg);
+}
+
+.cg-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  background: var(--cg-icon-bg);
+  color: var(--cg-icon-fg);
+}
+
+.cg-card-title {
+  width: 100%;
+  margin-top: 18px;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 21px;
+  letter-spacing: -0.4px;
+  color: var(--cg-fg);
+  word-break: break-word;
+}
+
+.cg-card-text {
+  width: 100%;
+  margin-top: 12px;
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 23px;
+  color: var(--cg-muted);
+  word-break: break-word;
+}
+
+/* Вариант «Цветные плитки» */
+.cg-block[data-layout='tint'] .cg-card {
+  background: var(--cg-tint-bg);
+  border-color: var(--cg-tint-border);
+}
+
+.cg-block[data-layout='tint'] .cg-icon {
+  background: var(--cg-accent);
+  color: var(--cg-accent-fg);
+}
+
+/* Вариант «Картинки» */
+.cg-block[data-layout='image'] .cg-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.cg-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: var(--cg-media-bg);
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.cg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cg-ph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+}
+
+.cg-ph-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border: 1px solid var(--cg-badge-border);
+  border-radius: 7px;
+  background: var(--cg-badge-bg);
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--cg-badge-fg);
+}
+
+.cg-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 22px 28px 28px;
+}
+
+.cg-block[data-layout='image'] .cg-card-title {
+  margin-top: 0;
+}
+
+/* Скрытый блок */
+.cg-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.cg-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 26, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 820px)
+   ========================================================= */
+@container (max-width: 820px) {
+  .cg-block[data-cols='3'] .cg-grid,
+  .cg-block[data-cols='4'] .cg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cg-title {
+    font-size: 34px;
+    line-height: 37px;
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .cg-block[data-spacing='compact'] {
+    --cg-pad-top: 40px;
+    --cg-pad-bottom: 40px;
+  }
+
+  .cg-block[data-spacing='normal'] {
+    --cg-pad-top: 66px;
+    --cg-pad-bottom: 52px;
+  }
+
+  .cg-block[data-spacing='spacious'] {
+    --cg-pad-top: 84px;
+    --cg-pad-bottom: 72px;
+  }
+
+  .cg-wrap {
+    padding: var(--cg-pad-top) 22px var(--cg-pad-bottom);
+  }
+
+  .cg-inner {
+    max-width: 100%;
+  }
+
+  .cg-head {
+    margin-bottom: 44px;
+  }
+
+  .cg-title {
+    font-size: 30px;
+    line-height: 32px;
+    letter-spacing: -0.6px;
+  }
+
+  .cg-grid,
+  .cg-block[data-cols='2'] .cg-grid,
+  .cg-block[data-cols='3'] .cg-grid,
+  .cg-block[data-cols='4'] .cg-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}

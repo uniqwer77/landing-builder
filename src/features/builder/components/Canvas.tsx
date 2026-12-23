@@ -31,6 +31,7 @@ import { TextColsBlockView } from '../blocks/textCols/TextColsBlockView';
 import { TextPhotoBlockView } from '../blocks/textPhoto/TextPhotoBlockView';
 import { TimerBlockView } from '../blocks/timer/TimerBlockView';
 import { ZigzagBlockView } from '../blocks/zigzag/ZigzagBlockView';
+import { CardsGridBlockView } from '../blocks/cardsGrid/CardsGridBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -114,6 +115,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <TextPhotoBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'zigzag' ? (
             <ZigzagBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'cardsGrid' ? (
+            <CardsGridBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

@@ -127,6 +127,10 @@ export type ZigzagTextId = 'title' | 'subtitle';
 
 export type ZigzagElementId = 'title' | 'subtitle' | 'list';
 
+export type CardsGridTextId = 'title' | 'subtitle';
+
+export type CardsGridElementId = 'title' | 'subtitle' | 'grid';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -155,7 +159,8 @@ export type AnyTextId =
   | MapTextId
   | PopupTextId
   | TextPhotoTextId
-  | ZigzagTextId;
+  | ZigzagTextId
+  | CardsGridTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -183,7 +188,8 @@ export type AnyElementId =
   | LogosElementId
   | MapElementId
   | TextPhotoElementId
-  | ZigzagElementId;
+  | ZigzagElementId
+  | CardsGridElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1030,6 +1036,37 @@ export interface ZigzagBlock {
   hidden: boolean;
 }
 
+export type CardsGridLayout = 'icon' | 'image' | 'tint';
+export type CardsGridColumns = 2 | 3 | 4;
+export type CardsGridContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface CardsGridItem {
+  id: string;
+  title: string;
+  text: string;
+  /** Имя иконки (bolt, shield, briefcase, star, users, cap...). */
+  icon: string;
+  /** Загруженное фото (Data URL или URL) для вида «Картинки». */
+  image: string;
+}
+
+export interface CardsGridBlock {
+  id: string;
+  type: 'cardsGrid';
+  layout: CardsGridLayout;
+  columns: CardsGridColumns;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: CardsGridContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<CardsGridTextId, string>;
+  items: CardsGridItem[];
+  offsets: Partial<Record<CardsGridElementId, Offset>>;
+  sizes: Partial<Record<CardsGridElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1059,4 +1096,5 @@ export type LandingBlock =
   | DividerBlock
   | PopupBlock
   | TextPhotoBlock
-  | ZigzagBlock;
+  | ZigzagBlock
+  | CardsGridBlock;

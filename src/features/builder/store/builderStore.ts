@@ -80,6 +80,8 @@ import type {
   TimerBlock,
   ZigzagBlock,
   ZigzagItem,
+  CardsGridBlock,
+  CardsGridItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -127,7 +129,8 @@ export type BlockPatch =
   | Partial<Omit<DividerBlock, 'id' | 'type'>>
   | Partial<Omit<PopupBlock, 'id' | 'type'>>
   | Partial<Omit<TextPhotoBlock, 'id' | 'type'>>
-  | Partial<Omit<ZigzagBlock, 'id' | 'type'>>;
+  | Partial<Omit<ZigzagBlock, 'id' | 'type'>>
+  | Partial<Omit<CardsGridBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -327,6 +330,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<ZigzagItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateCardsGridItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<CardsGridItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1196,6 +1205,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateZigzagItem', id, itemId, patch },
+        ),
+
+      updateCardsGridItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'cardsGrid') return s;
+            const current = target.items.find((item) => item.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((item) =>
+              item.id === itemId ? { ...item, ...patch } : item,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'cardsGrid' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateCardsGridItem', id, itemId, patch },
         ),
 
       updateContactsItem: (id, itemId, patch, coalesceKey) =>

@@ -27,6 +27,7 @@ import { createTextCols } from '../../../../core/textColsDefaults';
 import { createTextPhoto } from '../../../../core/textPhotoDefaults';
 import { createTimer } from '../../../../core/timerDefaults';
 import { createZigzag } from '../../../../core/zigzagDefaults';
+import { createCardsGrid } from '../../../../core/cardsGridDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -88,6 +89,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createTextPhoto();
     case 'zigzag':
       return createZigzag();
+    case 'cardsGrid':
+      return createCardsGrid();
     case 'cover':
     default:
       return createCover();
