@@ -244,7 +244,9 @@ function splitHeadlineIntoTwoLines(rawLines: string[], fallbackTitle: string): [
 
 export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData {
   const firstVisible =
-    landing.blocks.find((b) => !b.hidden && b.type !== 'menu' && b.type !== 'divider') ??
+    landing.blocks.find(
+      (b) => !b.hidden && b.type !== 'menu' && b.type !== 'divider' && b.type !== 'popup',
+    ) ??
     landing.blocks.find((b) => !b.hidden) ??
     landing.blocks[0];
   if (!firstVisible) {
@@ -312,6 +314,17 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
       headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
       subtitle: 'Разделитель секций',
       ctaLabel: 'Открыть редактор',
+    };
+  }
+
+  if (firstVisible.type === 'popup') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const textPreview = htmlToLines(firstVisible.content.text).join(' ');
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: textPreview || 'Всплывающее окно с формой',
+      ctaLabel: btnText || 'Записаться',
     };
   }
 

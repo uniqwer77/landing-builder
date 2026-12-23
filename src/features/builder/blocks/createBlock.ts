@@ -16,6 +16,7 @@ import { createMap } from '../../../../core/mapDefaults';
 import { createMenu } from '../../../../core/menuDefaults';
 import { createMerits } from '../../../../core/meritsDefaults';
 import { createPlatform } from '../../../../core/platformDefaults';
+import { createPopup } from '../../../../core/popupDefaults';
 import { createPricing } from '../../../../core/pricingDefaults';
 import { createPricingTable } from '../../../../core/pricingTableDefaults';
 import { createReviews } from '../../../../core/reviewsDefaults';
@@ -79,6 +80,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createMap();
     case 'divider':
       return createDivider();
+    case 'popup':
+      return createPopup();
     case 'cover':
     default:
       return createCover();

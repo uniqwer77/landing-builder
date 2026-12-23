@@ -5,6 +5,7 @@ import { createCourses } from '../../../core/coursesDefaults';
 import { createCover } from '../../../core/coverDefaults';
 import { createCta } from '../../../core/ctaDefaults';
 import { clampDividerHeight, createDivider } from '../../../core/dividerDefaults';
+import { clampPopupDelay, createPopup } from '../../../core/popupDefaults';
 import { createFaq } from '../../../core/faqDefaults';
 import { createFeatures } from '../../../core/featuresDefaults';
 import { createGallery, GALLERY_MAX_GAP, GALLERY_MIN_GAP } from '../../../core/galleryDefaults';
@@ -102,6 +103,10 @@ import type {
   DividerBlock,
   DividerLineStyle,
   DividerWidth,
+  PopupBlock,
+  PopupTextId,
+  PopupTrigger,
+  PopupVariant,
   CoverBlock,
   CtaBlock,
   CtaContentWidth,
@@ -491,6 +496,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   logos: 'promo',
   map: 'promo',
   divider: 'promo',
+  popup: 'promo',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -2315,6 +2321,44 @@ function sanitizeDividerBlock(candidate: Record<string, unknown>): DividerBlock 
   };
 }
 
+const VALID_POPUP_VARIANTS: readonly PopupVariant[] = ['light', 'dark'];
+const VALID_POPUP_TRIGGERS: readonly PopupTrigger[] = ['timer', 'exit', 'immediate'];
+const POPUP_TEXT_KEYS: PopupTextId[] = ['title', 'text', 'buttonText', 'note'];
+
+function sanitizePopupBlock(candidate: Record<string, unknown>): PopupBlock {
+  const fallback = createPopup();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<PopupTextId, string> = { ...fallback.content };
+  for (const key of POPUP_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'popup',
+    variant: VALID_POPUP_VARIANTS.includes(candidate.variant as PopupVariant)
+      ? (candidate.variant as PopupVariant)
+      : fallback.variant,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    trigger: VALID_POPUP_TRIGGERS.includes(candidate.trigger as PopupTrigger)
+      ? (candidate.trigger as PopupTrigger)
+      : fallback.trigger,
+    delaySec: clampPopupDelay(candidate.delaySec, fallback.delaySec),
+    placeholder:
+      typeof candidate.placeholder === 'string' ? candidate.placeholder : fallback.placeholder,
+    image: typeof candidate.image === 'string' ? candidate.image : fallback.image,
+    content,
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -2392,6 +2436,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'divider') {
     return sanitizeDividerBlock(candidate);
+  }
+  if (candidate.type === 'popup') {
+    return sanitizePopupBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
@@ -2487,6 +2534,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'logos' ||
       obj.type === 'map' ||
       obj.type === 'divider' ||
+      obj.type === 'popup' ||
       obj.content)
   ) {
     return {

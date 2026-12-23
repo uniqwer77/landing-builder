@@ -20,6 +20,7 @@ import { MapBlockView } from '../blocks/map/MapBlockView';
 import { MenuBlockView } from '../blocks/menu/MenuBlockView';
 import { MeritsBlockView } from '../blocks/merits/MeritsBlockView';
 import { PlatformBlockView } from '../blocks/platform/PlatformBlockView';
+import { PopupBlockView } from '../blocks/popup/PopupBlockView';
 import { PricingBlockView } from '../blocks/pricing/PricingBlockView';
 import { PricingTableBlockView } from '../blocks/pricingTable/PricingTableBlockView';
 import { ReviewsBlockView } from '../blocks/reviews/ReviewsBlockView';
@@ -105,6 +106,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <MapBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'divider' ? (
             <DividerBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'popup' ? (
+            <PopupBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

@@ -32,6 +32,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'logos',
   'map',
   'divider',
+  'popup',
 ]);
 
 export function BlocksTab() {

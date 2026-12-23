@@ -18,6 +18,7 @@ import { MapSettingsPanel } from './map/MapSettingsPanel';
 import { MenuSettingsPanel } from './menu/MenuSettingsPanel';
 import { MeritsSettingsPanel } from './merits/MeritsSettingsPanel';
 import { PlatformSettingsPanel } from './platform/PlatformSettingsPanel';
+import { PopupSettingsPanel } from './popup/PopupSettingsPanel';
 import { PricingSettingsPanel } from './pricing/PricingSettingsPanel';
 import { PricingTableSettingsPanel } from './pricingTable/PricingTableSettingsPanel';
 import { ReviewsSettingsPanel } from './reviews/ReviewsSettingsPanel';
@@ -89,6 +90,8 @@ export function BlockSettingsPanel() {
       return <MapSettingsPanel key={block.id} block={block} />;
     case 'divider':
       return <DividerSettingsPanel key={block.id} block={block} />;
+    case 'popup':
+      return <PopupSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

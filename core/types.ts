@@ -111,6 +111,8 @@ export type MapTextId = 'title' | 'subtitle' | 'address' | 'hint' | 'buttonText'
 
 export type MapElementId = 'title' | 'subtitle' | 'map';
 
+export type PopupTextId = 'title' | 'text' | 'buttonText' | 'note';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -136,7 +138,8 @@ export type AnyTextId =
   | TimerTextId
   | PricingTableTextId
   | LogosTextId
-  | MapTextId;
+  | MapTextId
+  | PopupTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -935,6 +938,22 @@ export interface DividerBlock {
   hidden: boolean;
 }
 
+export type PopupVariant = 'light' | 'dark';
+export type PopupTrigger = 'timer' | 'exit' | 'immediate';
+
+export interface PopupBlock {
+  id: string;
+  type: 'popup';
+  variant: PopupVariant;
+  theme: Theme;
+  trigger: PopupTrigger;
+  delaySec: number;
+  placeholder: string;
+  image: string;
+  content: Record<PopupTextId, string>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -961,4 +980,5 @@ export type LandingBlock =
   | PricingTableBlock
   | LogosBlock
   | MapBlock
-  | DividerBlock;
+  | DividerBlock
+  | PopupBlock;

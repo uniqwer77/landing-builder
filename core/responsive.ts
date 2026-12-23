@@ -14,6 +14,7 @@ import type {
   DeviceBoxMap,
   DeviceMode,
   DividerBlock,
+  PopupBlock,
   ElementBox,
   ElementId,
   FaqBlock,
@@ -790,7 +791,7 @@ interface AnyBoxMap {
  * у обложки они хранятся по устройствам в `responsive`, у лид-формы и пакетов цен — плоско в `offsets`/`sizes`.
  */
 function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
-  if (block.type === 'divider') {
+  if (block.type === 'divider' || block.type === 'popup') {
     return { offsets: {}, sizes: {} };
   }
   if (
@@ -857,6 +858,7 @@ export function normalizeBlockResponsive(block: PricingTableBlock): PricingTable
 export function normalizeBlockResponsive(block: LogosBlock): LogosBlock;
 export function normalizeBlockResponsive(block: MapBlock): MapBlock;
 export function normalizeBlockResponsive(block: DividerBlock): DividerBlock;
+export function normalizeBlockResponsive(block: PopupBlock): PopupBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1027,7 +1029,7 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       sizes: sanitizeMapSizeMap(block.sizes),
     };
   }
-  if (block.type === 'divider') {
+  if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
   return {
@@ -1283,7 +1285,7 @@ export function setElementBoxForDevice(
     };
   }
 
-  if (block.type === 'divider') {
+  if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
 
@@ -1310,7 +1312,7 @@ export function setElementBoxForDevice(
 }
 
 export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): LandingBlock {
-  if (block.type === 'divider') {
+  if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
   if (

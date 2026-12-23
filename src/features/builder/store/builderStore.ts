@@ -55,6 +55,7 @@ import type {
   PlatformBlock,
   PlatformBullet,
   PlatformScreen,
+  PopupBlock,
   PricingBlock,
   PricingPackage,
   PricingStat,
@@ -119,7 +120,8 @@ export type BlockPatch =
   | Partial<Omit<PricingTableBlock, 'id' | 'type'>>
   | Partial<Omit<LogosBlock, 'id' | 'type'>>
   | Partial<Omit<MapBlock, 'id' | 'type'>>
-  | Partial<Omit<DividerBlock, 'id' | 'type'>>;
+  | Partial<Omit<DividerBlock, 'id' | 'type'>>
+  | Partial<Omit<PopupBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];

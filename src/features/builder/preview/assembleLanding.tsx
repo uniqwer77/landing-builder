@@ -17,6 +17,7 @@ import { MapSection } from '../../../../core/MapSection';
 import { MenuSection } from '../../../../core/MenuSection';
 import { MeritsSection } from '../../../../core/MeritsSection';
 import { PlatformSection } from '../../../../core/PlatformSection';
+import { PopupSection } from '../../../../core/PopupSection';
 import { PricingSection } from '../../../../core/PricingSection';
 import { PricingTableSection } from '../../../../core/PricingTableSection';
 import { ReviewsSection } from '../../../../core/ReviewsSection';
@@ -44,6 +45,8 @@ import { PRICING_TABLE_INLINE_SCRIPT } from '../../../../core/pricingTableRuntim
 import logosCss from '../../../../core/logos.css?inline';
 import mapCss from '../../../../core/map.css?inline';
 import dividerCss from '../../../../core/divider.css?inline';
+import popupCss from '../../../../core/popup.css?inline';
+import { POPUP_INLINE_SCRIPT } from '../../../../core/popupRuntime';
 import statsCss from '../../../../core/stats.css?inline';
 import meritsCss from '../../../../core/merits.css?inline';
 import stepsCss from '../../../../core/steps.css?inline';
@@ -165,6 +168,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <MapSection key={block.id} block={block} />
               ) : block.type === 'divider' ? (
                 <DividerSection key={block.id} block={block} />
+              ) : block.type === 'popup' ? (
+                <PopupSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -279,6 +284,7 @@ ${pricingTableCss}
 ${logosCss}
 ${mapCss}
 ${dividerCss}
+${popupCss}
     </style>
   </head>
   <body>
@@ -314,7 +320,10 @@ ${dividerCss}
 
         window.addEventListener('keydown', function (e) {
           if (e.defaultPrevented) return;
-          if (e.key === 'Escape' && document.querySelector('[data-cr-modal][data-open="true"]')) {
+          if (
+            e.key === 'Escape' &&
+            document.querySelector('[data-cr-modal][data-open="true"], [data-pp-modal][data-open="true"]')
+          ) {
             return;
           }
           if (e.key === 'Escape' && window.parent && window.parent !== window) {
@@ -335,6 +344,7 @@ ${dividerCss}
       ${GALLERY_INLINE_SCRIPT}
       ${TIMER_INLINE_SCRIPT}
       ${PRICING_TABLE_INLINE_SCRIPT}
+      ${POPUP_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;
