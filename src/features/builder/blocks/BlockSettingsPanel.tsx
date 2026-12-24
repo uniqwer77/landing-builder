@@ -54,6 +54,7 @@ import { SalariesSettingsPanel } from './salaries/SalariesSettingsPanel';
 import { RoadmapSettingsPanel } from './roadmap/RoadmapSettingsPanel';
 import { ArticlesSettingsPanel } from './articles/ArticlesSettingsPanel';
 import { PromoBarSettingsPanel } from './promoBar/PromoBarSettingsPanel';
+import { AnchorMenuSettingsPanel } from './anchorMenu/AnchorMenuSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -173,6 +174,8 @@ export function BlockSettingsPanel() {
       return <ArticlesSettingsPanel key={block.id} block={block} />;
     case 'promoBar':
       return <PromoBarSettingsPanel key={block.id} block={block} />;
+    case 'anchorMenu':
+      return <AnchorMenuSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

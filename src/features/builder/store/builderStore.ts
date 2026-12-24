@@ -122,6 +122,9 @@ import type {
   RoadmapItem,
   ArticlesBlock,
   ArticlesItem,
+  PromoBarBlock,
+  AnchorMenuBlock,
+  AnchorMenuItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -192,7 +195,9 @@ export type BlockPatch =
   | Partial<Omit<GuaranteeBlock, 'id' | 'type'>>
   | Partial<Omit<SalariesBlock, 'id' | 'type'>>
   | Partial<Omit<RoadmapBlock, 'id' | 'type'>>
-  | Partial<Omit<ArticlesBlock, 'id' | 'type'>>;
+  | Partial<Omit<ArticlesBlock, 'id' | 'type'>>
+  | Partial<Omit<PromoBarBlock, 'id' | 'type'>>
+  | Partial<Omit<AnchorMenuBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -350,6 +355,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<MenuNavItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateAnchorMenuItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<AnchorMenuItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   updateTextColsItem: (
@@ -646,17 +657,17 @@ export const useBuilderStore = create<BuilderState>()(
             const nextStyle = sanitizeSiteStyle(merged, s.siteStyle);
             const syncBlocksTheme =
               patch.theme !== undefined && nextStyle.theme !== s.siteStyle.theme;
-            const resetPromoBarAccent = patch.accentColor !== undefined;
+            const resetLocalAccent = patch.accentColor !== undefined;
             const nextBlocks: LandingBlock[] =
-              syncBlocksTheme || resetPromoBarAccent
+              syncBlocksTheme || resetLocalAccent
                 ? s.blocks.map((block) => {
                     let next = block;
                     if (syncBlocksTheme && next.theme !== nextStyle.theme) {
                       next = { ...next, theme: nextStyle.theme };
                     }
                     if (
-                      resetPromoBarAccent &&
-                      next.type === 'promoBar' &&
+                      resetLocalAccent &&
+                      (next.type === 'promoBar' || next.type === 'anchorMenu') &&
                       next.accentColor !== ''
                     ) {
                       next = { ...next, accentColor: '' };
@@ -665,7 +676,7 @@ export const useBuilderStore = create<BuilderState>()(
                   })
                 : s.blocks;
             const blocksChanged =
-              (syncBlocksTheme || resetPromoBarAccent) &&
+              (syncBlocksTheme || resetLocalAccent) &&
               nextBlocks.some((b, i) => b !== s.blocks[i]);
             if (sameSiteStyle(s.siteStyle, nextStyle) && !blocksChanged) return s;
             return commit(s, { blocks: nextBlocks, siteStyle: nextStyle }, {}, coalesceKey);
@@ -788,7 +799,15 @@ export const useBuilderStore = create<BuilderState>()(
         set(
           (s) => {
             const target = s.blocks.find((b) => b.id === id);
-            if (!target || target.type === 'divider' || target.type === 'marquee' || target.type === 'html') return s;
+            if (
+              !target ||
+              target.type === 'divider' ||
+              target.type === 'marquee' ||
+              target.type === 'html' ||
+              target.type === 'anchorMenu'
+            ) {
+              return s;
+            }
             const currentContent = target.content as Record<string, string>;
             if (currentContent[key] === html) return s;
             return commit(
@@ -798,7 +817,10 @@ export const useBuilderStore = create<BuilderState>()(
                   s.blocks,
                   id,
                   (b) =>
-                    b.type === 'divider' || b.type === 'marquee' || b.type === 'html'
+                    b.type === 'divider' ||
+                    b.type === 'marquee' ||
+                    b.type === 'html' ||
+                    b.type === 'anchorMenu'
                       ? b
                       : ({
                           ...b,
@@ -1640,6 +1662,37 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateMenuItem', id, itemId, patch },
+        ),
+
+      updateAnchorMenuItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'anchorMenu') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'anchorMenu'
+                    ? {
+                        ...b,
+                        items: b.items.map((it) => (it.id === itemId ? { ...it, ...patch } : it)),
+                      }
+                    : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateAnchorMenuItem', id, itemId, patch },
         ),
 
       updateTextColsItem: (id, itemId, patch, coalesceKey) =>

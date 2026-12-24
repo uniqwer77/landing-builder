@@ -321,6 +321,12 @@ import {
   findPromoBarPreset,
   getPromoBarPresetLabel,
 } from '../blocks/promoBar/presets';
+import {
+  ANCHOR_MENU_PRESETS,
+  buildAnchorMenuPresetPatch,
+  findAnchorMenuPreset,
+  getAnchorMenuPresetLabel,
+} from '../blocks/anchorMenu/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -445,7 +451,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                             ? getArticlesPresetLabel(block)
                                                                                                             : block.type === 'promoBar'
                                                                                                               ? getPromoBarPresetLabel(block)
-                                                                                                              : getCoverPresetLabel(block);
+                                                                                                              : block.type === 'anchorMenu'
+                                                                                                                ? getAnchorMenuPresetLabel(block)
+                                                                                                                : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -720,6 +728,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? PROMO_BAR_PRESETS.indexOf(current) : -1;
       const next = PROMO_BAR_PRESETS[(currentIdx + 1) % PROMO_BAR_PRESETS.length];
       updateBlock(block.id, buildPromoBarPresetPatch(next));
+    } else if (block.type === 'anchorMenu') {
+      const current = findAnchorMenuPreset(block);
+      const currentIdx = current ? ANCHOR_MENU_PRESETS.indexOf(current) : -1;
+      const next = ANCHOR_MENU_PRESETS[(currentIdx + 1) % ANCHOR_MENU_PRESETS.length];
+      updateBlock(block.id, buildAnchorMenuPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

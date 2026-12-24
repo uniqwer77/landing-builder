@@ -56,6 +56,7 @@ import { SalariesBlockView } from '../blocks/salaries/SalariesBlockView';
 import { RoadmapBlockView } from '../blocks/roadmap/RoadmapBlockView';
 import { ArticlesBlockView } from '../blocks/articles/ArticlesBlockView';
 import { PromoBarBlockView } from '../blocks/promoBar/PromoBarBlockView';
+import { AnchorMenuBlockView } from '../blocks/anchorMenu/AnchorMenuBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -189,6 +190,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <ArticlesBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'promoBar' ? (
             <PromoBarBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'anchorMenu' ? (
+            <AnchorMenuBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

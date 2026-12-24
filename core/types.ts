@@ -260,7 +260,8 @@ export type AnyElementId =
   | TableElementId
   | QuizElementId
   | CalculatorElementId
-  | PromoBarElementId;
+  | PromoBarElementId
+  | AnchorMenuElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1865,6 +1866,36 @@ export interface PromoBarBlock {
   hidden: boolean;
 }
 
+export type AnchorMenuVariant = 'text' | 'pills';
+
+export type AnchorMenuContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type AnchorMenuElementId = 'nav' | 'cta';
+
+export interface AnchorMenuItem {
+  id: string;
+  label: string;
+  href: string;
+}
+
+export interface AnchorMenuBlock {
+  id: string;
+  type: 'anchorMenu';
+  variant: AnchorMenuVariant;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: AnchorMenuContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  items: AnchorMenuItem[];
+  ctaLabel: string;
+  ctaHref: string;
+  sticky: boolean;
+  offsets: Partial<Record<AnchorMenuElementId, Offset>>;
+  sizes: Partial<Record<AnchorMenuElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1919,4 +1950,5 @@ export type LandingBlock =
   | SalariesBlock
   | RoadmapBlock
   | ArticlesBlock
-  | PromoBarBlock;
+  | PromoBarBlock
+  | AnchorMenuBlock;

@@ -499,6 +499,15 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'anchorMenu') {
+    const labels = firstVisible.items.map((it) => it.label.trim()).filter(Boolean);
+    return {
+      headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
+      subtitle: labels.slice(0, 4).join(' · ') || 'Якорная навигация по секциям',
+      ctaLabel: firstVisible.ctaLabel || 'Записаться',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

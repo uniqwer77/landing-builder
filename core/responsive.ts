@@ -112,6 +112,8 @@ import type {
   ArticlesElementId,
   PromoBarBlock,
   PromoBarElementId,
+  AnchorMenuBlock,
+  AnchorMenuElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -541,6 +543,10 @@ const ARTICLES_ELEMENT_ID_SET = new Set<string>(ARTICLES_ELEMENT_IDS);
 export const PROMO_BAR_ELEMENT_IDS: readonly PromoBarElementId[] = ['content'] as const;
 
 const PROMO_BAR_ELEMENT_ID_SET = new Set<string>(PROMO_BAR_ELEMENT_IDS);
+
+export const ANCHOR_MENU_ELEMENT_IDS: readonly AnchorMenuElementId[] = ['nav', 'cta'] as const;
+
+const ANCHOR_MENU_ELEMENT_ID_SET = new Set<string>(ANCHOR_MENU_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -1409,6 +1415,22 @@ export function sanitizePromoBarSizeMap(
   >;
 }
 
+export function sanitizeAnchorMenuOffsetMap(
+  raw: unknown,
+): Partial<Record<AnchorMenuElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => ANCHOR_MENU_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<AnchorMenuElementId, Offset>
+  >;
+}
+
+export function sanitizeAnchorMenuSizeMap(
+  raw: unknown,
+): Partial<Record<AnchorMenuElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => ANCHOR_MENU_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<AnchorMenuElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1509,7 +1531,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'salaries' ||
     block.type === 'roadmap' ||
     block.type === 'articles' ||
-    block.type === 'promoBar'
+    block.type === 'promoBar' ||
+    block.type === 'anchorMenu'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1577,6 +1600,7 @@ export function normalizeBlockResponsive(block: SalariesBlock): SalariesBlock;
 export function normalizeBlockResponsive(block: RoadmapBlock): RoadmapBlock;
 export function normalizeBlockResponsive(block: ArticlesBlock): ArticlesBlock;
 export function normalizeBlockResponsive(block: PromoBarBlock): PromoBarBlock;
+export function normalizeBlockResponsive(block: AnchorMenuBlock): AnchorMenuBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1927,6 +1951,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizePromoBarOffsetMap(block.offsets),
       sizes: sanitizePromoBarSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'anchorMenu') {
+    return {
+      ...block,
+      offsets: sanitizeAnchorMenuOffsetMap(block.offsets),
+      sizes: sanitizeAnchorMenuSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
@@ -2419,6 +2450,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'anchorMenu') {
+    const key = el as AnchorMenuElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
@@ -2499,7 +2539,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'salaries' ||
     block.type === 'roadmap' ||
     block.type === 'articles' ||
-    block.type === 'promoBar'
+    block.type === 'promoBar' ||
+    block.type === 'anchorMenu'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

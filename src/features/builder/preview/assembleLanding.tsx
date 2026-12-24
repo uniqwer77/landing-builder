@@ -53,6 +53,7 @@ import { SalariesSection } from '../../../../core/SalariesSection';
 import { RoadmapSection } from '../../../../core/RoadmapSection';
 import { ArticlesSection } from '../../../../core/ArticlesSection';
 import { PromoBarSection } from '../../../../core/PromoBarSection';
+import { AnchorMenuSection } from '../../../../core/AnchorMenuSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -124,6 +125,8 @@ import roadmapCss from '../../../../core/roadmap.css?inline';
 import articlesCss from '../../../../core/articles.css?inline';
 import promoBarCss from '../../../../core/promoBar.css?inline';
 import { PROMO_BAR_INLINE_SCRIPT } from '../../../../core/promoBarRuntime';
+import anchorMenuCss from '../../../../core/anchorMenu.css?inline';
+import { ANCHOR_MENU_INLINE_SCRIPT } from '../../../../core/anchorMenuRuntime';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -286,6 +289,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <ArticlesSection key={block.id} block={block} />
               ) : block.type === 'promoBar' ? (
                 <PromoBarSection key={block.id} block={block} />
+              ) : block.type === 'anchorMenu' ? (
+                <AnchorMenuSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -428,6 +433,7 @@ ${salariesCss}
 ${roadmapCss}
 ${articlesCss}
 ${promoBarCss}
+${anchorMenuCss}
     </style>
   </head>
   <body>
@@ -512,6 +518,7 @@ ${promoBarCss}
       ${VIDEO_REVIEWS_INLINE_SCRIPT}
       ${PROMO_INLINE_SCRIPT}
       ${PROMO_BAR_INLINE_SCRIPT}
+      ${ANCHOR_MENU_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

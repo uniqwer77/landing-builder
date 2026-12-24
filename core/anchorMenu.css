@@ -1,0 +1,283 @@
+/* Стили блока «Якорное меню». Общие для редактора и опубликованной страницы. */
+
+.am-block {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--am-bg);
+  color: var(--am-fg);
+  border-bottom: 1px solid var(--am-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  /* Режим 'auto' («Стиль сайта») */
+  --am-bg: var(--site-bg, #ffffff);
+  --am-fg: var(--site-page-fg, #17171c);
+  --am-border: var(--site-page-ghost-border, rgba(23, 23, 28, 0.1));
+  --am-active-bg: color-mix(in srgb, var(--site-page-fg, #17171c) 7%, transparent);
+  --am-pill-bg: transparent;
+  --am-pill-border: var(--site-page-ghost-border, rgba(23, 23, 28, 0.14));
+  --am-accent: var(--am-accent-override, var(--site-page-accent, var(--site-accent, #7c3aed)));
+  --am-accent-fg: var(
+    --am-accent-override-fg,
+    var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff))
+  );
+
+  /* Отступы и ширина */
+  --am-pad-y: 9px;
+  --am-side-pad: 56px;
+  --am-max: 1000px;
+}
+
+/* Прилипание при прокрутке на опубликованной странице / в превью */
+.am-block[data-sticky='true']:not([data-editor='true']) {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+/* Принудительная светлая тема */
+.am-block[data-theme='light'] {
+  --am-bg: #f6f6f9;
+  --am-fg: #17171c;
+  --am-border: #e6e6ec;
+  --am-active-bg: rgba(23, 23, 28, 0.07);
+  --am-pill-bg: #ffffff;
+  --am-pill-border: #dcdce6;
+  --am-accent: var(--am-accent-override, var(--site-accent, #7c3aed));
+  --am-accent-fg: var(--am-accent-override-fg, var(--site-accent-contrast, #ffffff));
+}
+
+/* Принудительная тёмная тема */
+.am-block[data-theme='dark'] {
+  --am-bg: #14141a;
+  --am-fg: #ffffff;
+  --am-border: #2a2a34;
+  --am-active-bg: rgba(255, 255, 255, 0.1);
+  --am-pill-bg: #1c1c24;
+  --am-pill-border: #2a2a34;
+  --am-accent: var(--am-accent-override, var(--site-accent-on-dark, var(--site-accent, #7c3aed)));
+  --am-accent-fg: var(
+    --am-accent-override-fg,
+    var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff))
+  );
+}
+
+/* Вертикальные отступы */
+.am-block[data-spacing='compact'] {
+  --am-pad-y: 5px;
+}
+
+.am-block[data-spacing='normal'] {
+  --am-pad-y: 9px;
+}
+
+.am-block[data-spacing='spacious'] {
+  --am-pad-y: 14px;
+}
+
+/* Ширина контента */
+.am-block[data-width='narrow'] {
+  --am-max: 760px;
+}
+
+.am-block[data-width='normal'] {
+  --am-max: 1000px;
+}
+
+.am-block[data-width='wide'] {
+  --am-max: 1180px;
+}
+
+.am-block[data-width='full'] {
+  --am-max: 100%;
+}
+
+.am-wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--am-max);
+  margin: 0 auto;
+  padding: var(--am-pad-y) var(--am-side-pad);
+}
+
+.am-in {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 38px;
+}
+
+.am-nav-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.am-cta-slot {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-left: auto;
+}
+
+.am-item-slot {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.am-item-box {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.am-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* ===== Ссылки навигации ===== */
+.am-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7.5px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-family: 'Onest', var(--site-font-body, system-ui, sans-serif);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--am-fg);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  opacity: 0.75;
+  cursor: pointer;
+  transition:
+    opacity 0.14s ease,
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.am-link:hover {
+  opacity: 1;
+  background: var(--am-active-bg);
+}
+
+.am-link[data-active='true'] {
+  opacity: 1;
+  background: var(--am-active-bg);
+}
+
+/* ===== Вариант: Пилюли (меняет только представление, не цвета темы) ===== */
+.am-block[data-variant='pills'] .am-link {
+  border-radius: 999px;
+  background: var(--am-pill-bg);
+  border-color: var(--am-pill-border);
+  opacity: 1;
+}
+
+.am-block[data-variant='pills'] .am-link:hover {
+  background: var(--am-active-bg);
+}
+
+.am-block[data-variant='pills'] .am-link[data-active='true'] {
+  background: var(--am-accent);
+  border-color: var(--am-accent);
+  color: var(--am-accent-fg);
+  opacity: 1;
+}
+
+/* ===== Кнопка справа ===== */
+.am-cta {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--am-accent);
+  font-family: 'Onest', var(--site-font-body, system-ui, sans-serif);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--am-accent-fg);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.14s ease;
+}
+
+.am-cta:hover {
+  filter: brightness(1.06);
+}
+
+/* ===== Бейдж скрытого блока ===== */
+.am-hidden-badge {
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.86);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.am-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+/* ===== Адаптивность (container queries) ===== */
+@container (max-width: 720px) {
+  .am-wrap {
+    padding-inline: 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .am-wrap::-webkit-scrollbar {
+    display: none;
+  }
+
+  .am-in {
+    width: max-content;
+    min-width: 100%;
+    gap: 6px;
+  }
+
+  .am-nav-slot {
+    flex: none;
+  }
+
+  .am-cta-slot {
+    margin-left: 0;
+  }
+}

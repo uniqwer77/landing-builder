@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AlignJustify, AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Briefcase, Building2, Calculator, Calendar, Check, Code2, Columns3, Download, Flag, Folder, Gift, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Mail, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Newspaper, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Shield, Star, Table, Timer, Type, Users } from 'lucide-react';
+import { AlignJustify, AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Briefcase, Building2, Calculator, Calendar, Check, Code2, Columns3, Download, Flag, Folder, Gift, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Link2, Mail, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Newspaper, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Shield, Star, Table, Timer, Type, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'table' | 'html' | 'quiz' | 'calculator' | 'groups' | 'videoReviews' | 'ratings' | 'guarantee' | 'promo' | 'salaries' | 'roadmap' | 'articles' | 'promoBar' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'table' | 'html' | 'quiz' | 'calculator' | 'groups' | 'videoReviews' | 'ratings' | 'guarantee' | 'promo' | 'salaries' | 'roadmap' | 'articles' | 'promoBar' | 'anchorMenu' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -71,6 +71,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'roadmap',    title: 'Карта обучения',     hint: 'Горизонтально · вертикально · карточки', icon: Flag,       category: 'Конверсия и доверие' },
   { type: 'articles',   title: 'Статьи / новости',   hint: 'Карточки · список · главная + 2',        icon: Newspaper,  category: 'Конверсия и доверие' },
   { type: 'promoBar',   title: 'Промо-полоса',       hint: 'Полоса над меню · акцент · закрытие',    icon: AlignJustify, category: 'Служебное' },
+  { type: 'anchorMenu', title: 'Якорное меню',       hint: 'Липкая навигация · текст · пилюли',      icon: Link2,        category: 'Служебное' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;
