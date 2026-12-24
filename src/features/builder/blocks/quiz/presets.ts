@@ -1,37 +1,30 @@
-import type { QuizBlock, QuizLayout, Theme } from '../../../../../core/types';
+import type { QuizBlock, QuizLayout } from '../../../../../core/types';
 
-export type QuizPresetId = 'card' | 'split' | 'dark-split';
+export type QuizPresetId = 'card' | 'split';
 
 export interface QuizPreset {
   id: QuizPresetId;
   label: string;
   layout: QuizLayout;
-  theme: Theme;
 }
 
 export const QUIZ_PRESETS: QuizPreset[] = [
-  { id: 'card', label: 'Карточка', layout: 'card', theme: 'auto' },
-  { id: 'split', label: 'Сплит с текстом', layout: 'split', theme: 'auto' },
-  { id: 'dark-split', label: 'Тёмный сплит', layout: 'split', theme: 'dark' },
+  { id: 'card', label: 'Карточка', layout: 'card' },
+  { id: 'split', label: 'Сплит с текстом', layout: 'split' },
 ];
 
 export function findQuizPreset(
-  block: Pick<QuizBlock, 'layout' | 'theme'>,
+  block: Pick<QuizBlock, 'layout'>,
 ): QuizPreset | undefined {
-  const theme = block.theme ?? 'auto';
-  return QUIZ_PRESETS.find((p) => p.layout === block.layout && p.theme === theme);
+  return QUIZ_PRESETS.find((p) => p.layout === block.layout);
 }
 
 export function getQuizPresetLabel(
-  block: Pick<QuizBlock, 'layout' | 'theme'>,
+  block: Pick<QuizBlock, 'layout'>,
 ): string {
   const preset = findQuizPreset(block);
   if (preset) return preset.label;
-  const theme = block.theme ?? 'auto';
-  const base = block.layout === 'split' ? 'Сплит с текстом' : 'Карточка';
-  if (theme === 'dark') return `${base} · тёмный`;
-  if (theme === 'light') return `${base} · светлый`;
-  return base;
+  return block.layout === 'split' ? 'Сплит с текстом' : 'Карточка';
 }
 
 export function buildQuizPresetPatch(
@@ -39,6 +32,5 @@ export function buildQuizPresetPatch(
 ): Partial<Omit<QuizBlock, 'id' | 'type'>> {
   return {
     layout: preset.layout,
-    theme: preset.theme,
   };
 }

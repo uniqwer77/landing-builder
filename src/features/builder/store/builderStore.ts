@@ -706,6 +706,7 @@ export const useBuilderStore = create<BuilderState>()(
                         next.type === 'certificate' ||
                         next.type === 'subscribe' ||
                         next.type === 'files' ||
+                        next.type === 'quiz' ||
                         next.type === 'calculator' ||
                         next.type === 'groups' ||
                         next.type === 'videoReviews' ||
