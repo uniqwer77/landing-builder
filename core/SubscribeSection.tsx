@@ -1,6 +1,11 @@
 import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { EyeOff } from 'lucide-react';
-import { buildSiteStyleVars, isValidHexColor, normalizeHexColor } from './siteStyle';
+import {
+  buildSiteStyleVars,
+  getContrastColor,
+  isValidHexColor,
+  normalizeHexColor,
+} from './siteStyle';
 import { validateSubscribeEmail } from './subscribeRuntime';
 import type {
   SiteStyle,
@@ -89,6 +94,7 @@ export function SubscribeSection({
     block.accentColor && isValidHexColor(block.accentColor)
       ? normalizeHexColor(block.accentColor)
       : '';
+  const customAccentFg = customAccent ? getContrastColor(customAccent) : '';
   const sectionStyle: CSSProperties | undefined =
     Object.keys(baseVars).length > 0 || customAccent
       ? ({
@@ -96,7 +102,7 @@ export function SubscribeSection({
           ...(customAccent
             ? {
                 '--sub-accent-override': customAccent,
-                '--sub-accent-fg-override': '#ffffff',
+                '--sub-accent-fg-override': customAccentFg,
               }
             : {}),
         } as CSSProperties)
@@ -197,7 +203,6 @@ export function SubscribeSection({
       data-block-id={block.id}
       data-block-type="subscribe"
       data-layout={block.layout}
-      data-band-tone={block.bandTone}
       data-theme={block.theme ?? 'auto'}
       data-spacing={block.spacing}
       data-width={block.contentWidth}

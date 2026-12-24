@@ -19,7 +19,6 @@ export const createSubscribe = (): SubscribeBlock => ({
   id: crypto.randomUUID(),
   type: 'subscribe',
   layout: 'band',
-  bandTone: 'accent',
   theme: 'dark',
   spacing: 'normal',
   contentWidth: 'normal',

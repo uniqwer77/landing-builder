@@ -1378,15 +1378,12 @@ export interface CertificateBlock {
 }
 
 export type SubscribeLayout = 'band' | 'card';
-export type SubscribeBandTone = 'accent' | 'dark';
 export type SubscribeContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
 export interface SubscribeBlock {
   id: string;
   type: 'subscribe';
   layout: SubscribeLayout;
-  /** Фон полосы в вариации «Полоса»: акцентный или тёмный. */
-  bandTone: SubscribeBandTone;
   theme: Theme;
   spacing: Spacing;
   contentWidth: SubscribeContentWidth;

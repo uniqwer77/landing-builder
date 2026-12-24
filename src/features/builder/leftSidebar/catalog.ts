@@ -56,7 +56,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'beforeAfter', title: 'До / после',      hint: 'Две колонки · строки · тёмный',     icon: Columns3,          category: 'Ещё блоки' },
   { type: 'bonuses',    title: 'Бонусы',           hint: 'Карточки · чек-лист с итогом · тёмный', icon: Gift,          category: 'Ещё блоки' },
   { type: 'certificate', title: 'Сертификат',      hint: 'Фото справа · слева · по центру',   icon: Award,             category: 'Ещё блоки' },
-  { type: 'subscribe',  title: 'Подписка',         hint: 'Полоса · тёмная · карточка',        icon: Mail,              category: 'Ещё блоки' },
+  { type: 'subscribe',  title: 'Подписка',         hint: 'Полоса · карточка',                icon: Mail,              category: 'Ещё блоки' },
   { type: 'marquee',    title: 'Бегущая строка',   hint: 'Акцент · тёмный · контур',          icon: AlignJustify,      category: 'Ещё блоки' },
   { type: 'files',      title: 'Файлы',            hint: 'Список · карточки · скачивание',    icon: Download,          category: 'Ещё блоки' },
   { type: 'table',      title: 'Таблица',          hint: 'Полосатая · с линиями · карточка',  icon: Table,             category: 'Ещё блоки' },

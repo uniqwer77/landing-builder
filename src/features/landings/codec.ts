@@ -380,7 +380,6 @@ import type {
   CertificateLayout,
   CertificatePoint,
   CertificateTextId,
-  SubscribeBandTone,
   SubscribeBlock,
   SubscribeContentWidth,
   SubscribeLayout,
@@ -3475,7 +3474,6 @@ function sanitizeCertificateBlock(candidate: Record<string, unknown>): Certifica
 }
 
 const VALID_SUBSCRIBE_LAYOUTS: readonly SubscribeLayout[] = ['band', 'card'];
-const VALID_SUBSCRIBE_BAND_TONES: readonly SubscribeBandTone[] = ['accent', 'dark'];
 const VALID_SUBSCRIBE_WIDTHS: readonly SubscribeContentWidth[] = [
   'narrow',
   'normal',
@@ -3507,9 +3505,6 @@ function sanitizeSubscribeBlock(candidate: Record<string, unknown>): SubscribeBl
     layout: VALID_SUBSCRIBE_LAYOUTS.includes(candidate.layout as SubscribeLayout)
       ? (candidate.layout as SubscribeLayout)
       : fallback.layout,
-    bandTone: VALID_SUBSCRIBE_BAND_TONES.includes(candidate.bandTone as SubscribeBandTone)
-      ? (candidate.bandTone as SubscribeBandTone)
-      : fallback.bandTone,
     theme: VALID_THEMES.includes(candidate.theme as Theme)
       ? (candidate.theme as Theme)
       : fallback.theme,
