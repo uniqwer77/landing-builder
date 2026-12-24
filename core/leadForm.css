@@ -16,9 +16,8 @@
   --lf-card-radius: calc(var(--site-radius, 14px) * 20 / 14);
   --lf-btn-radius: calc(var(--site-radius, 14px) * 12 / 14);
   --lf-input-radius: calc(var(--site-radius, 14px) * 11 / 14);
-}
 
-.lf-block[data-theme='dark'] {
+  /* По умолчанию (data-theme='auto'): следует глобальному стилю сайта */
   --lf-bg: var(--site-bg, #141418);
   --lf-fg: var(--site-page-fg, #ffffff);
   --lf-sub: var(--site-page-muted, #c8c6d2);
@@ -29,16 +28,29 @@
   );
   --lf-eyebrow-color: var(--site-page-accent-text, var(--site-accent-text-dark, #8d4dff));
   --lf-glow-color: var(--site-accent, #7c3aed);
+  --lf-card-shadow: 0 12px 36px rgba(20, 20, 32, 0.06);
+}
+
+/* Принудительная тёмная тема (независимо от глобального фона сайта) */
+.lf-block[data-theme='dark'] {
+  --lf-bg: #141418;
+  --lf-fg: #ffffff;
+  --lf-sub: #c8c6d2;
+  --lf-section-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --lf-section-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
+  --lf-eyebrow-color: var(--site-accent-text-dark, #8d4dff);
+  --lf-glow-color: var(--site-accent, #7c3aed);
   --lf-card-shadow: none;
 }
 
+/* Принудительная светлая тема (независимо от глобального фона сайта) */
 .lf-block[data-theme='light'] {
-  --lf-bg: var(--site-light-bg, var(--site-bg, #f5f4fa));
-  --lf-fg: var(--site-light-fg, #15141a);
-  --lf-sub: var(--site-light-muted, #5a586c);
-  --lf-section-accent: var(--site-accent-on-light, var(--site-accent, #7c3aed));
-  --lf-section-accent-fg: var(--site-accent-on-light-fg, var(--site-accent-contrast, #ffffff));
-  --lf-eyebrow-color: var(--site-accent-text-light, #6d28d9);
+  --lf-bg: #f5f4fa;
+  --lf-fg: #15141a;
+  --lf-sub: #5a586c;
+  --lf-section-accent: var(--site-accent, #7c3aed);
+  --lf-section-accent-fg: var(--site-accent-contrast, #ffffff);
+  --lf-eyebrow-color: var(--site-accent, #7c3aed);
   --lf-glow-color: var(--site-accent, #7c3aed);
   --lf-card-shadow: 0 12px 36px rgba(20, 20, 32, 0.04);
 }

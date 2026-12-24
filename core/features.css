@@ -1,0 +1,403 @@
+/* Стили блока «Преимущества». Общие для редактора и опубликованной страницы. */
+
+.ft-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--ft-bg);
+  color: var(--ft-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --ft-bg: var(--site-bg, #ffffff);
+  --ft-fg: var(--site-page-fg, #17171c);
+  --ft-muted: var(--site-page-muted, #5a5a66);
+  --ft-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --ft-card-bg: var(--site-page-ghost-bg, var(--ft-bg));
+  --ft-border: var(--site-page-ghost-border, #ececf1);
+  --ft-icon-bg: color-mix(in srgb, var(--ft-accent) 12%, transparent);
+  --ft-card-radius: var(--site-radius, 16px);
+  --ft-pad-top: 84px;
+  --ft-pad-bottom: 84px;
+  --ft-side-pad: 56px;
+  --ft-max: 888px;
+}
+
+/* Принудительная светлая тема (как у блока «Этапы обучения») */
+.ft-block[data-theme='light'] {
+  --ft-bg: #f6f6f9;
+  --ft-fg: #17171c;
+  --ft-muted: #5a5a66;
+  --ft-accent: var(--site-accent, #7c3aed);
+  --ft-card-bg: #ffffff;
+  --ft-border: #e6e6ec;
+  --ft-icon-bg: color-mix(in srgb, var(--ft-accent) 12%, transparent);
+}
+
+/* Принудительная тёмная тема */
+.ft-block[data-theme='dark'] {
+  --ft-bg: #14141a;
+  --ft-fg: #ffffff;
+  --ft-muted: #b9b9c6;
+  --ft-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --ft-card-bg: #1c1c24;
+  --ft-border: #2a2a34;
+  --ft-icon-bg: rgba(255, 255, 255, 0.08);
+}
+
+/* Вертикальные отступы */
+.ft-block[data-spacing='compact'] {
+  --ft-pad-top: 52px;
+  --ft-pad-bottom: 52px;
+}
+
+.ft-block[data-spacing='normal'] {
+  --ft-pad-top: 84px;
+  --ft-pad-bottom: 84px;
+}
+
+.ft-block[data-spacing='spacious'] {
+  --ft-pad-top: 118px;
+  --ft-pad-bottom: 118px;
+}
+
+/* Ширина контента */
+.ft-block[data-width='narrow'] {
+  --ft-max: 760px;
+  --ft-side-pad: 40px;
+}
+
+.ft-block[data-width='normal'] {
+  --ft-max: 888px;
+  --ft-side-pad: 56px;
+}
+
+.ft-block[data-width='wide'] {
+  --ft-max: 1068px;
+  --ft-side-pad: 32px;
+}
+
+.ft-block[data-width='full'] {
+  --ft-max: 100%;
+  --ft-side-pad: 24px;
+}
+
+.ft-wrap {
+  width: 100%;
+  padding: var(--ft-pad-top) var(--ft-side-pad) var(--ft-pad-bottom);
+}
+
+.ft-inner {
+  width: 100%;
+  max-width: var(--ft-max);
+  margin: 0 auto;
+}
+
+/* Шапка секции */
+.ft-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.ft-eyebrow {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.26px;
+  color: var(--ft-accent);
+  text-align: center;
+}
+
+.ft-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--ft-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.ft-subtitle {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ft-muted);
+  text-align: center;
+  word-break: break-word;
+}
+
+.ft-eyebrow p,
+.ft-title p,
+.ft-subtitle p,
+.ft-card-title p,
+.ft-card-desc p {
+  margin: 0;
+}
+
+.ft-head > [data-cv-el='title'] {
+  margin-top: 14px;
+}
+
+.ft-head > [data-cv-el='title']:first-child {
+  margin-top: 0;
+}
+
+.ft-head > [data-cv-el='subtitle'] {
+  margin-top: 14px;
+}
+
+/* Слоты элементов */
+.ft-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ft-item-box {
+  max-width: 100%;
+}
+
+.ft-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.ft-item-slot[data-resized='true'] .ft-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* =========================================================
+   Базовая раскладка: Карточки · 4 (cards4)
+   ========================================================= */
+.ft-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.ft-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 28px 24px;
+  background: var(--ft-card-bg);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-card-radius, 16px);
+}
+
+.ft-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: var(--ft-icon-bg);
+  color: var(--ft-accent);
+}
+
+.ft-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.ft-card-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--ft-fg);
+  word-break: break-word;
+}
+
+.ft-card-desc {
+  margin-top: 9px;
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ft-muted);
+  word-break: break-word;
+}
+
+/* =========================================================
+   Вариант 2: Карточки · 3 (cards3)
+   ========================================================= */
+.ft-block[data-layout='cards3'] .ft-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* =========================================================
+   Вариант 3: Без рамок (plain)
+   ========================================================= */
+.ft-block[data-layout='plain'] .ft-card {
+  padding: 8px 4px;
+  background: transparent;
+  border: 0;
+}
+
+/* =========================================================
+   Вариант 4: Нумерованные (numbered)
+   ========================================================= */
+.ft-block[data-layout='numbered'] .ft-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ft-block[data-layout='numbered'] .ft-card {
+  padding: 24px 0 0;
+  background: transparent;
+  border: 0;
+  border-top: 2px solid var(--ft-fg);
+  border-radius: 0;
+}
+
+.ft-num {
+  margin-bottom: 16px;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--ft-accent);
+}
+
+/* =========================================================
+   Вариант 5: Строки (rows)
+   ========================================================= */
+.ft-block[data-layout='rows'] .ft-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+  row-gap: 28px;
+}
+
+.ft-block[data-layout='rows'] .ft-card {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.ft-block[data-layout='rows'] .ft-icon {
+  margin-bottom: 0;
+}
+
+.ft-block[data-layout='rows'] .ft-body {
+  flex: 1;
+}
+
+/* Скрытый блок */
+.ft-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.ft-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 26, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 860px)
+   ========================================================= */
+@container (max-width: 860px) {
+  .ft-title {
+    font-size: 36px;
+  }
+
+  .ft-subtitle {
+    font-size: 17px;
+  }
+
+  .ft-grid,
+  .ft-block[data-layout='cards3'] .ft-grid,
+  .ft-block[data-layout='numbered'] .ft-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ft-block[data-layout='rows'] .ft-grid {
+    column-gap: 28px;
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .ft-block[data-spacing='compact'] {
+    --ft-pad-top: 36px;
+    --ft-pad-bottom: 36px;
+  }
+
+  .ft-block[data-spacing='normal'] {
+    --ft-pad-top: 52px;
+    --ft-pad-bottom: 52px;
+  }
+
+  .ft-block[data-spacing='spacious'] {
+    --ft-pad-top: 72px;
+    --ft-pad-bottom: 72px;
+  }
+
+  .ft-wrap {
+    padding: var(--ft-pad-top) 22px var(--ft-pad-bottom);
+  }
+
+  .ft-inner,
+  .ft-head {
+    max-width: 100%;
+  }
+
+  .ft-title {
+    font-size: 30px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .ft-subtitle {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .ft-grid,
+  .ft-block[data-layout='cards3'] .ft-grid,
+  .ft-block[data-layout='numbered'] .ft-grid,
+  .ft-block[data-layout='rows'] .ft-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .ft-block[data-layout='rows'] .ft-grid {
+    row-gap: 28px;
+  }
+}

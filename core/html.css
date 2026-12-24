@@ -1,0 +1,209 @@
+/* ============================================================
+   Блок «HTML-код» (html) — в контейнере / на всю ширину
+   ============================================================ */
+
+.ht-block {
+  --ht-bg: var(--site-bg, #ffffff);
+  --ht-fg: var(--site-page-fg, #17171c);
+  --ht-muted: var(--site-page-muted, #8e8e99);
+  --ht-empty-border: color-mix(in srgb, var(--ht-fg) 20%, transparent);
+  --ht-empty-fg: var(--site-page-muted, #8e8e99);
+
+  --ht-pad-y: 84px;
+  --ht-pad-x: 56px;
+  --ht-max-w: 1000px;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  background: var(--ht-bg);
+  color: var(--ht-fg);
+  font-family: var(--site-font-body, 'Onest', system-ui, sans-serif);
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.ht-block *,
+.ht-block *::before,
+.ht-block *::after {
+  box-sizing: border-box;
+}
+
+/* Принудительная светлая тема */
+.ht-block[data-theme='light'] {
+  --ht-bg: #f6f6f9;
+  --ht-fg: #17171c;
+  --ht-muted: #5a5a66;
+  --ht-empty-border: #d0d0da;
+  --ht-empty-fg: #8e8e99;
+}
+
+/* Принудительная тёмная тема */
+.ht-block[data-theme='dark'] {
+  --ht-bg: #14141a;
+  --ht-fg: #ffffff;
+  --ht-muted: #b9b9c6;
+  --ht-empty-border: #343442;
+  --ht-empty-fg: #9898a8;
+}
+
+/* Вертикальные отступы */
+.ht-block[data-spacing='compact'] {
+  --ht-pad-y: 52px;
+}
+
+.ht-block[data-spacing='normal'] {
+  --ht-pad-y: 84px;
+}
+
+.ht-block[data-spacing='spacious'] {
+  --ht-pad-y: 116px;
+}
+
+/* Ширина контента */
+.ht-block[data-width='narrow'] {
+  --ht-max-w: 760px;
+}
+
+.ht-block[data-width='normal'] {
+  --ht-max-w: 1000px;
+}
+
+.ht-block[data-width='wide'] {
+  --ht-max-w: 1180px;
+}
+
+.ht-block[data-width='full'] {
+  --ht-max-w: 100%;
+  --ht-pad-x: 0px;
+}
+
+/* Скрытый блок в редакторе */
+.ht-block[data-hidden='true'] {
+  opacity: 0.45;
+  filter: grayscale(0.4);
+}
+
+.ht-hidden-badge {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(17, 17, 22, 0.85);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Контейнер (вариация «В контейнере») */
+.ht-wrap {
+  width: 100%;
+  max-width: var(--ht-max-w);
+  margin: 0 auto;
+  padding: var(--ht-pad-y) var(--ht-pad-x);
+}
+
+/* Вариация «На всю ширину» */
+.ht-block[data-full-width='true'] .ht-wrap {
+  max-width: none;
+  padding: 0;
+}
+
+/* Заглушка при пустом коде */
+.ht-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 102px;
+  padding: 40px 24px;
+  border: 1px dashed var(--ht-empty-border);
+  border-radius: 12px;
+  text-align: center;
+  font-family: var(--site-font-body, 'Onest', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--ht-empty-fg);
+}
+
+/* Изолированный контейнер для пользовательского HTML-кода */
+.ht-iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+/* Планшет */
+[data-device='tablet'] .ht-block {
+  --ht-pad-x: 32px;
+}
+
+[data-device='tablet'] .ht-block[data-width='full'] {
+  --ht-pad-x: 0px;
+}
+
+@media (max-width: 960px) {
+  .ht-block {
+    --ht-pad-x: 32px;
+  }
+
+  .ht-block[data-width='full'] {
+    --ht-pad-x: 0px;
+  }
+}
+
+/* Мобильный */
+[data-device='mobile'] .ht-block {
+  --ht-pad-y: 52px;
+  --ht-pad-x: 22px;
+}
+
+[data-device='mobile'] .ht-block[data-spacing='compact'] {
+  --ht-pad-y: 32px;
+}
+
+[data-device='mobile'] .ht-block[data-spacing='spacious'] {
+  --ht-pad-y: 76px;
+}
+
+[data-device='mobile'] .ht-block[data-width='full'] {
+  --ht-pad-x: 0px;
+}
+
+[data-device='mobile'] .ht-empty {
+  min-height: 123px;
+  padding: 40px 24px;
+}
+
+@media (max-width: 640px) {
+  .ht-block {
+    --ht-pad-y: 52px;
+    --ht-pad-x: 22px;
+  }
+
+  .ht-block[data-spacing='compact'] {
+    --ht-pad-y: 32px;
+  }
+
+  .ht-block[data-spacing='spacious'] {
+    --ht-pad-y: 76px;
+  }
+
+  .ht-block[data-width='full'] {
+    --ht-pad-x: 0px;
+  }
+
+  .ht-empty {
+    min-height: 123px;
+    padding: 40px 24px;
+  }
+}

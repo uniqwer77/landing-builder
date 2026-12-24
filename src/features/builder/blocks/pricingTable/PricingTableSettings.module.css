@@ -1,0 +1,671 @@
+.panel {
+  overflow-y: auto;
+  background: #fff;
+  border-left: 1px solid #dcdae6;
+  width: 320px;
+}
+
+.bgSection {
+  padding: 16px 20px;
+  border-top: 1px solid #ecebf3;
+}
+
+.header {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 18px 16px 16px 20px;
+}
+
+.headerMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.header h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #15141a;
+}
+
+.header p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8a88a0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #efeaff;
+  color: #5b3fd1;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.headerActionBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #4f4d63;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.headerActionBtn:hover {
+  background: #f1eff8;
+  color: #15141a;
+}
+
+.headerActionBtn[data-active='true'] {
+  color: #5b3fd1;
+  background: #f1eeff;
+}
+
+.headerDangerBtn:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Вариации блока */
+.presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.presets button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  text-align: left;
+  border: 1px solid #dcdae6;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #3a3850;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.presets button:hover {
+  border-color: #c2bddb;
+}
+
+.presets b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  background: #efeef6;
+  font-size: 11px;
+  color: #6b6980;
+}
+
+.presets .presetOn {
+  border-color: #5b3fd1;
+  background: #f1eeff;
+  color: #3b27a8;
+}
+
+.presets .presetOn b {
+  background: #5b3fd1;
+  color: #fff;
+}
+
+/* Поля секции */
+.multilineRich :global(.ProseMirror) {
+  min-height: 44px;
+}
+
+/* Вкладки «Тарифы / Строки» */
+.tabsBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 20px;
+  border-top: 1px solid #ecebf3;
+  border-bottom: 1px solid #ecebf3;
+}
+
+.tabBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 10px;
+  border: 0;
+  background: transparent;
+  color: #6b6980;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.tabBtn:hover {
+  color: #15141a;
+}
+
+.tabBtnActive {
+  color: #15141a;
+}
+
+.tabBtnActive::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #15141a;
+  border-radius: 2px 2px 0 0;
+}
+
+.tabBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #efeef6;
+  color: #6b6980;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tabBtnActive .tabBadge {
+  background: #ede9fe;
+  color: #5b3fd1;
+}
+
+.tabContent {
+  padding: 16px 20px;
+}
+
+.subSectionTitle {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a88a0;
+}
+
+/* Аккордеон тарифов */
+.planStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.planCard {
+  border: 1px solid #e6e5ef;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.planHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.planHeader:hover {
+  background: #fafafe;
+}
+
+.planIndex {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8a88a0;
+  min-width: 14px;
+}
+
+.planTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #15141a;
+}
+
+.planTools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.tinyBtn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b6980;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.tinyBtn:hover:not(:disabled) {
+  background: #eceaf6;
+  color: #15141a;
+}
+
+.tinyBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tinyDangerBtn:hover:not(:disabled) {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.planBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid #ecebf3;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b6980;
+}
+
+.textInput {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #e2e0ec;
+  border-radius: 9px;
+  background: #fff;
+  color: #15141a;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.textInput:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.14);
+}
+
+.featuredRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.featuredLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: #15141a;
+}
+
+.darkSwitch {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: #dedce8;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.darkSwitch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease;
+}
+
+.darkSwitchOn {
+  background: #15141a;
+}
+
+.darkSwitchOn i {
+  transform: translateX(16px);
+}
+
+/* Вкладка «Строки» */
+.rowsHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #7c7a92;
+}
+
+.rowsHintIcon {
+  flex: none;
+  margin-top: 2px;
+  color: #5b5bd6;
+}
+
+.rowStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rowCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e6e5ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.rowTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rowLabelInput {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e2e0ec;
+  border-radius: 9px;
+  background: #fff;
+  color: #15141a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.rowLabelInput:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.14);
+}
+
+.rowValuesGrid {
+  display: grid;
+  gap: 6px;
+}
+
+.rowValInput {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 6px;
+  border: 1px solid #e2e0ec;
+  border-radius: 9px;
+  background: #fff;
+  color: #15141a;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.35;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.rowValInput:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.14);
+}
+
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1.5px dashed #d4d2e0;
+  border-radius: 11px;
+  background: #fff;
+  color: #15141a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.addBtn:hover {
+  background: #f5f3ff;
+  border-color: #7c3aed;
+  color: #5b3fd1;
+}
+
+/* Акцент таблицы */
+.accentSection {
+  padding: 16px 20px;
+  border-top: 1px solid #ecebf3;
+}
+
+.accentLabel {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3a3850;
+}
+
+.colorInputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.colorPreviewWrap {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e2e0ec;
+  border-radius: 9px;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e5e5ef 25%, transparent 25%),
+    linear-gradient(-45deg, #e5e5ef 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e5e5ef 75%),
+    linear-gradient(-45deg, transparent 75%, #e5e5ef 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+
+.colorPreviewFill {
+  position: absolute;
+  inset: 0;
+}
+
+.nativeColorInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.colorHexInput {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid #e2e0ec;
+  border-radius: 9px;
+  background: #fff;
+  color: #15141a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.4;
+  outline: none;
+}
+
+.colorHexInput:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.14);
+}
+
+.clearColorBtn {
+  flex: none;
+  padding: 7px 11px;
+  border: 1px solid #e2e0ec;
+  border-radius: 9px;
+  background: #fff;
+  color: #4f4d63;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.clearColorBtn:hover {
+  background: #f5f4fa;
+  border-color: #c8c5da;
+  color: #15141a;
+}
+
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.swatchBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  border: 1.5px solid #e4e3ee;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+
+.swatchBtn:hover {
+  border-color: #b7b4c9;
+  transform: translateY(-1px);
+}
+
+.swatchBtn[data-active='true'] {
+  border: 2px solid #15141a;
+}
+
+.swatchFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+}
+
+/* Размер и отступы */
+.compactSegmented button {
+  padding: 8px 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sizeHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8a88a0;
+}
+
+.sizeHintIcon {
+  flex: none;
+  margin-top: 2px;
+  color: #5b5bd6;
+}
+
+.reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #f3f2f9;
+  font-size: 12px;
+  font-weight: 700;
+  color: #55536a;
+  cursor: pointer;
+}
+
+.reset:hover {
+  background: #eae8f4;
+}

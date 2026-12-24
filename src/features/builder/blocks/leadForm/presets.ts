@@ -1,44 +1,25 @@
-import type { LeadFormBlock, LeadFormLayout, LeadFormTheme } from '../../../../../core/types';
+import type { LeadFormBlock, LeadFormLayout } from '../../../../../core/types';
 
 export interface LeadFormPreset {
   id: string;
   label: string;
   layout: LeadFormLayout;
-  theme: LeadFormTheme;
   showPerks: boolean;
   defaultEyebrow: string;
 }
 
 export const LEAD_FORM_PRESETS: LeadFormPreset[] = [
   {
-    id: 'split-dark',
-    label: 'Сплит · тёмный',
+    id: 'split',
+    label: 'Сплит',
     layout: 'split',
-    theme: 'dark',
     showPerks: true,
     defaultEyebrow: '<p>Бесплатная консультация</p>',
   },
   {
-    id: 'split-light',
-    label: 'Сплит · светлый',
-    layout: 'split',
-    theme: 'light',
-    showPerks: true,
-    defaultEyebrow: '<p>Бесплатная консультация</p>',
-  },
-  {
-    id: 'card-accent',
-    label: 'Карточка · акцент',
+    id: 'card',
+    label: 'Карточка',
     layout: 'card',
-    theme: 'accent',
-    showPerks: false,
-    defaultEyebrow: '<p>Заявка на курс</p>',
-  },
-  {
-    id: 'card-light',
-    label: 'Карточка · светлая',
-    layout: 'card',
-    theme: 'light',
     showPerks: false,
     defaultEyebrow: '<p>Заявка на курс</p>',
   },
@@ -47,10 +28,13 @@ export const LEAD_FORM_PRESETS: LeadFormPreset[] = [
 const DEFAULT_EYEBROWS = new Set(LEAD_FORM_PRESETS.map((p) => p.defaultEyebrow));
 
 export const findLeadFormPreset = (
-  b: Pick<LeadFormBlock, 'layout' | 'theme'>,
+  b: Pick<LeadFormBlock, 'layout'>,
 ): LeadFormPreset =>
-  LEAD_FORM_PRESETS.find((p) => p.layout === b.layout && p.theme === b.theme) ??
-  LEAD_FORM_PRESETS[0];
+  LEAD_FORM_PRESETS.find((p) => p.layout === b.layout) ?? LEAD_FORM_PRESETS[0];
+
+export function getLeadFormPresetLabel(b: Pick<LeadFormBlock, 'layout'>): string {
+  return findLeadFormPreset(b).label;
+}
 
 export function buildLeadFormPresetPatch(
   block: LeadFormBlock,
@@ -59,7 +43,6 @@ export function buildLeadFormPresetPatch(
   const shouldSyncEyebrow = DEFAULT_EYEBROWS.has(block.content.eyebrow.trim());
   return {
     layout: preset.layout,
-    theme: preset.theme,
     showPerks: preset.showPerks,
     ...(shouldSyncEyebrow
       ? {

@@ -1,0 +1,415 @@
+/* Стили блока «До / после». Общие для редактора и опубликованной страницы. */
+
+.ba-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--ba-bg);
+  color: var(--ba-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --ba-bg: var(--site-bg, #ffffff);
+  --ba-fg: var(--site-page-fg, #17171c);
+  --ba-muted: var(--site-page-muted, #5a5a66);
+  --ba-accent: var(--ba-accent-override, var(--site-page-accent, var(--site-accent, #7c3aed)));
+  --ba-bad: #c93a3a;
+  --ba-card-bg: var(--site-bg, #ffffff);
+  --ba-border: var(--site-page-ghost-border, #ececf1);
+  --ba-good-bg: color-mix(in srgb, var(--ba-accent) 4%, var(--ba-card-bg));
+  --ba-good-border: var(--ba-accent);
+  --ba-radius: var(--site-radius, 14px);
+  --ba-pad-top: 98px;
+  --ba-pad-bottom: 84px;
+  --ba-side-pad: 56px;
+  --ba-max: 888px;
+}
+
+/* Принудительная светлая тема */
+.ba-block[data-theme='light'] {
+  --ba-bg: #f6f6f9;
+  --ba-fg: #17171c;
+  --ba-muted: #5a5a66;
+  --ba-accent: var(--ba-accent-override, var(--site-accent, #7c3aed));
+  --ba-bad: #c93a3a;
+  --ba-card-bg: #ffffff;
+  --ba-border: #e6e6ec;
+  --ba-good-bg: color-mix(in srgb, var(--ba-accent) 4%, #ffffff);
+  --ba-good-border: var(--ba-accent);
+}
+
+/* Принудительная тёмная тема */
+.ba-block[data-theme='dark'] {
+  --ba-bg: #14141a;
+  --ba-fg: #ffffff;
+  --ba-muted: #b9b9c6;
+  --ba-accent: var(
+    --ba-accent-override,
+    var(--site-accent-on-dark, var(--site-accent, #7c3aed))
+  );
+  --ba-bad: #c93a3a;
+  --ba-card-bg: #1c1c24;
+  --ba-border: #2a2a34;
+  --ba-good-bg: #1f1f2a;
+  --ba-good-border: #2a2a34;
+}
+
+/* Вертикальные отступы */
+.ba-block[data-spacing='compact'] {
+  --ba-pad-top: 56px;
+  --ba-pad-bottom: 56px;
+}
+
+.ba-block[data-spacing='normal'] {
+  --ba-pad-top: 98px;
+  --ba-pad-bottom: 84px;
+}
+
+.ba-block[data-spacing='spacious'] {
+  --ba-pad-top: 126px;
+  --ba-pad-bottom: 116px;
+}
+
+/* Ширина контента */
+.ba-block[data-width='narrow'] {
+  --ba-max: 720px;
+  --ba-side-pad: 40px;
+}
+
+.ba-block[data-width='normal'] {
+  --ba-max: 888px;
+  --ba-side-pad: 56px;
+}
+
+.ba-block[data-width='wide'] {
+  --ba-max: 1068px;
+  --ba-side-pad: 32px;
+}
+
+.ba-block[data-width='full'] {
+  --ba-max: 100%;
+  --ba-side-pad: 24px;
+}
+
+.ba-wrap {
+  width: 100%;
+  padding: var(--ba-pad-top) var(--ba-side-pad) var(--ba-pad-bottom);
+}
+
+.ba-inner {
+  width: 100%;
+  max-width: var(--ba-max);
+  margin: 0 auto;
+}
+
+/* Заголовок секции */
+.ba-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 680px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.ba-head > [data-cv-el='subtitle'] {
+  margin-top: 14px;
+}
+
+.ba-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 45px;
+  letter-spacing: -0.84px;
+  color: var(--ba-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.ba-subtitle {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 27px;
+  color: var(--ba-muted);
+  text-align: center;
+  word-break: break-word;
+}
+
+.ba-title p,
+.ba-subtitle p,
+.ba-card-title p,
+.ba-list-text p,
+.ba-rows-heading p,
+.ba-row-text p {
+  margin: 0;
+}
+
+/* Слоты элементов */
+.ba-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ba-item-box {
+  max-width: 100%;
+}
+
+.ba-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.ba-item-slot[data-resized='true'] .ba-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Иконки */
+.ba-icon-bad {
+  color: var(--ba-bad);
+}
+
+.ba-icon-good {
+  color: var(--ba-accent);
+}
+
+/* =========================================================
+   Вариант 1: Две колонки (columns)
+   ========================================================= */
+.ba-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.ba-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 34px 32px;
+  border-radius: var(--ba-radius, 14px);
+  border: 1px solid var(--ba-border);
+  background: var(--ba-card-bg);
+}
+
+.ba-card-good {
+  background: var(--ba-good-bg);
+  border-color: var(--ba-good-border);
+}
+
+.ba-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  min-width: 0;
+}
+
+.ba-card-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.ba-card-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 23px;
+  letter-spacing: -0.44px;
+  color: var(--ba-fg);
+  word-break: break-word;
+  min-width: 0;
+}
+
+.ba-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ba-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ba-list-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 24px;
+}
+
+.ba-list-text {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--ba-fg);
+  word-break: break-word;
+  min-width: 0;
+  flex: 1;
+}
+
+/* =========================================================
+   Вариант 2: Строки (rows)
+   ========================================================= */
+.ba-rows {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.ba-rows-head {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  padding-bottom: 8px;
+}
+
+.ba-rows-col-title {
+  min-width: 0;
+}
+
+.ba-rows-heading {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 21px;
+  letter-spacing: -0.4px;
+  color: var(--ba-fg);
+  word-break: break-word;
+}
+
+.ba-rows-heading-good {
+  color: var(--ba-accent);
+}
+
+.ba-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  align-items: start;
+  padding: 16px 0;
+  border-top: 1px solid var(--ba-border);
+}
+
+.ba-row-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ba-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 20px;
+}
+
+.ba-row-text {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--ba-fg);
+  word-break: break-word;
+  min-width: 0;
+  flex: 1;
+}
+
+/* Скрытый блок */
+.ba-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.ba-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 26, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 820px)
+   ========================================================= */
+@container (max-width: 820px) {
+  .ba-title {
+    font-size: 34px;
+    line-height: 37px;
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .ba-block[data-spacing='compact'] {
+    --ba-pad-top: 40px;
+    --ba-pad-bottom: 40px;
+  }
+
+  .ba-block[data-spacing='normal'] {
+    --ba-pad-top: 66px;
+    --ba-pad-bottom: 52px;
+  }
+
+  .ba-block[data-spacing='spacious'] {
+    --ba-pad-top: 84px;
+    --ba-pad-bottom: 72px;
+  }
+
+  .ba-wrap {
+    padding: var(--ba-pad-top) 22px var(--ba-pad-bottom);
+  }
+
+  .ba-inner {
+    max-width: 100%;
+  }
+
+  .ba-head {
+    margin-bottom: 44px;
+  }
+
+  .ba-title {
+    font-size: 30px;
+    line-height: 32px;
+    letter-spacing: -0.6px;
+  }
+
+  .ba-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

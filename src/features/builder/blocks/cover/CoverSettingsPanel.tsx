@@ -49,12 +49,27 @@ export function CoverSettingsPanel() {
             <button
               key={p.id}
               className={p.id === active.id ? styles.presetOn : undefined}
-              onClick={() => updateBlock(block.id, { layout: p.layout, theme: p.theme })}
+              onClick={() => updateBlock(block.id, { layout: p.layout })}
             >
               <b>{i + 1}</b> {p.label}
             </button>
           ))}
         </div>
+      </Section>
+
+      <Section title="Внешний вид">
+        <Field label="Тема">
+          <Segmented<Theme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлая' },
+              { value: 'dark', label: 'Тёмная' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+        <Switch label="Изображение справа" checked={block.showImage} onChange={(showImage) => updateBlock(block.id, { showImage })} />
       </Section>
 
       <Section title="Содержание">
@@ -66,17 +81,6 @@ export function CoverSettingsPanel() {
       <Section title="Кнопки">
         <Field label="Основная кнопка">{field('primaryButton')}</Field>
         <Field label="Вторая кнопка">{field('secondaryButton')}</Field>
-      </Section>
-
-      <Section title="Внешний вид">
-        <Field label="Тема">
-          <Segmented<Theme>
-            value={block.theme}
-            options={[{ value: 'dark', label: 'Тёмная' }, { value: 'light', label: 'Светлая' }]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
-        </Field>
-        <Switch label="Изображение справа" checked={block.showImage} onChange={(showImage) => updateBlock(block.id, { showImage })} />
       </Section>
 
       <Section title="Размер и отступы">

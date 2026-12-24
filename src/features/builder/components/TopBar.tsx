@@ -12,6 +12,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { ExportCodeModal, useLandingsStore } from '../../landings';
+import type { LandingKind } from '../../landings/types';
 import {
   DEVICE_WIDTHS,
   MAX_ZOOM,
@@ -27,11 +28,29 @@ const DEVICE_OPTIONS: { mode: DeviceMode; label: string; Icon: typeof Monitor }[
   { mode: 'mobile', label: 'Мобильный', Icon: Smartphone },
 ];
 
+function TopBarExportModal({
+  kind,
+  title,
+  onClose,
+}: {
+  kind: LandingKind;
+  title: string;
+  onClose: () => void;
+}) {
+  const blocks = useBuilderStore((s) => s.blocks);
+  const siteStyle = useBuilderStore((s) => s.siteStyle);
+
+  return (
+    <ExportCodeModal
+      landing={{ kind, title, blocks, siteStyle }}
+      onClose={onClose}
+    />
+  );
+}
+
 export function TopBar() {
   const canUndo = useBuilderStore((s) => s.past.length > 0);
   const canRedo = useBuilderStore((s) => s.future.length > 0);
-  const blocks = useBuilderStore((s) => s.blocks);
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const siteStyleOpen = useBuilderStore((s) => s.siteStyleOpen);
   const device = useBuilderStore((s) => s.device);
   const zoom = useBuilderStore((s) => s.zoom);
@@ -230,13 +249,9 @@ export function TopBar() {
       </header>
 
       {isExportOpen && activeLanding && (
-        <ExportCodeModal
-          landing={{
-            kind: activeLanding.kind,
-            title: activeLanding.title,
-            blocks,
-            siteStyle,
-          }}
+        <TopBarExportModal
+          kind={activeLanding.kind}
+          title={activeLanding.title}
           onClose={() => setIsExportOpen(false)}
         />
       )}

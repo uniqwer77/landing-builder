@@ -10,20 +10,29 @@
   color: var(--pr-fg);
   font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
 
-  --pr-accent: var(--site-accent, #7c3aed);
-  --pr-accent-fg: var(--site-accent-contrast, #ffffff);
+  --pr-bg: var(--site-bg, #ffffff);
+  --pr-fg: var(--site-page-fg, #17171c);
+  --pr-sub: var(--site-page-muted, #5a5a66);
+  --pr-muted: var(--site-page-muted, #9090a0);
+  --pr-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --pr-accent-fg: var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff));
+  --pr-eyebrow-color: var(--site-page-accent-text, var(--pr-accent));
   --pr-card-radius: calc(var(--site-radius, 14px) * 22 / 14);
   --pr-btn-radius: var(--site-radius, 14px);
 }
 
+/* Принудительная светлая тема (как у блока «Этапы обучения») */
 .pr-block[data-theme='light'] {
-  --pr-bg: var(--site-light-bg, #ffffff);
-  --pr-fg: var(--site-light-fg, #17171c);
-  --pr-sub: var(--site-light-muted, #5a5a66);
-  --pr-muted: #9090a0;
+  --pr-bg: #f6f6f9;
+  --pr-fg: #17171c;
+  --pr-sub: #5a5a66;
+  --pr-muted: #5a5a66;
+  --pr-accent: var(--site-accent, #7c3aed);
+  --pr-accent-fg: var(--site-accent-contrast, #ffffff);
   --pr-eyebrow-color: var(--pr-accent);
 }
 
+/* Принудительная тёмная тема */
 .pr-block[data-theme='dark'] {
   --pr-bg: #14141a;
   --pr-fg: #ffffff;

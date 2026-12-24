@@ -1,0 +1,377 @@
+/* Стили блока «Заголовок + текст». Общие для редактора и опубликованной страницы. */
+
+.hd-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--hd-bg);
+  color: var(--hd-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --hd-bg: var(--site-bg, #ffffff);
+  --hd-fg: var(--site-page-fg, #17171c);
+  --hd-muted: var(--site-page-muted, #5a5a66);
+  --hd-accent: var(--site-page-accent-text, var(--site-accent, #7c3aed));
+  --hd-pad-top: 84px;
+  --hd-pad-bottom: 84px;
+  --hd-side-pad: 56px;
+  --hd-max: 888px;
+}
+
+/* Принудительная тёмная тема */
+.hd-block[data-theme='dark'] {
+  --hd-bg: #141418;
+  --hd-fg: #ffffff;
+  --hd-muted: #c8c6d2;
+  --hd-accent: var(--site-accent-text-dark, #8d4dff);
+}
+
+/* Принудительная светлая тема */
+.hd-block[data-theme='light'] {
+  --hd-bg: #f5f4fa;
+  --hd-fg: #15141a;
+  --hd-muted: #5a586c;
+  --hd-accent: var(--site-accent, #6d28d9);
+}
+
+/* Вертикальные отступы */
+.hd-block[data-spacing='compact'] {
+  --hd-pad-top: 52px;
+  --hd-pad-bottom: 52px;
+}
+
+.hd-block[data-spacing='normal'] {
+  --hd-pad-top: 84px;
+  --hd-pad-bottom: 84px;
+}
+
+.hd-block[data-spacing='spacious'] {
+  --hd-pad-top: 118px;
+  --hd-pad-bottom: 118px;
+}
+
+/* Ширина контента */
+.hd-block[data-width='narrow'] {
+  --hd-max: 760px;
+  --hd-side-pad: 40px;
+}
+
+.hd-block[data-width='normal'] {
+  --hd-max: 888px;
+  --hd-side-pad: 56px;
+}
+
+.hd-block[data-width='wide'] {
+  --hd-max: 1068px;
+  --hd-side-pad: 32px;
+}
+
+.hd-block[data-width='full'] {
+  --hd-max: 100%;
+  --hd-side-pad: 24px;
+}
+
+.hd-wrap {
+  width: 100%;
+  padding: var(--hd-pad-top) var(--hd-side-pad) var(--hd-pad-bottom);
+}
+
+.hd-inner {
+  width: 100%;
+  max-width: var(--hd-max);
+  margin: 0 auto;
+}
+
+/* Базовая раскладка: По центру (center) */
+.hd-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.hd-eyebrow {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 19.5px;
+  letter-spacing: 0.26px;
+  color: var(--hd-accent);
+  text-align: center;
+  word-break: break-word;
+}
+
+.hd-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--hd-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.hd-subtitle {
+  max-width: 680px;
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--hd-muted);
+  text-align: center;
+  word-break: break-word;
+}
+
+.hd-eyebrow p,
+.hd-title p,
+.hd-subtitle p {
+  margin: 0;
+}
+
+.hd-content > [data-cv-el='title'] {
+  margin-top: 12px;
+}
+
+.hd-content > [data-cv-el='title']:first-child {
+  margin-top: 0;
+}
+
+.hd-content > [data-cv-el='subtitle'] {
+  margin-top: 18px;
+}
+
+.hd-content > [data-cv-el='subtitle']:first-child {
+  margin-top: 0;
+}
+
+/* Слоты элементов */
+.hd-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.hd-item-box {
+  max-width: 100%;
+}
+
+.hd-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.hd-item-slot[data-resized='true'] .hd-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* =========================================================
+   Вариант 2: Слева (left)
+   ========================================================= */
+.hd-block[data-layout='left'] .hd-content {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.hd-block[data-layout='left'] .hd-item-slot {
+  justify-content: flex-start;
+}
+
+.hd-block[data-layout='left'] .hd-eyebrow,
+.hd-block[data-layout='left'] .hd-title,
+.hd-block[data-layout='left'] .hd-subtitle {
+  text-align: left;
+}
+
+/* =========================================================
+   Вариант 3: Заголовок сбоку (split)
+   ========================================================= */
+.hd-block[data-layout='split'] .hd-content {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 48px;
+  align-items: center;
+  text-align: left;
+}
+
+.hd-block[data-layout='split'] .hd-item-slot {
+  justify-content: flex-start;
+}
+
+.hd-block[data-layout='split'] .hd-eyebrow,
+.hd-block[data-layout='split'] .hd-title,
+.hd-block[data-layout='split'] .hd-subtitle {
+  text-align: left;
+}
+
+.hd-block[data-layout='split'] .hd-subtitle {
+  max-width: none;
+}
+
+.hd-block[data-layout='split'] .hd-content > [data-cv-el='subtitle'] {
+  margin-top: 0;
+}
+
+/* =========================================================
+   Вариант 4: Крупный (big)
+   ========================================================= */
+.hd-block[data-layout='big'] .hd-content {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.hd-block[data-layout='big'] .hd-item-slot {
+  justify-content: flex-start;
+}
+
+.hd-block[data-layout='big'] .hd-eyebrow,
+.hd-block[data-layout='big'] .hd-title,
+.hd-block[data-layout='big'] .hd-subtitle {
+  text-align: left;
+}
+
+.hd-block[data-layout='big'] .hd-title {
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.hd-block[data-layout='big'] .hd-subtitle {
+  max-width: 640px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+/* Явное выравнивание (Слева / По центру) */
+.hd-block[data-align='left'] .hd-content {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.hd-block[data-align='left'] .hd-item-slot {
+  justify-content: flex-start;
+}
+
+.hd-block[data-align='left'] .hd-eyebrow,
+.hd-block[data-align='left'] .hd-title,
+.hd-block[data-align='left'] .hd-subtitle {
+  text-align: left;
+}
+
+.hd-block[data-align='center'] .hd-content {
+  align-items: center;
+  text-align: center;
+}
+
+.hd-block[data-align='center'] .hd-item-slot {
+  justify-content: center;
+}
+
+.hd-block[data-align='center'] .hd-eyebrow,
+.hd-block[data-align='center'] .hd-title,
+.hd-block[data-align='center'] .hd-subtitle {
+  text-align: center;
+}
+
+/* Скрытый блок */
+.hd-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.hd-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 26, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 860px)
+   ========================================================= */
+@container (max-width: 860px) {
+  .hd-title {
+    font-size: 34px;
+  }
+
+  .hd-block[data-layout='split'] .hd-content {
+    gap: 32px;
+  }
+
+  .hd-block[data-layout='big'] .hd-title {
+    font-size: 48px;
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .hd-block[data-spacing='compact'] {
+    --hd-pad-top: 36px;
+    --hd-pad-bottom: 36px;
+  }
+
+  .hd-block[data-spacing='normal'] {
+    --hd-pad-top: 52px;
+    --hd-pad-bottom: 52px;
+  }
+
+  .hd-block[data-spacing='spacious'] {
+    --hd-pad-top: 72px;
+    --hd-pad-bottom: 72px;
+  }
+
+  .hd-wrap {
+    padding: var(--hd-pad-top) 22px var(--hd-pad-bottom);
+  }
+
+  .hd-inner {
+    max-width: 100%;
+  }
+
+  .hd-title {
+    font-size: 28px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .hd-subtitle {
+    max-width: 100%;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .hd-block[data-layout='split'] .hd-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .hd-block[data-layout='big'] .hd-title {
+    font-size: 38px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .hd-block[data-layout='big'] .hd-subtitle {
+    max-width: 100%;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+}

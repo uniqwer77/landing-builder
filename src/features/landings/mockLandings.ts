@@ -243,7 +243,17 @@ function splitHeadlineIntoTwoLines(rawLines: string[], fallbackTitle: string): [
 }
 
 export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData {
-  const firstVisible = landing.blocks.find((b) => !b.hidden) ?? landing.blocks[0];
+  const firstVisible =
+    landing.blocks.find(
+      (b) =>
+        !b.hidden &&
+        b.type !== 'menu' &&
+        b.type !== 'divider' &&
+        b.type !== 'popup' &&
+        b.type !== 'html',
+    ) ??
+    landing.blocks.find((b) => !b.hidden) ??
+    landing.blocks[0];
   if (!firstVisible) {
     return {
       headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
@@ -252,15 +262,365 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'menu') {
+    const logoLines = htmlToLines(firstVisible.content.logoText);
+    const phoneText = htmlToLines(firstVisible.content.phone).join(' ');
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(logoLines, landing.title),
+      subtitle: phoneText || 'Меню и навигация сайта',
+      ctaLabel: btnText || 'Узнать подробнее',
+    };
+  }
+
+  if (firstVisible.type === 'textCols') {
+    const titleLines = htmlToLines(
+      firstVisible.mode === 'quote' ? firstVisible.content.quote : firstVisible.content.title,
+    );
+    const subtitleText = htmlToLines(
+      firstVisible.mode === 'quote'
+        ? firstVisible.content.authorName
+        : firstVisible.content.subtitle,
+    ).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitleText || 'Как устроено обучение',
+      ctaLabel: 'Узнать подробнее',
+    };
+  }
+
+  if (firstVisible.type === 'logos') {
+    const labelLines = htmlToLines(firstVisible.content.label);
+    const names = firstVisible.items
+      .map((it) => it.name.trim())
+      .filter(Boolean)
+      .slice(0, 4)
+      .join(' · ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(labelLines, landing.title),
+      subtitle: names || 'Логотипы партнёров',
+      ctaLabel: 'Оставить заявку',
+    };
+  }
+
+  if (firstVisible.type === 'map') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const addressText = htmlToLines(firstVisible.content.address).join(' ');
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: addressText || 'Как нас найти',
+      ctaLabel: btnText || 'Построить маршрут',
+    };
+  }
+
+  if (firstVisible.type === 'divider') {
+    return {
+      headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
+      subtitle: 'Разделитель секций',
+      ctaLabel: 'Открыть редактор',
+    };
+  }
+
+  if (firstVisible.type === 'popup') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const textPreview = htmlToLines(firstVisible.content.text).join(' ');
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: textPreview || 'Всплывающее окно с формой',
+      ctaLabel: btnText || 'Записаться',
+    };
+  }
+
+  if (firstVisible.type === 'author') {
+    const nameLines = htmlToLines(firstVisible.content.name);
+    const rolePreview = htmlToLines(firstVisible.content.role).join(' ');
+    const bioPreview = htmlToLines(firstVisible.content.bio).join(' ');
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(nameLines, landing.title),
+      subtitle: rolePreview || bioPreview || 'Автор / эксперт',
+      ctaLabel: btnText || 'Узнать подробнее',
+    };
+  }
+
+  if (firstVisible.type === 'marquee') {
+    const texts = firstVisible.items.map((item) => item.text.trim()).filter(Boolean);
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(
+        texts.length > 0 ? [texts[0]] : [],
+        landing.title,
+      ),
+      subtitle: texts.slice(1).join(' · ') || 'Бегущая строка',
+      ctaLabel: 'Узнать подробнее',
+    };
+  }
+
+  if (firstVisible.type === 'files') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    const firstFile = firstVisible.items[0] ? htmlToLines(firstVisible.items[0].title).join(' ') : '';
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || firstFile || 'Файлы для скачивания',
+      ctaLabel: 'Скачать',
+    };
+  }
+
+  if (firstVisible.type === 'table') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    const headerPreview = firstVisible.headerRow.trim();
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || headerPreview || 'Сравнительная таблица',
+      ctaLabel: 'Подробнее',
+    };
+  }
+
+  if (firstVisible.type === 'html') {
+    return {
+      headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
+      subtitle: 'Произвольный HTML-код · виджет · iframe',
+      ctaLabel: 'Открыть редактор',
+    };
+  }
+
+  if (firstVisible.type === 'quiz') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    const btn = htmlToLines(firstVisible.content.finalButton).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Ответьте на вопросы и получите подборку',
+      ctaLabel: btn || 'Получить подборку',
+    };
+  }
+
+  if (firstVisible.type === 'calculator') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    const btn = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Рассчитайте стоимость пакета занятий',
+      ctaLabel: btn || 'Оставить заявку',
+    };
+  }
+
+  if (firstVisible.type === 'groups') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    const btn = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Запись открыта — осталось немного мест',
+      ctaLabel: btn || 'Записаться',
+    };
+  }
+
+  if (firstVisible.type === 'videoReviews') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Видео-отзывы родителей и учеников',
+      ctaLabel: 'Смотреть видео',
+    };
+  }
+
+  if (firstVisible.type === 'ratings') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Оценки и отзывы на независимых площадках',
+      ctaLabel: 'Смотреть отзывы',
+    };
+  }
+
+  if (firstVisible.type === 'guarantee') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const description = htmlToLines(firstVisible.content.description).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: description || 'Вернём деньги, если не понравится',
+      ctaLabel: 'Записаться без риска',
+    };
+  }
+
+  if (firstVisible.type === 'promo') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const description = htmlToLines(firstVisible.content.description).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: description || 'Скидка по промокоду на первый месяц',
+      ctaLabel: firstVisible.code.trim() || 'Копировать код',
+    };
+  }
+
+  if (firstVisible.type === 'salaries') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || firstVisible.note || 'Уровни и зарплаты по опыту',
+      ctaLabel: 'Узнать подробнее',
+    };
+  }
+
+  if (firstVisible.type === 'roadmap') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Пошаговый маршрут обучения по этапам',
+      ctaLabel: 'Узнать подробнее',
+    };
+  }
+
+  if (firstVisible.type === 'articles') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Полезные статьи, истории и новости',
+      ctaLabel: 'Читать статьи',
+    };
+  }
+
+  if (firstVisible.type === 'promoBar') {
+    const textLines = htmlToLines(firstVisible.content.text);
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(textLines, landing.title),
+      subtitle: firstVisible.badge || 'Промо-полоса над меню',
+      ctaLabel: firstVisible.ctaLabel || 'Перейти',
+    };
+  }
+
+  if (firstVisible.type === 'anchorMenu') {
+    const labels = firstVisible.items.map((it) => it.label.trim()).filter(Boolean);
+    return {
+      headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
+      subtitle: labels.slice(0, 4).join(' · ') || 'Якорная навигация по секциям',
+      ctaLabel: firstVisible.ctaLabel || 'Записаться',
+    };
+  }
+
+  if (firstVisible.type === 'floatingButton') {
+    return {
+      headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
+      subtitle: 'Плавающая кнопка связи поверх контента',
+      ctaLabel: firstVisible.label.trim() || 'Написать',
+    };
+  }
+
+  if (firstVisible.type === 'footer') {
+    const brandLines = htmlToLines(firstVisible.content.brand);
+    const taglineText = htmlToLines(firstVisible.content.tagline).join(' ').trim();
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(brandLines, landing.title),
+      subtitle: taglineText || 'Подвал сайта',
+      ctaLabel: 'Перейти',
+    };
+  }
+
+  if (firstVisible.type === 'fullImage') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitleText = htmlToLines(firstVisible.content.subtitle).join(' ').trim();
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ').trim();
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitleText || 'Фото на всю ширину',
+      ctaLabel: btnText || 'Записаться',
+    };
+  }
+
+  if (firstVisible.type === 'media') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitleText = htmlToLines(firstVisible.content.subtitle).join(' ').trim();
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitleText || 'Ролик и галерея с занятий',
+      ctaLabel: 'Смотреть видео',
+    };
+  }
+
+  if (firstVisible.type === 'image') {
+    const caption = firstVisible.placeholder.trim();
+    return {
+      headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
+      subtitle: caption || 'Изображение на странице',
+      ctaLabel: 'Подробнее',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
-  const eyebrowText = htmlToLines(firstVisible.content.eyebrow).join(' · ');
-  const subtitleText = htmlToLines(firstVisible.content.subtitle).join(' ');
+  const eyebrowText =
+    firstVisible.type === 'cta' ||
+    firstVisible.type === 'stats' ||
+    firstVisible.type === 'merits' ||
+    firstVisible.type === 'gallery' ||
+    firstVisible.type === 'timer' ||
+    firstVisible.type === 'pricingTable' ||
+    firstVisible.type === 'zigzag' ||
+    firstVisible.type === 'cardsGrid' ||
+    firstVisible.type === 'tabs' ||
+    firstVisible.type === 'checklist' ||
+    firstVisible.type === 'audience' ||
+    firstVisible.type === 'schedule' ||
+    firstVisible.type === 'beforeAfter' ||
+    firstVisible.type === 'bonuses' ||
+    firstVisible.type === 'subscribe'
+      ? ''
+      : htmlToLines(firstVisible.content.eyebrow).join(' · ');
+  const subtitleText = htmlToLines(
+    firstVisible.type === 'platform' ||
+      firstVisible.type === 'textPhoto' ||
+      firstVisible.type === 'certificate' ||
+      firstVisible.type === 'subscribe'
+      ? firstVisible.content.description
+      : firstVisible.type === 'tabs'
+        ? (firstVisible.items[0]?.title ?? '')
+        : firstVisible.content.subtitle,
+  ).join(' ');
   const primaryBtnText = htmlToLines(
     firstVisible.type === 'leadForm'
       ? firstVisible.content.submitButton
-      : firstVisible.type === 'pricing'
+      : firstVisible.type === 'pricing' ||
+          firstVisible.type === 'cta' ||
+          firstVisible.type === 'platform' ||
+          firstVisible.type === 'timer' ||
+          firstVisible.type === 'textPhoto' ||
+          firstVisible.type === 'subscribe'
         ? firstVisible.content.buttonText
-        : firstVisible.content.primaryButton,
+        : firstVisible.type === 'carousel' ||
+            firstVisible.type === 'grid' ||
+            firstVisible.type === 'stats' ||
+            firstVisible.type === 'merits' ||
+            firstVisible.type === 'steps' ||
+            firstVisible.type === 'teachers' ||
+            firstVisible.type === 'heading' ||
+            firstVisible.type === 'features' ||
+            firstVisible.type === 'courses' ||
+            firstVisible.type === 'reviews' ||
+            firstVisible.type === 'locations' ||
+            firstVisible.type === 'contacts' ||
+            firstVisible.type === 'faq' ||
+            firstVisible.type === 'gallery' ||
+            firstVisible.type === 'pricingTable' ||
+            firstVisible.type === 'zigzag' ||
+            firstVisible.type === 'cardsGrid' ||
+            firstVisible.type === 'tabs' ||
+            firstVisible.type === 'checklist' ||
+            firstVisible.type === 'audience' ||
+            firstVisible.type === 'schedule' ||
+            firstVisible.type === 'beforeAfter' ||
+            firstVisible.type === 'bonuses' ||
+            firstVisible.type === 'certificate'
+          ? 'Оставить заявку'
+          : firstVisible.content.primaryButton,
   ).join(' ');
 
   return {

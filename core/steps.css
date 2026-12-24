@@ -1,0 +1,785 @@
+/* Стили блока «Этапы обучения». Общие для редактора и опубликованной страницы. */
+
+.st-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--st-bg);
+  color: var(--st-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --st-bg: var(--site-bg, #ffffff);
+  --st-fg: var(--site-page-fg, #17171c);
+  --st-muted: var(--site-page-muted, #5a5a66);
+  --st-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --st-accent-fg: var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff));
+  --st-card-bg: var(--site-page-ghost-bg, var(--st-bg));
+  --st-border: var(--site-page-ghost-border, #ececf1);
+  --st-num-bg: color-mix(in srgb, var(--st-accent) 14%, transparent);
+  --st-card-radius: var(--site-radius, 18px);
+  --st-nav-bg: var(--site-page-ghost-bg, #ffffff);
+  --st-nav-border: var(--site-page-ghost-border, #e6e6ec);
+  --st-dot-bg: color-mix(in srgb, var(--st-fg) 22%, transparent);
+  --st-pad-top: 84px;
+  --st-pad-bottom: 84px;
+  --st-side-pad: 56px;
+  --st-max: 888px;
+}
+
+/* Принудительная светлая тема (по аналогии с «Числа / достижения») */
+.st-block[data-theme='light'] {
+  --st-bg: #f6f6f9;
+  --st-fg: #17171c;
+  --st-muted: #5a5a66;
+  --st-accent: var(--site-accent, #7c3aed);
+  --st-accent-fg: var(--site-accent-contrast, #ffffff);
+  --st-card-bg: #ffffff;
+  --st-border: #e6e6ec;
+  --st-num-bg: color-mix(in srgb, var(--st-accent) 14%, transparent);
+  --st-nav-bg: #ffffff;
+  --st-nav-border: #e6e6ec;
+  --st-dot-bg: color-mix(in srgb, #17171c 22%, transparent);
+}
+
+/* Принудительная тёмная тема */
+.st-block[data-theme='dark'] {
+  --st-bg: #14141a;
+  --st-fg: #ffffff;
+  --st-muted: #b9b9c6;
+  --st-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --st-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
+  --st-card-bg: #1c1c24;
+  --st-border: #2a2a34;
+  --st-num-bg: color-mix(in srgb, var(--st-accent) 18%, transparent);
+  --st-nav-bg: rgba(255, 255, 255, 0.08);
+  --st-nav-border: rgba(255, 255, 255, 0.16);
+  --st-dot-bg: rgba(255, 255, 255, 0.24);
+}
+
+/* Вертикальные отступы */
+.st-block[data-spacing='compact'] {
+  --st-pad-top: 52px;
+  --st-pad-bottom: 52px;
+}
+
+.st-block[data-spacing='normal'] {
+  --st-pad-top: 84px;
+  --st-pad-bottom: 84px;
+}
+
+.st-block[data-spacing='spacious'] {
+  --st-pad-top: 118px;
+  --st-pad-bottom: 118px;
+}
+
+/* Ширина контента */
+.st-block[data-width='narrow'] {
+  --st-max: 760px;
+  --st-side-pad: 40px;
+}
+
+.st-block[data-width='normal'] {
+  --st-max: 888px;
+  --st-side-pad: 56px;
+}
+
+.st-block[data-width='wide'] {
+  --st-max: 1068px;
+  --st-side-pad: 32px;
+}
+
+.st-block[data-width='full'] {
+  --st-max: 100%;
+  --st-side-pad: 24px;
+}
+
+.st-wrap {
+  width: 100%;
+  padding: var(--st-pad-top) var(--st-side-pad) var(--st-pad-bottom);
+}
+
+.st-block[data-layout='auto'] .st-wrap {
+  padding-bottom: 0;
+}
+
+.st-inner {
+  width: 100%;
+  max-width: var(--st-max);
+  margin: 0 auto;
+}
+
+/* Шапка секции */
+.st-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.st-eyebrow {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 19.5px;
+  letter-spacing: 0.26px;
+  color: var(--st-accent);
+  text-align: center;
+}
+
+.st-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--st-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.st-subtitle {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--st-muted);
+  text-align: center;
+  word-break: break-word;
+}
+
+.st-head > [data-cv-el='title'] {
+  margin-top: 14px;
+}
+
+.st-head > [data-cv-el='title']:first-child {
+  margin-top: 0;
+}
+
+.st-head > [data-cv-el='subtitle'] {
+  margin-top: 14px;
+}
+
+/* Слоты элементов */
+.st-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.st-item-box {
+  max-width: 100%;
+}
+
+.st-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.st-item-slot[data-resized='true'] .st-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* =========================================================
+   Вариант 1: Таймлайн (timeline)
+   ========================================================= */
+.st-timeline {
+  display: grid;
+  grid-template-columns: repeat(var(--st-tl-cols, 4), minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.st-tl-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 4px 0;
+  min-width: 0;
+}
+
+.st-tl-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.st-tl-num {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--st-accent);
+  color: var(--st-accent-fg);
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.st-tl-line {
+  position: absolute;
+  left: 66px;
+  right: -12px;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: color-mix(in srgb, var(--st-accent) 16%, transparent);
+  pointer-events: none;
+}
+
+.st-tl-item:last-child .st-tl-line {
+  display: none;
+}
+
+.st-tl-body {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.st-tl-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--st-fg);
+  word-break: break-word;
+}
+
+.st-tl-desc {
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--st-muted);
+  word-break: break-word;
+}
+
+/* =========================================================
+   Общая карточка для Карточек / Карусели / Авто по кругу
+   ========================================================= */
+.st-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--st-card-bg);
+  border: 1px solid var(--st-border);
+  border-radius: var(--st-card-radius);
+  overflow: hidden;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.st-card:hover {
+  border-color: var(--st-accent);
+  transform: translateY(-2px);
+}
+
+.st-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #e9e9ee;
+  overflow: hidden;
+  flex: none;
+}
+
+.st-card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.st-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-bottom: 1px solid #e3e3ea;
+  background: #e9e9ee;
+}
+
+.st-ph-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 5px 11px;
+  border: 1px solid #e3e3ea;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #9a9aa6;
+  text-align: center;
+  word-break: break-word;
+}
+
+.st-card-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--st-accent);
+  color: var(--st-accent-fg);
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.st-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  flex: 1;
+  min-width: 0;
+}
+
+.st-card-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--st-num-bg);
+  color: var(--st-accent);
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.st-card-title {
+  margin-top: 15px;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--st-fg);
+  word-break: break-word;
+}
+
+.st-card-desc {
+  margin-top: 9px;
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--st-muted);
+  word-break: break-word;
+}
+
+/* =========================================================
+   Вариант 2: Карточки (cards)
+   ========================================================= */
+.st-cards {
+  display: grid;
+  grid-template-columns: repeat(var(--st-cols, 3), minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+/* =========================================================
+   Вариант 3: Карусель (carousel)
+   ========================================================= */
+.st-car {
+  position: relative;
+  width: 100%;
+}
+
+.st-car-stage {
+  position: relative;
+  width: 100%;
+}
+
+.st-car-view {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--st-card-radius);
+}
+
+.st-car-track {
+  display: flex;
+  width: 100%;
+  transform: translate3d(calc(var(--st-index, 0) * -100%), 0, 0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.st-car-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  padding: 2px;
+}
+
+.st-car-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+  width: 100%;
+  min-height: 222px;
+  background: var(--st-card-bg);
+  border: 1px solid var(--st-border);
+  border-radius: var(--st-card-radius);
+  overflow: hidden;
+}
+
+.st-car-card .st-card-media {
+  height: 100%;
+  min-height: 220px;
+  aspect-ratio: auto;
+}
+
+.st-car-card .st-ph {
+  border-bottom: 0;
+  border-right: 1px solid #e3e3ea;
+}
+
+.st-car-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 36px 40px;
+  min-width: 0;
+}
+
+.st-car-title {
+  margin-top: 15px;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--st-fg);
+  word-break: break-word;
+}
+
+.st-car-desc {
+  margin-top: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--st-muted);
+  word-break: break-word;
+}
+
+.st-car-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--st-nav-border);
+  border-radius: 50%;
+  background: var(--st-nav-bg);
+  color: var(--st-fg);
+  box-shadow: 0 4px 14px rgba(23, 23, 28, 0.08);
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.st-car-nav:hover {
+  border-color: var(--st-accent);
+  box-shadow: 0 6px 18px rgba(23, 23, 28, 0.12);
+}
+
+.st-car-nav-prev {
+  left: -14px;
+}
+
+.st-car-nav-next {
+  right: -14px;
+}
+
+.st-car-nav img {
+  display: block;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+
+.st-car-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.st-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--st-dot-bg);
+  cursor: pointer;
+  transition: width 0.22s ease, background-color 0.22s ease;
+}
+
+.st-dot[data-active='true'] {
+  width: 24px;
+  background: var(--st-accent);
+}
+
+/* =========================================================
+   Вариант 4: Авто по кругу (auto — бесконечная лента)
+   ========================================================= */
+.st-auto-rail {
+  width: 100%;
+  overflow: hidden;
+  padding: 4px 0 var(--st-pad-bottom);
+}
+
+.st-auto-track {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  width: max-content;
+  will-change: transform;
+  animation: st-marquee var(--st-marquee-dur, 28s) linear infinite;
+}
+
+.st-auto-rail:hover .st-auto-track,
+.st-auto-rail[data-paused='true'] .st-auto-track {
+  animation-play-state: paused;
+}
+
+.st-auto-item {
+  flex: 0 0 340px;
+  width: 340px;
+  display: flex;
+}
+
+@keyframes st-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(-50% - 10px), 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-auto-track {
+    animation: none;
+  }
+}
+
+/* Текст из Tiptap приходит в <p>: убираем браузерные отступы */
+.st-block p {
+  margin: 0;
+}
+
+/* Скрытый блок на холсте */
+.st-block[data-hidden='true'] .st-wrap,
+.st-block[data-hidden='true'] .st-auto-rail {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.2s;
+}
+
+.st-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #5a586c;
+  font-family: 'Onest', 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 820px)
+   ========================================================= */
+@container (max-width: 820px) {
+  .st-block[data-spacing='compact'] {
+    --st-pad-top: 44px;
+    --st-pad-bottom: 44px;
+  }
+
+  .st-block[data-spacing='normal'] {
+    --st-pad-top: 64px;
+    --st-pad-bottom: 64px;
+  }
+
+  .st-block[data-spacing='spacious'] {
+    --st-pad-top: 88px;
+    --st-pad-bottom: 88px;
+  }
+
+  .st-wrap {
+    padding: var(--st-pad-top) 32px var(--st-pad-bottom);
+  }
+
+  .st-block[data-layout='auto'] .st-wrap {
+    padding-bottom: 0;
+  }
+
+  .st-title {
+    font-size: 36px;
+  }
+
+  .st-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 24px;
+  }
+
+  .st-tl-line {
+    display: none;
+  }
+
+  .st-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .st-car-body {
+    padding: 28px 30px;
+  }
+
+  .st-car-title {
+    font-size: 22px;
+  }
+
+  .st-car-nav-prev {
+    left: 6px;
+  }
+
+  .st-car-nav-next {
+    right: 6px;
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .st-block[data-spacing='compact'] {
+    --st-pad-top: 36px;
+    --st-pad-bottom: 36px;
+  }
+
+  .st-block[data-spacing='normal'] {
+    --st-pad-top: 52px;
+    --st-pad-bottom: 52px;
+  }
+
+  .st-block[data-spacing='spacious'] {
+    --st-pad-top: 72px;
+    --st-pad-bottom: 72px;
+  }
+
+  .st-wrap {
+    padding: var(--st-pad-top) 22px var(--st-pad-bottom);
+  }
+
+  .st-block[data-layout='auto'] .st-wrap {
+    padding-bottom: 0;
+  }
+
+  .st-inner,
+  .st-head {
+    max-width: 100%;
+  }
+
+  .st-title {
+    font-size: 30px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .st-subtitle {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .st-timeline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .st-tl-line {
+    display: none;
+  }
+
+  .st-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .st-car-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .st-car-card .st-card-media {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .st-car-card .st-ph {
+    border-right: 0;
+    border-bottom: 1px solid #e3e3ea;
+  }
+
+  .st-car-body {
+    padding: 36px 40px;
+  }
+
+  .st-car-title {
+    font-size: 26px;
+  }
+
+  .st-car-nav-prev {
+    left: 6px;
+  }
+
+  .st-car-nav-next {
+    right: 6px;
+  }
+
+  .st-auto-item {
+    flex: 0 0 280px;
+    width: 280px;
+  }
+}

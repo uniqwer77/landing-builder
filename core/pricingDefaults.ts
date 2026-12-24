@@ -64,7 +64,7 @@ export const createNewPricingPackage = (): PricingPackage => ({
 export const createPricing = (): PricingBlock => ({
   id: crypto.randomUUID(),
   type: 'pricing',
-  theme: 'light',
+  theme: 'dark',
   spacing: 'normal',
   contentWidth: 'normal',
   accentColor: '',

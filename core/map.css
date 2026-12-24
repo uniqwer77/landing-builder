@@ -1,0 +1,413 @@
+/* Стили блока «Карта». Общие для редактора и опубликованной страницы. */
+
+.mp-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--mp-bg);
+  color: var(--mp-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --mp-bg: var(--site-bg, #ffffff);
+  --mp-fg: var(--site-page-fg, #17171c);
+  --mp-muted: var(--site-page-muted, #7a7a86);
+  --mp-card-bg: var(--site-bg, #ffffff);
+  --mp-card-border: var(--site-page-ghost-border, rgba(23, 23, 28, 0.08));
+  --mp-card-shadow: 0 12px 32px rgba(15, 15, 24, 0.12);
+  --mp-accent: var(--site-page-accent, var(--site-accent, #7c3aed));
+  --mp-accent-fg: var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff));
+  --mp-radius: var(--site-radius, 14px);
+  --mp-map-bg: #e8ecef;
+  --mp-emb-bg: rgba(255, 255, 255, 0.85);
+  --mp-emb-fg: #7a7a86;
+}
+
+/* Принудительная светлая тема */
+.mp-block[data-theme='light'] {
+  --mp-bg: #f6f6f9;
+  --mp-fg: #17171c;
+  --mp-muted: #5a5a66;
+  --mp-card-bg: #ffffff;
+  --mp-card-border: #e6e6ec;
+  --mp-card-shadow: 0 12px 32px rgba(15, 15, 24, 0.1);
+  --mp-accent: var(--site-accent, #7c3aed);
+  --mp-accent-fg: var(--site-accent-contrast, #ffffff);
+}
+
+/* Принудительная тёмная тема */
+.mp-block[data-theme='dark'] {
+  --mp-bg: #14141a;
+  --mp-fg: #ffffff;
+  --mp-muted: #b9b9c6;
+  --mp-card-bg: #1c1c24;
+  --mp-card-border: #2a2a34;
+  --mp-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+  --mp-accent: var(--site-accent-on-dark, var(--site-accent, #7c3aed));
+  --mp-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
+  --mp-emb-bg: rgba(20, 20, 26, 0.86);
+  --mp-emb-fg: #b9b9c6;
+}
+
+/* Вертикальные отступы */
+.mp-block[data-spacing='compact'] {
+  --mp-pad: 56px;
+}
+.mp-block[data-spacing='normal'] {
+  --mp-pad: 98px;
+}
+.mp-block[data-spacing='spacious'] {
+  --mp-pad: 132px;
+}
+
+/* Высота карты */
+.mp-block[data-height='sm'] {
+  --mp-height: 320px;
+  --mp-height-full: 420px;
+}
+.mp-block[data-height='md'] {
+  --mp-height: 440px;
+  --mp-height-full: 560px;
+}
+.mp-block[data-height='lg'] {
+  --mp-height: 580px;
+  --mp-height-full: 680px;
+}
+
+.mp-wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--mp-pad) 56px;
+}
+
+.mp-block[data-view='full'] .mp-wrap {
+  max-width: none;
+  padding: 0;
+}
+
+/* Слоты элементов */
+.mp-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.mp-item-box {
+  max-width: 100%;
+}
+
+.mp-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.mp-item-slot[data-resized='true'] .mp-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Заголовок секции */
+.mp-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 680px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.mp-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 42px;
+  line-height: 1.07;
+  letter-spacing: -0.02em;
+  color: var(--mp-fg);
+  text-align: center;
+}
+
+.mp-title p {
+  margin: 0;
+}
+
+.mp-subtitle {
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--mp-muted);
+  text-align: center;
+}
+
+.mp-subtitle p {
+  margin: 0;
+}
+
+.mp-body {
+  width: 100%;
+}
+
+/* Контейнер карты */
+.mp-map {
+  position: relative;
+  width: 100%;
+  height: var(--mp-height, 440px);
+  border-radius: var(--mp-radius, 14px);
+  overflow: hidden;
+  background: var(--mp-map-bg);
+}
+
+.mp-block[data-view='full'] .mp-map {
+  height: var(--mp-height-full, 560px);
+  border-radius: 0;
+}
+
+.mp-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.mp-iframe-editor {
+  pointer-events: none;
+}
+
+/* Заглушка карты из макета */
+.mp-fake {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #dfe5e9 0%,
+      rgba(0, 0, 0, 0) 11.11%,
+      #dfe5e9 22.22%,
+      rgba(0, 0, 0, 0) 33.33%,
+      #d4e6d2 44.44%,
+      #d4e6d2 55.56%,
+      rgba(0, 0, 0, 0) 66.67%,
+      #cfe0ee 77.78%,
+      #cfe0ee 88.89%,
+      rgba(0, 0, 0, 0) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.35) 0 1px,
+      transparent 1px 44px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.35) 0 1px,
+      transparent 1px 44px
+    ),
+    #e8ecef;
+}
+
+.mp-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -62%);
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mp-accent);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(23, 23, 28, 0.2));
+}
+
+.mp-emb {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--mp-emb-bg);
+  color: var(--mp-emb-fg);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  pointer-events: none;
+}
+
+/* Карточка адреса поверх карты */
+.mp-card {
+  position: absolute;
+  left: 28px;
+  top: 28px;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 290px;
+  max-width: calc(100% - 56px);
+  padding: 22px 24px 24px;
+  background: var(--mp-card-bg);
+  border: 1px solid var(--mp-card-border);
+  border-radius: var(--mp-radius, 14px);
+  box-shadow: var(--mp-card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.mp-card-title-wrap {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.mp-card-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--mp-fg);
+}
+
+.mp-card-title p {
+  margin: 0;
+}
+
+.mp-card-sub-wrap {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.mp-card-sub {
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--mp-muted);
+}
+
+.mp-card-sub p {
+  margin: 0;
+}
+
+.mp-addr-wrap {
+  width: 100%;
+}
+
+.mp-addr {
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-weight: 600;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--mp-fg);
+}
+
+.mp-addr p {
+  margin: 0;
+}
+
+.mp-hint-wrap {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.mp-hint {
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--mp-muted);
+}
+
+.mp-hint p {
+  margin: 0;
+}
+
+.mp-btn {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--mp-accent);
+  color: var(--mp-accent-fg);
+  text-decoration: none;
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.5;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.mp-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.mp-btn-icon {
+  flex: none;
+  color: currentColor;
+}
+
+.mp-btn-label {
+  font: inherit;
+  color: inherit;
+}
+
+.mp-btn-label p {
+  margin: 0;
+}
+
+/* Адаптив: планшет */
+@container (max-width: 900px) {
+  .mp-wrap {
+    padding: calc(var(--mp-pad) * 0.8) 32px;
+  }
+
+  .mp-block[data-view='full'] .mp-wrap {
+    padding: 0;
+  }
+
+  .mp-title {
+    font-size: 36px;
+  }
+}
+
+/* Адаптив: мобильный */
+@container (max-width: 560px) {
+  .mp-wrap {
+    padding: calc(var(--mp-pad) * 0.67) 22px;
+  }
+
+  .mp-block[data-view='full'] .mp-wrap {
+    padding: 0;
+  }
+
+  .mp-head {
+    margin-bottom: 32px;
+  }
+
+  .mp-title {
+    font-size: 30px;
+    line-height: 1.07;
+  }
+
+  .mp-card {
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    padding: 22px 24px 24px;
+  }
+}

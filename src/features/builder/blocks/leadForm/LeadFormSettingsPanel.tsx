@@ -13,7 +13,6 @@ import type {
   LeadFormConsent,
   LeadFormField,
   LeadFormFieldType,
-  LeadFormLayout,
   LeadFormTextId,
   LeadFormTheme,
   Spacing,
@@ -174,7 +173,7 @@ export function LeadFormSettingsPanel({ block }: Props) {
             <button
               key={p.id}
               type="button"
-              className={p.id === activePreset.id ? styles.presetOn : undefined}
+              className={p.id === activePreset?.id ? styles.presetOn : undefined}
               onClick={() => updateBlock(block.id, buildLeadFormPresetPatch(block, p))}
             >
               <b>{i + 1}</b> {p.label}
@@ -182,6 +181,20 @@ export function LeadFormSettingsPanel({ block }: Props) {
           ))}
         </div>
       </Section>
+
+      <section className={styles.bgSection}>
+        <Field label="Фон">
+          <Segmented<LeadFormTheme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+      </section>
 
       <Section title="Содержание">
         <div className={styles.topSwitchWrap}>
@@ -583,30 +596,6 @@ export function LeadFormSettingsPanel({ block }: Props) {
           checked={isSuccessPreview}
           onChange={(on) => setSuccessPreviewBlockId(on ? block.id : null)}
         />
-      </Section>
-
-      <Section title="Внешний вид">
-        <Field label="Раскладка">
-          <Segmented<LeadFormLayout>
-            value={block.layout}
-            options={[
-              { value: 'split', label: 'Сплит' },
-              { value: 'card', label: 'Карточка' },
-            ]}
-            onChange={(layout) => updateBlock(block.id, { layout })}
-          />
-        </Field>
-        <Field label="Тема">
-          <Segmented<LeadFormTheme>
-            value={block.theme}
-            options={[
-              { value: 'dark', label: 'Тёмная' },
-              { value: 'light', label: 'Светлая' },
-              { value: 'accent', label: 'Акцент' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
-        </Field>
       </Section>
 
       <Section title="Размер и отступы">

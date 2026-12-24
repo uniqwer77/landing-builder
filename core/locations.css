@@ -1,0 +1,605 @@
+/* Стили блока «Адреса и карта». Общие для редактора и опубликованной страницы. */
+
+.loc-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--loc-bg);
+  color: var(--loc-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  --loc-bg: var(--site-bg, #fafafb);
+  --loc-fg: var(--site-page-fg, #17171c);
+  --loc-muted: var(--site-page-muted, #5a5a66);
+  --loc-meta: color-mix(in srgb, var(--loc-muted) 86%, var(--loc-bg));
+  --loc-accent: var(--loc-accent-override, var(--site-page-accent, var(--site-accent, #7c3aed)));
+  --loc-card-bg: var(--site-page-ghost-bg, var(--loc-bg));
+  --loc-border: var(--site-page-ghost-border, #e6e6ec);
+  --loc-map-bg: color-mix(in srgb, var(--loc-fg) 6%, var(--loc-bg));
+  --loc-map-grid: color-mix(in srgb, var(--loc-fg) 10%, transparent);
+  --loc-badge-bg: color-mix(in srgb, var(--loc-bg) 86%, transparent);
+  --loc-badge-fg: var(--loc-meta);
+  --loc-card-radius: var(--site-radius, 16px);
+  --loc-pad-top: 84px;
+  --loc-pad-bottom: 84px;
+  --loc-side-pad: 56px;
+  --loc-max: 1068px;
+}
+
+/* Принудительная светлая тема */
+.loc-block[data-theme='light'] {
+  --loc-bg: #f6f6f9;
+  --loc-fg: #17171c;
+  --loc-muted: #5a5a66;
+  --loc-meta: #7a7a86;
+  --loc-accent: var(--loc-accent-override, var(--site-accent, #7c3aed));
+  --loc-card-bg: #ffffff;
+  --loc-border: #e6e6ec;
+  --loc-map-bg: #e9e9ee;
+  --loc-map-grid: #dfdfe6;
+  --loc-badge-bg: rgba(255, 255, 255, 0.85);
+  --loc-badge-fg: #9a9aa6;
+}
+
+/* Принудительная тёмная тема */
+.loc-block[data-theme='dark'] {
+  --loc-bg: #14141a;
+  --loc-fg: #ffffff;
+  --loc-muted: #b9b9c6;
+  --loc-meta: #9a9aac;
+  --loc-accent: var(
+    --loc-accent-override,
+    var(--site-accent-on-dark, var(--site-accent, #7c3aed))
+  );
+  --loc-card-bg: #1c1c24;
+  --loc-border: #2a2a34;
+  --loc-map-bg: #1c1c24;
+  --loc-map-grid: #2a2a36;
+  --loc-badge-bg: rgba(20, 20, 26, 0.85);
+  --loc-badge-fg: #a2a2b4;
+}
+
+/* Вертикальные отступы */
+.loc-block[data-spacing='compact'] {
+  --loc-pad-top: 52px;
+  --loc-pad-bottom: 52px;
+}
+
+.loc-block[data-spacing='normal'] {
+  --loc-pad-top: 84px;
+  --loc-pad-bottom: 84px;
+}
+
+.loc-block[data-spacing='spacious'] {
+  --loc-pad-top: 118px;
+  --loc-pad-bottom: 118px;
+}
+
+/* Ширина контента */
+.loc-block[data-width='narrow'] {
+  --loc-max: 880px;
+  --loc-side-pad: 40px;
+}
+
+.loc-block[data-width='normal'] {
+  --loc-max: 1068px;
+  --loc-side-pad: 56px;
+}
+
+.loc-block[data-width='wide'] {
+  --loc-max: 1200px;
+  --loc-side-pad: 32px;
+}
+
+.loc-block[data-width='full'] {
+  --loc-max: 100%;
+  --loc-side-pad: 24px;
+}
+
+.loc-wrap {
+  width: 100%;
+  padding: var(--loc-pad-top) var(--loc-side-pad) var(--loc-pad-bottom);
+}
+
+.loc-inner {
+  width: 100%;
+  max-width: var(--loc-max);
+  margin: 0 auto;
+}
+
+/* Шапка секции */
+.loc-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0 0 36px;
+  text-align: left;
+}
+
+.loc-block[data-layout='top'] .loc-head,
+.loc-block[data-layout='cards'] .loc-head {
+  align-items: center;
+  max-width: 680px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.loc-eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--loc-accent);
+}
+
+.loc-eyebrow-icon {
+  flex: none;
+  color: var(--loc-accent);
+}
+
+.loc-eyebrow {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.26px;
+  color: var(--loc-accent);
+}
+
+.loc-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--loc-fg);
+  word-break: break-word;
+}
+
+.loc-subtitle {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--loc-muted);
+  word-break: break-word;
+}
+
+.loc-block[data-layout='top'] .loc-title,
+.loc-block[data-layout='top'] .loc-subtitle,
+.loc-block[data-layout='cards'] .loc-title,
+.loc-block[data-layout='cards'] .loc-subtitle {
+  text-align: center;
+}
+
+.loc-eyebrow p,
+.loc-title p,
+.loc-subtitle p,
+.loc-name p,
+.loc-addr p,
+.loc-meta-text p {
+  margin: 0;
+}
+
+.loc-head > [data-cv-el='title'] {
+  margin-top: 14px;
+}
+
+.loc-head > [data-cv-el='title']:first-child {
+  margin-top: 0;
+}
+
+.loc-head > [data-cv-el='subtitle'] {
+  margin-top: 14px;
+}
+
+/* Слоты элементов */
+.loc-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.loc-block[data-layout='top'] .loc-head .loc-item-slot,
+.loc-block[data-layout='cards'] .loc-head .loc-item-slot {
+  justify-content: center;
+}
+
+.loc-item-box {
+  max-width: 100%;
+}
+
+.loc-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.loc-item-slot[data-resized='true'] .loc-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* =========================================================
+   Раскладки: Список + карта (right) и Карта + список (left)
+   ========================================================= */
+.loc-grid {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.loc-grid-rev {
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+
+.loc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Карточка центра */
+.loc-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px;
+  background: var(--loc-card-bg);
+  border: 1px solid var(--loc-border);
+  border-radius: var(--loc-card-radius, 16px);
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.loc-card:hover {
+  border-color: color-mix(in srgb, var(--loc-accent) 45%, var(--loc-border));
+}
+
+.loc-card[data-active='true'] {
+  border-color: var(--loc-accent);
+}
+
+.loc-card-compact {
+  padding: 14px 16px;
+}
+
+.loc-card-big {
+  flex-direction: column;
+  gap: 0;
+  padding: 24px;
+}
+
+.loc-pin {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--loc-accent) 12%, transparent);
+  color: var(--loc-accent);
+}
+
+.loc-card-big .loc-pin {
+  margin-bottom: 14px;
+}
+
+.loc-meta {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.loc-name {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--loc-fg);
+  word-break: break-word;
+}
+
+.loc-card-big .loc-name {
+  font-size: 18px;
+}
+
+.loc-addr {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--loc-muted);
+  word-break: break-word;
+}
+
+.loc-card-big .loc-addr {
+  margin-top: 6px;
+}
+
+.loc-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.loc-info-col {
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.loc-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--loc-meta);
+}
+
+.loc-meta-row svg {
+  flex: none;
+  color: currentColor;
+}
+
+.loc-meta-text {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--loc-meta);
+  word-break: break-word;
+}
+
+/* =========================================================
+   Карта
+   ========================================================= */
+.loc-map {
+  position: relative;
+  width: 100%;
+  min-height: 420px;
+  border: 1px solid var(--loc-border);
+  border-radius: calc(var(--loc-card-radius, 16px) + 2px);
+  background: var(--loc-map-bg);
+  overflow: hidden;
+}
+
+.loc-map-iframe,
+.loc-map-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  border: 0;
+}
+
+.loc-map-img {
+  object-fit: cover;
+}
+
+.loc-mapph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+}
+
+.loc-mapgrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--loc-map-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--loc-map-grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.loc-mapph-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+}
+
+.loc-mappin {
+  display: grid;
+  place-items: center;
+  color: var(--loc-accent);
+}
+
+.loc-mapph-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--loc-border);
+  border-radius: 8px;
+  background: var(--loc-badge-bg);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--loc-badge-fg);
+  backdrop-filter: blur(4px);
+}
+
+/* =========================================================
+   Вариант: Карта сверху (top) и Только карточки (cards)
+   ========================================================= */
+.loc-top-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.loc-map-top {
+  height: 380px;
+  min-height: 380px;
+}
+
+.loc-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+/* =========================================================
+   Вариант: Карта с панелью (overlay)
+   ========================================================= */
+.loc-overlay-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.loc-map-overlay {
+  height: 520px;
+  min-height: 520px;
+}
+
+.loc-overlay-panel {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2;
+  width: 360px;
+  max-width: calc(100% - 40px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.loc-overlay-panel .loc-card {
+  box-shadow: 0 8px 24px rgba(15, 15, 24, 0.1);
+}
+
+/* Скрытый блок */
+.loc-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.loc-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 26, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 860px)
+   ========================================================= */
+@container (max-width: 860px) {
+  .loc-title {
+    font-size: 36px;
+  }
+
+  .loc-subtitle {
+    font-size: 17px;
+  }
+
+  .loc-grid,
+  .loc-grid-rev {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .loc-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loc-overlay-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .loc-map-overlay {
+    height: 360px;
+    min-height: 360px;
+  }
+
+  .loc-overlay-panel {
+    position: static;
+    width: 100%;
+    max-width: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .loc-block[data-spacing='compact'] {
+    --loc-pad-top: 36px;
+    --loc-pad-bottom: 36px;
+  }
+
+  .loc-block[data-spacing='normal'] {
+    --loc-pad-top: 52px;
+    --loc-pad-bottom: 52px;
+  }
+
+  .loc-block[data-spacing='spacious'] {
+    --loc-pad-top: 72px;
+    --loc-pad-bottom: 72px;
+  }
+
+  .loc-wrap {
+    padding: var(--loc-pad-top) 22px var(--loc-pad-bottom);
+  }
+
+  .loc-inner,
+  .loc-head {
+    max-width: 100%;
+  }
+
+  .loc-title {
+    font-size: 30px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .loc-subtitle {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .loc-map {
+    min-height: 340px;
+  }
+
+  .loc-map-top,
+  .loc-map-overlay {
+    height: 260px;
+    min-height: 260px;
+  }
+
+  .loc-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

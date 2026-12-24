@@ -21,6 +21,7 @@ import type {
   PricingBlock,
   PricingContentWidth,
   PricingTextId,
+  PricingTheme,
   Spacing,
 } from '../../../../../core/types';
 import { RichField } from '../../editor/RichField';
@@ -38,7 +39,6 @@ interface Props {
 }
 
 export function PricingSettingsPanel({ block }: Props) {
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const updatePricingStat = useBuilderStore((s) => s.updatePricingStat);
@@ -48,7 +48,7 @@ export function PricingSettingsPanel({ block }: Props) {
   const removeBlock = useBuilderStore((s) => s.removeBlock);
 
   const activePreset = findPricingPreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent = block.accentColor ? normalizeHexColor(block.accentColor) : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -126,7 +126,7 @@ export function PricingSettingsPanel({ block }: Props) {
             <button
               key={p.id}
               type="button"
-              className={p.id === activePreset.id ? styles.presetOn : undefined}
+              className={p.id === activePreset?.id ? styles.presetOn : undefined}
               onClick={() => updateBlock(block.id, buildPricingPresetPatch(p))}
             >
               <b>{i + 1}</b> {p.label}
@@ -135,15 +135,23 @@ export function PricingSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
-      <Section title="Секция">
-        <Field label="Заголовок">{richField('title')}</Field>
-        <Field label="Подзаголовок">
-          <div className={styles.multilineRich}>{richField('subtitle')}</div>
+      <section className={styles.bgSection}>
+        <Field label="Фон">
+          <Segmented<PricingTheme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
         </Field>
         <Field label="Акцентный цвет">
           <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
             {PRICING_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent === normalized;
               return (
                 <button
                   key={swatch.id}
@@ -154,7 +162,11 @@ export function PricingSettingsPanel({ block }: Props) {
                   title={swatch.label}
                   className={styles.swatchBtn}
                   data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { accentColor: swatch.hex })}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
                 >
                   <span
                     className={styles.swatchFill}
@@ -164,6 +176,13 @@ export function PricingSettingsPanel({ block }: Props) {
               );
             })}
           </div>
+        </Field>
+      </section>
+
+      <Section title="Секция">
+        <Field label="Заголовок">{richField('title')}</Field>
+        <Field label="Подзаголовок">
+          <div className={styles.multilineRich}>{richField('subtitle')}</div>
         </Field>
         <Field label="Кнопка">{richField('buttonText')}</Field>
         <Field label="Примечание под кнопкой">{richField('buttonNote')}</Field>

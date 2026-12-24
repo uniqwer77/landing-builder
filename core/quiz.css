@@ -1,0 +1,663 @@
+/* Стили блока «Квиз». Общие для редактора и опубликованной страницы. */
+
+.qz-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--qz-bg);
+  color: var(--qz-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  /* Режим 'auto' — палитра берётся из глобального стиля сайта */
+  --qz-bg: var(--site-bg, #ffffff);
+  --qz-fg: var(--site-page-fg, #17171c);
+  --qz-muted: var(--site-page-muted, #5a5a66);
+  --qz-qn-fg: color-mix(in srgb, var(--qz-muted) 88%, transparent);
+  --qz-accent: var(--qz-accent-override, var(--site-page-accent, var(--site-accent, #7c3aed)));
+  --qz-accent-fg: var(
+    --qz-accent-fg-override,
+    var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff))
+  );
+  --qz-card-bg: var(--site-page-ghost-bg, #ffffff);
+  --qz-card-border: var(--site-page-ghost-border, #ececf1);
+  --qz-opt-bg: var(--site-bg, #ffffff);
+  --qz-opt-border: var(--site-page-ghost-border, #e3e3ea);
+  --qz-opt-hover-border: color-mix(in srgb, var(--qz-accent) 52%, var(--qz-opt-border));
+  --qz-opt-sel-bg: color-mix(in srgb, var(--qz-accent) 9%, var(--qz-opt-bg));
+  --qz-prog-bg: color-mix(in srgb, var(--qz-fg) 10%, transparent);
+  --qz-radio-border: color-mix(in srgb, var(--qz-fg) 22%, transparent);
+  --qz-check-bg: color-mix(in srgb, var(--qz-accent) 12%, transparent);
+  --qz-check-fg: var(--qz-accent);
+  --qz-input-bg: var(--site-bg, #ffffff);
+  --qz-input-border: var(--site-page-ghost-border, #e3e3ea);
+  --qz-radius: var(--site-radius, 14px);
+  --qz-pad-top: 84px;
+  --qz-pad-bottom: 84px;
+  --qz-side-pad: 56px;
+  --qz-max: 1000px;
+}
+
+/* Принудительная светлая тема */
+.qz-block[data-theme='light'] {
+  --qz-bg: #f6f6f9;
+  --qz-fg: #17171c;
+  --qz-muted: #5a5a66;
+  --qz-qn-fg: #7a7a86;
+  --qz-accent: var(--qz-accent-override, var(--site-accent, #7c3aed));
+  --qz-accent-fg: var(--qz-accent-fg-override, var(--site-accent-contrast, #ffffff));
+  --qz-card-bg: #ffffff;
+  --qz-card-border: #e6e6ec;
+  --qz-opt-bg: #ffffff;
+  --qz-opt-border: #e3e3ea;
+  --qz-opt-hover-border: color-mix(in srgb, var(--qz-accent) 55%, #e3e3ea);
+  --qz-opt-sel-bg: color-mix(in srgb, var(--qz-accent) 8%, #ffffff);
+  --qz-prog-bg: #e6e6ee;
+  --qz-radio-border: #d4d4dd;
+  --qz-check-bg: color-mix(in srgb, var(--qz-accent) 12%, transparent);
+  --qz-check-fg: var(--qz-accent);
+  --qz-input-bg: #ffffff;
+  --qz-input-border: #e3e3ea;
+}
+
+/* Принудительная тёмная тема */
+.qz-block[data-theme='dark'] {
+  --qz-bg: #14141a;
+  --qz-fg: #ffffff;
+  --qz-muted: #b9b9c6;
+  --qz-qn-fg: #8c8c9a;
+  --qz-accent: var(
+    --qz-accent-override,
+    var(--site-accent-on-dark, var(--site-accent, #7c3aed))
+  );
+  --qz-accent-fg: var(
+    --qz-accent-fg-override,
+    var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff))
+  );
+  --qz-card-bg: #1c1c24;
+  --qz-card-border: #2a2a34;
+  --qz-opt-bg: #23232c;
+  --qz-opt-border: #34343f;
+  --qz-opt-hover-border: color-mix(in srgb, var(--qz-accent) 60%, #34343f);
+  --qz-opt-sel-bg: color-mix(in srgb, var(--qz-accent) 16%, #23232c);
+  --qz-prog-bg: #2f2f3b;
+  --qz-radio-border: #6a6a7a;
+  --qz-check-bg: rgba(255, 255, 255, 0.1);
+  --qz-check-fg: #ffffff;
+  --qz-input-bg: #23232c;
+  --qz-input-border: #34343f;
+}
+
+/* Вертикальные отступы */
+.qz-block[data-spacing='compact'] {
+  --qz-pad-top: 52px;
+  --qz-pad-bottom: 52px;
+}
+
+.qz-block[data-spacing='normal'] {
+  --qz-pad-top: 84px;
+  --qz-pad-bottom: 84px;
+}
+
+.qz-block[data-spacing='spacious'] {
+  --qz-pad-top: 116px;
+  --qz-pad-bottom: 116px;
+}
+
+/* Ширина контента */
+.qz-block[data-width='narrow'] {
+  --qz-max: 760px;
+  --qz-side-pad: 40px;
+}
+
+.qz-block[data-width='normal'] {
+  --qz-max: 1000px;
+  --qz-side-pad: 56px;
+}
+
+.qz-block[data-width='wide'] {
+  --qz-max: 1120px;
+  --qz-side-pad: 32px;
+}
+
+.qz-block[data-width='full'] {
+  --qz-max: 100%;
+  --qz-side-pad: 24px;
+}
+
+.qz-wrap {
+  width: 100%;
+  padding: var(--qz-pad-top) var(--qz-side-pad) var(--qz-pad-bottom);
+}
+
+.qz-inner {
+  width: 100%;
+  max-width: var(--qz-max);
+  margin: 0 auto;
+}
+
+/* ===== Вариант «Карточка» ===== */
+.qz-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.qz-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto 44px;
+}
+
+.qz-card-wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.qz-block[data-width='wide'] .qz-card-wrap {
+  max-width: 840px;
+}
+
+.qz-block[data-width='full'] .qz-card-wrap {
+  max-width: 960px;
+}
+
+/* ===== Вариант «Сплит с текстом» / «Тёмный сплит» ===== */
+.qz-split {
+  display: grid;
+  grid-template-columns: minmax(0, 378fr) minmax(0, 454fr);
+  align-items: center;
+  gap: 56px;
+  max-width: 888px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.qz-block[data-width='wide'] .qz-split,
+.qz-block[data-width='full'] .qz-split {
+  max-width: 100%;
+}
+
+.qz-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
+}
+
+.qz-card-col {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ===== Типографика шапки ===== */
+.qz-eyebrow {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.52px;
+  color: var(--qz-accent);
+  margin-bottom: 14px;
+}
+
+.qz-eyebrow p {
+  margin: 0;
+}
+
+.qz-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 42px;
+  line-height: 1.06;
+  letter-spacing: -0.84px;
+  color: var(--qz-fg);
+  margin-bottom: 16px;
+}
+
+.qz-title p {
+  margin: 0;
+}
+
+.qz-title-split {
+  font-size: 38px;
+  letter-spacing: -0.76px;
+}
+
+.qz-subtitle {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--qz-muted);
+}
+
+.qz-subtitle p {
+  margin: 0;
+}
+
+.qz-subtitle-split {
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* ===== Буллеты (вид «Сплит») ===== */
+.qz-bullets {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.qz-bullet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--qz-fg);
+}
+
+.qz-bullet-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--qz-check-bg);
+  color: var(--qz-check-fg);
+  flex-shrink: 0;
+}
+
+.qz-bullet-text {
+  min-width: 0;
+}
+
+/* ===== Карточка квиза ===== */
+.qz-card {
+  width: 100%;
+  background: var(--qz-card-bg);
+  border: 1px solid var(--qz-card-border);
+  border-radius: var(--qz-radius);
+  padding: 44px 48px;
+  box-sizing: border-box;
+}
+
+.qz-block[data-layout='split'] .qz-card {
+  padding: 40px 44px;
+}
+
+/* Прогресс-бар */
+.qz-prog {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 26px;
+}
+
+.qz-prog-seg {
+  display: block;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--qz-prog-bg);
+  transition: background-color 0.2s ease;
+}
+
+.qz-prog-seg[data-on='true'] {
+  background: var(--qz-accent);
+}
+
+/* Счётчик вопроса */
+.qz-qn {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.78px;
+  color: var(--qz-qn-fg);
+}
+
+/* Заголовок вопроса / финала */
+.qz-q-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.52px;
+  color: var(--qz-fg);
+  margin: 10px 0 24px;
+}
+
+.qz-q-title p {
+  margin: 0;
+}
+
+.qz-final-title {
+  margin: 10px 0 12px;
+}
+
+.qz-final-text {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--qz-muted);
+  margin: 0 0 22px;
+}
+
+.qz-final-text p {
+  margin: 0;
+}
+
+/* Список вариантов ответа */
+.qz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.qz-opt {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--qz-opt-bg);
+  border: 1px solid var(--qz-opt-border);
+  border-radius: 12px;
+  color: var(--qz-fg);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.qz-opt:hover {
+  border-color: var(--qz-opt-hover-border);
+}
+
+.qz-opt[data-selected='true'] {
+  border-color: var(--qz-accent);
+  background: var(--qz-opt-sel-bg);
+}
+
+.qz-opt-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--qz-radio-border);
+  flex-shrink: 0;
+  transition: border-color 0.16s ease;
+}
+
+.qz-opt[data-selected='true'] .qz-opt-radio {
+  border-color: var(--qz-accent);
+}
+
+.qz-opt[data-selected='true'] .qz-opt-radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--qz-accent);
+}
+
+.qz-opt-label {
+  min-width: 0;
+}
+
+/* Навигация и кнопки */
+.qz-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 26px;
+  width: 100%;
+}
+
+.qz-btn-back {
+  height: 54px;
+  padding: 0 22px;
+  border-radius: 12px;
+  border: 1px solid var(--qz-opt-border);
+  background: transparent;
+  color: var(--qz-fg);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  margin-right: auto;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.qz-btn-back:hover {
+  border-color: var(--qz-accent);
+}
+
+.qz-btn-next {
+  height: 54px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--qz-accent);
+  color: var(--qz-accent-fg);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1.2;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.16s ease, filter 0.16s ease, transform 0.16s ease;
+}
+
+.qz-btn-next:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.qz-btn-next:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.qz-btn-next:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.qz-btn-label p {
+  margin: 0;
+}
+
+/* Финальная форма */
+.qz-final-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.qz-final-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--qz-input-border);
+  background: var(--qz-input-bg);
+  color: var(--qz-fg);
+  font-family: inherit;
+  font-size: 15.5px;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.qz-final-input::placeholder {
+  color: var(--qz-qn-fg);
+}
+
+.qz-final-input:focus {
+  border-color: var(--qz-accent);
+}
+
+.qz-form-error {
+  margin: 0;
+  font-size: 13.5px;
+  color: #ef4444;
+}
+
+/* Экран благодарности */
+.qz-step[hidden],
+.qz-final[hidden],
+.qz-done[hidden],
+.qz-form-error[hidden] {
+  display: none;
+}
+
+.qz-done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 0;
+}
+
+.qz-done-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--qz-check-bg);
+  color: var(--qz-check-fg);
+  margin-bottom: 12px;
+}
+
+.qz-btn-reset {
+  margin-right: 0;
+  margin-top: 6px;
+}
+
+/* Редакторские слоты и бейдж скрытия */
+.qz-item-slot {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.qz-item-box {
+  max-width: 100%;
+}
+
+.qz-item-box[data-full='true'],
+.qz-item-slot:has(> .qz-item-box[data-full='true']) {
+  width: 100%;
+}
+
+.qz-hidden-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.82);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.qz-block[data-hidden='true'] .qz-wrap {
+  opacity: 0.45;
+}
+
+/* ===== Адаптив: планшет и мобильный (container queries) ===== */
+@container (max-width: 820px) {
+  .qz-wrap {
+    padding: 64px 28px;
+  }
+
+  .qz-split {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    max-width: 640px;
+  }
+}
+
+@container (max-width: 520px) {
+  .qz-wrap {
+    padding: 52px 22px;
+  }
+
+  .qz-head {
+    margin-bottom: 32px;
+  }
+
+  .qz-title {
+    font-size: 30px;
+    line-height: 1.07;
+    letter-spacing: -0.6px;
+  }
+
+  .qz-title-split {
+    font-size: 32px;
+    line-height: 1.06;
+    letter-spacing: -0.64px;
+  }
+
+  .qz-subtitle {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .qz-subtitle-split {
+    font-size: 16px;
+  }
+
+  .qz-card,
+  .qz-block[data-layout='split'] .qz-card {
+    padding: 26px 22px;
+  }
+
+  .qz-q-title {
+    font-size: 22px;
+    line-height: 1.15;
+    margin-bottom: 18px;
+  }
+
+  .qz-nav {
+    flex-wrap: wrap;
+  }
+
+  .qz-btn-next,
+  .qz-btn-back {
+    height: 48px;
+  }
+}

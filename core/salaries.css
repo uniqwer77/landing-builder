@@ -1,0 +1,344 @@
+/* Стили блока «Зарплаты / карьера». Общие для редактора и опубликованной страницы. */
+
+.sal-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--sal-bg);
+  color: var(--sal-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  /* Режим 'auto' — палитра берётся из глобального стиля сайта */
+  --sal-bg: var(--site-bg, #ffffff);
+  --sal-fg: var(--site-page-fg, #17171c);
+  --sal-muted: var(--site-page-muted, #7a7a86);
+  --sal-note: var(--site-page-muted, #8a8a96);
+  --sal-accent: var(--sal-accent-override, var(--site-page-accent, var(--site-accent, #7c3aed)));
+  --sal-card-bg: var(--site-page-ghost-bg, #ffffff);
+  --sal-card-border: var(--site-page-ghost-border, #ececf1);
+  --sal-track: color-mix(in srgb, var(--sal-fg) 8%, transparent);
+  --sal-radius: var(--site-radius, 14px);
+  --sal-pad-top: 98px;
+  --sal-pad-bottom: 84px;
+  --sal-side-pad: 56px;
+  --sal-max: 1000px;
+}
+
+/* Принудительная светлая тема */
+.sal-block[data-theme='light'] {
+  --sal-bg: #f6f6f9;
+  --sal-fg: #17171c;
+  --sal-muted: #5a5a66;
+  --sal-note: #8a8a96;
+  --sal-accent: var(--sal-accent-override, var(--site-accent, #7c3aed));
+  --sal-card-bg: #ffffff;
+  --sal-card-border: #e6e6ec;
+  --sal-track: #e8e8f0;
+}
+
+/* Принудительная тёмная тема */
+.sal-block[data-theme='dark'] {
+  --sal-bg: #14141a;
+  --sal-fg: #ffffff;
+  --sal-muted: #b9b9c6;
+  --sal-note: #8a8a96;
+  --sal-accent: var(
+    --sal-accent-override,
+    var(--site-accent-on-dark, var(--site-accent, #7c3aed))
+  );
+  --sal-card-bg: #1c1c24;
+  --sal-card-border: #2a2a34;
+  --sal-track: #2a2a34;
+}
+
+/* Вертикальные отступы */
+.sal-block[data-spacing='compact'] {
+  --sal-pad-top: 56px;
+  --sal-pad-bottom: 52px;
+}
+
+.sal-block[data-spacing='normal'] {
+  --sal-pad-top: 98px;
+  --sal-pad-bottom: 84px;
+}
+
+.sal-block[data-spacing='spacious'] {
+  --sal-pad-top: 124px;
+  --sal-pad-bottom: 112px;
+}
+
+/* Ширина контента */
+.sal-block[data-width='narrow'] {
+  --sal-max: 760px;
+  --sal-side-pad: 32px;
+}
+
+.sal-block[data-width='normal'] {
+  --sal-max: 1000px;
+  --sal-side-pad: 40px;
+}
+
+.sal-block[data-width='wide'] {
+  --sal-max: 1120px;
+  --sal-side-pad: 32px;
+}
+
+.sal-block[data-width='full'] {
+  --sal-max: 100%;
+  --sal-side-pad: 24px;
+}
+
+.sal-wrap {
+  width: 100%;
+  padding: var(--sal-pad-top) var(--sal-side-pad) var(--sal-pad-bottom);
+}
+
+.sal-inner {
+  width: 100%;
+  max-width: var(--sal-max);
+  margin: 0 auto;
+}
+
+/* Слоты для ресайза/перетаскивания */
+.sal-item-slot {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.sal-item-box {
+  width: 100%;
+  max-width: 100%;
+}
+
+.sal-item-slot[data-resized='true'] .sal-item-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ===== Заголовок секции ===== */
+.sal-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.sal-title {
+  margin: 0;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', system-ui, sans-serif);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 45px;
+  letter-spacing: -0.84px;
+  color: var(--sal-fg);
+  text-align: center;
+}
+
+.sal-title p {
+  margin: 0;
+}
+
+.sal-subtitle {
+  margin: 14px 0 0;
+  max-width: 600px;
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--sal-muted);
+  text-align: center;
+}
+
+.sal-subtitle p {
+  margin: 0;
+}
+
+/* ===== Список уровней (общая база) ===== */
+.sal-list {
+  width: 100%;
+  margin: 44px auto 0;
+}
+
+.sal-lv {
+  min-width: 0;
+}
+
+.sal-level {
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', system-ui, sans-serif);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--sal-fg);
+}
+
+.sal-exp {
+  margin-top: 2px;
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', system-ui, sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--sal-muted);
+}
+
+.sal-bar {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--sal-track);
+}
+
+.sal-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sal-accent);
+  transition: width 0.25s ease;
+}
+
+.sal-sum {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', system-ui, sans-serif);
+  font-weight: 800;
+  color: var(--sal-fg);
+  white-space: nowrap;
+}
+
+/* ===== Вариант 1: Полосы (bars) ===== */
+.sal-list[data-layout='bars'] {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 860px;
+}
+
+.sal-row[data-layout='bars'] {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 18px;
+}
+
+.sal-row[data-layout='bars'] .sal-bar {
+  height: 38px;
+  border-radius: 10px;
+}
+
+.sal-row[data-layout='bars'] .sal-sum {
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.4px;
+  text-align: right;
+}
+
+/* ===== Вариант 2: Карточки (cards) ===== */
+.sal-list[data-layout='cards'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 888px;
+}
+
+.sal-row[data-layout='cards'] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  background: var(--sal-card-bg);
+  border: 1px solid var(--sal-card-border);
+  border-radius: var(--sal-radius);
+}
+
+.sal-row[data-layout='cards'] .sal-bar {
+  height: 8px;
+  margin-top: 16px;
+  border-radius: 4px;
+}
+
+.sal-row[data-layout='cards'] .sal-sum {
+  margin-top: 16px;
+  font-size: 28px;
+  line-height: 42px;
+  letter-spacing: -0.56px;
+  text-align: left;
+}
+
+/* ===== Примечание / источник ===== */
+.sal-note {
+  margin: 22px auto 0;
+  max-width: 888px;
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--sal-note);
+  text-align: center;
+}
+
+/* ===== Бейдж скрытого блока ===== */
+.sal-hidden-badge {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.86);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.sal-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+/* ===== Адаптивность (container queries) ===== */
+@container (max-width: 820px) {
+  .sal-list[data-layout='cards'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 600px) {
+  .sal-block {
+    --sal-pad-top: 66px;
+    --sal-pad-bottom: 52px;
+    --sal-side-pad: 22px;
+  }
+
+  .sal-title {
+    font-size: 30px;
+    line-height: 32px;
+    letter-spacing: -0.6px;
+  }
+
+  .sal-list {
+    margin-top: 44px;
+  }
+
+  .sal-list[data-layout='bars'] {
+    gap: 18px;
+  }
+
+  .sal-row[data-layout='bars'] {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .sal-row[data-layout='bars'] .sal-sum {
+    text-align: left;
+  }
+
+  .sal-list[data-layout='cards'] {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

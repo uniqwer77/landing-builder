@@ -1,0 +1,326 @@
+.fi-block {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  box-sizing: border-box;
+  font-family: var(--site-font-body, 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+}
+
+.fi-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.fi-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.86);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.fi-banner {
+  position: relative;
+  width: 100%;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #e9e9ee;
+  overflow: hidden;
+}
+
+/* Высота баннера (spacing = normal) */
+.fi-block[data-height='short'] .fi-banner {
+  min-height: 280px;
+}
+
+.fi-block[data-height='medium'] .fi-banner {
+  min-height: 420px;
+}
+
+.fi-block[data-height='tall'] .fi-banner {
+  min-height: 580px;
+}
+
+/* Адаптация высоты под вертикальные отступы */
+.fi-block[data-spacing='compact'][data-height='short'] .fi-banner {
+  min-height: 240px;
+}
+
+.fi-block[data-spacing='compact'][data-height='medium'] .fi-banner {
+  min-height: 360px;
+}
+
+.fi-block[data-spacing='compact'][data-height='tall'] .fi-banner {
+  min-height: 500px;
+}
+
+.fi-block[data-spacing='spacious'][data-height='short'] .fi-banner {
+  min-height: 340px;
+}
+
+.fi-block[data-spacing='spacious'][data-height='medium'] .fi-banner {
+  min-height: 480px;
+}
+
+.fi-block[data-spacing='spacious'][data-height='tall'] .fi-banner {
+  min-height: 640px;
+}
+
+/* Фоновое изображение и плейсхолдер */
+.fi-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.fi-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fi-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9e9ee;
+}
+
+.fi-ph-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #e3e3ea;
+  border-radius: 7px;
+  font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  color: #9a9aa6;
+  user-select: none;
+}
+
+/* Подложка с текстом поверх фото */
+.fi-cap {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 46px 56px;
+  background: linear-gradient(90deg, rgba(15, 15, 20, 0.66) 0%, rgba(15, 15, 20, 0) 100%);
+}
+
+.fi-block[data-scrim='false'] .fi-cap {
+  background: none;
+}
+
+.fi-block[data-spacing='compact'] .fi-cap {
+  padding: 28px 56px;
+}
+
+.fi-block[data-spacing='spacious'] .fi-cap {
+  padding: 68px 56px;
+}
+
+.fi-cap-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+}
+
+.fi-block[data-align='center'] .fi-cap-inner {
+  align-items: center;
+  text-align: center;
+}
+
+/* Слоты элементов (статический рендер) */
+.fi-item-slot {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.fi-item-slot[data-full='true'] {
+  display: flex;
+  width: 100%;
+}
+
+.fi-item-box {
+  max-width: 100%;
+}
+
+.fi-item-slot[data-full='true'] > .fi-item-box {
+  width: 100%;
+}
+
+.fi-item-slot[data-resized='true'] > .fi-item-box {
+  overflow: hidden;
+}
+
+/* Надзаголовок */
+.fi-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.95;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.fi-eyebrow-icon {
+  flex: none;
+  display: block;
+  width: 15px;
+  height: 15px;
+  color: #ffffff;
+}
+
+.fi-eyebrow-text {
+  font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.26px;
+  color: #ffffff;
+}
+
+.fi-eyebrow-text p {
+  margin: 0;
+}
+
+/* Заголовок */
+.fi-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', sans-serif);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 42px;
+  letter-spacing: -0.8px;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.fi-title p {
+  margin: 0;
+}
+
+/* Подзаголовок */
+.fi-subtitle {
+  opacity: 0.92;
+  font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 27px;
+  color: #ffffff;
+  margin-bottom: 20px;
+}
+
+.fi-subtitle p {
+  margin: 0;
+}
+
+/* Кнопка */
+.fi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 15px 28px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 12px;
+  background: var(--site-accent, #7c3aed);
+  color: var(--site-accent-contrast, #ffffff);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.fi-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.fi-btn:active {
+  transform: translateY(0);
+}
+
+.fi-btn-text {
+  font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 20px;
+  color: inherit;
+}
+
+.fi-btn-text p {
+  margin: 0;
+}
+
+.fi-btn-arrow {
+  flex: none;
+  display: block;
+}
+
+/* Адаптив под мобильный (канвас редактора через @container и превью через @media) */
+@container (max-width: 640px) {
+  .fi-cap {
+    padding: 24px 22px;
+  }
+
+  .fi-block[data-spacing='compact'] .fi-cap {
+    padding: 18px 22px;
+  }
+
+  .fi-block[data-spacing='spacious'] .fi-cap {
+    padding: 36px 22px;
+  }
+
+  .fi-title {
+    font-size: 26px;
+    line-height: 28px;
+    letter-spacing: -0.52px;
+  }
+}
+
+@media (max-width: 640px) {
+  .fi-cap {
+    padding: 24px 22px;
+  }
+
+  .fi-block[data-spacing='compact'] .fi-cap {
+    padding: 18px 22px;
+  }
+
+  .fi-block[data-spacing='spacious'] .fi-cap {
+    padding: 36px 22px;
+  }
+
+  .fi-title {
+    font-size: 26px;
+    line-height: 28px;
+    letter-spacing: -0.52px;
+  }
+}

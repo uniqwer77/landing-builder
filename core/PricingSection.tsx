@@ -127,6 +127,7 @@ export function PricingSection({
                 '--pr-accent': customAccent,
                 '--pr-accent-fg': getContrastColor(customAccent),
                 '--pr-accent-on-dark': customAccent,
+                '--pr-eyebrow-color': customAccent,
               }
             : {
                 '--pr-accent-on-dark': 'var(--site-accent-on-dark, var(--site-accent, #7c3aed))',
@@ -183,7 +184,7 @@ export function PricingSection({
       style={sectionStyle}
       data-block-id={block.id}
       data-block-type="pricing"
-      data-theme={block.theme}
+      data-theme={block.theme ?? 'auto'}
       data-spacing={block.spacing}
       data-width={block.contentWidth}
       data-stats={block.showStats ? 'true' : undefined}

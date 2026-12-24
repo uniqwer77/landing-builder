@@ -1,0 +1,454 @@
+/* Стили блока «Видео-отзывы». Общие для редактора и опубликованной страницы. */
+
+.vr-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--vr-bg);
+  color: var(--vr-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  /* Режим 'auto' — палитра берётся из глобального стиля сайта */
+  --vr-bg: var(--site-bg, #ffffff);
+  --vr-fg: var(--site-page-fg, #17171c);
+  --vr-muted: var(--site-page-muted, #5a5a66);
+  --vr-subtle: color-mix(in srgb, var(--vr-fg) 52%, transparent);
+  --vr-accent: var(--vr-accent-override, var(--site-page-accent, var(--site-accent, #7c3aed)));
+  --vr-accent-fg: var(
+    --vr-accent-fg-override,
+    var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff))
+  );
+  --vr-card-bg: var(--site-page-ghost-bg, #ffffff);
+  --vr-card-border: var(--site-page-ghost-border, #ececf1);
+  --vr-border: color-mix(in srgb, var(--vr-fg) 10%, transparent);
+  --vr-radius: var(--site-radius, 14px);
+  --vr-pad-top: 84px;
+  --vr-pad-bottom: 84px;
+  --vr-side-pad: 56px;
+  --vr-max: 1000px;
+}
+
+/* Принудительная светлая тема */
+.vr-block[data-theme='light'] {
+  --vr-bg: #f6f6f9;
+  --vr-fg: #17171c;
+  --vr-muted: #5a5a66;
+  --vr-subtle: #7a7a86;
+  --vr-accent: var(--vr-accent-override, var(--site-accent, #7c3aed));
+  --vr-accent-fg: var(--vr-accent-fg-override, var(--site-accent-contrast, #ffffff));
+  --vr-card-bg: #ffffff;
+  --vr-card-border: #e6e6ec;
+  --vr-border: #e6e6ec;
+}
+
+/* Принудительная тёмная тема */
+.vr-block[data-theme='dark'] {
+  --vr-bg: #14141a;
+  --vr-fg: #ffffff;
+  --vr-muted: #b9b9c6;
+  --vr-subtle: #7a7a86;
+  --vr-accent: var(
+    --vr-accent-override,
+    var(--site-accent-on-dark, var(--site-accent, #7c3aed))
+  );
+  --vr-accent-fg: var(
+    --vr-accent-fg-override,
+    var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff))
+  );
+  --vr-card-bg: #1c1c24;
+  --vr-card-border: #2a2a34;
+  --vr-border: #2a2a34;
+}
+
+/* Вертикальные отступы */
+.vr-block[data-spacing='compact'] {
+  --vr-pad-top: 52px;
+  --vr-pad-bottom: 52px;
+}
+
+.vr-block[data-spacing='normal'] {
+  --vr-pad-top: 84px;
+  --vr-pad-bottom: 84px;
+}
+
+.vr-block[data-spacing='spacious'] {
+  --vr-pad-top: 116px;
+  --vr-pad-bottom: 116px;
+}
+
+/* Ширина контента */
+.vr-block[data-width='narrow'] {
+  --vr-max: 760px;
+  --vr-side-pad: 40px;
+}
+
+.vr-block[data-width='normal'] {
+  --vr-max: 1000px;
+  --vr-side-pad: 56px;
+}
+
+.vr-block[data-width='wide'] {
+  --vr-max: 1120px;
+  --vr-side-pad: 32px;
+}
+
+.vr-block[data-width='full'] {
+  --vr-max: 100%;
+  --vr-side-pad: 24px;
+}
+
+.vr-wrap {
+  width: 100%;
+  padding: var(--vr-pad-top) var(--vr-side-pad) var(--vr-pad-bottom);
+}
+
+.vr-inner {
+  width: 100%;
+  max-width: var(--vr-max);
+  margin: 0 auto;
+}
+
+.vr-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* ===== Шапка секции ===== */
+.vr-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto 44px;
+}
+
+.vr-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 42px;
+  line-height: 1.07;
+  letter-spacing: -0.84px;
+  color: var(--vr-fg);
+}
+
+.vr-title p {
+  margin: 0;
+}
+
+.vr-subtitle {
+  margin-top: 14px;
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--vr-muted);
+}
+
+.vr-subtitle p {
+  margin: 0;
+}
+
+/* ===== Обёртка списка ===== */
+.vr-content-wrap {
+  width: 100%;
+  max-width: 888px;
+  margin: 0 auto;
+}
+
+.vr-block[data-width='wide'] .vr-content-wrap {
+  max-width: 1040px;
+}
+
+.vr-block[data-width='full'] .vr-content-wrap {
+  max-width: 100%;
+}
+
+.vr-empty {
+  padding: 28px 20px;
+  border: 1px dashed var(--vr-border);
+  border-radius: var(--vr-radius);
+  text-align: center;
+  font-size: 14px;
+  color: var(--vr-muted);
+}
+
+/* ===== Раскладки: Сетка · 3, Сетка · 2, Карусель ===== */
+.vr-grid {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+}
+
+.vr-block[data-layout='grid3'] .vr-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vr-block[data-layout='grid2'] .vr-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vr-carousel {
+  display: flex;
+  gap: 18px;
+  width: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--vr-accent) 45%, transparent) transparent;
+}
+
+.vr-carousel::-webkit-scrollbar {
+  height: 6px;
+}
+
+.vr-carousel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vr-carousel::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--vr-accent) 45%, transparent);
+  border-radius: 999px;
+}
+
+.vr-carousel .vr-card {
+  flex: 0 0 340px;
+  scroll-snap-align: start;
+}
+
+/* ===== Карточка видео-отзыва ===== */
+.vr-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--vr-card-bg);
+  border: 1px solid var(--vr-card-border);
+  border-radius: var(--vr-radius);
+  overflow: hidden;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.vr-card:hover {
+  border-color: color-mix(in srgb, var(--vr-accent) 36%, var(--vr-card-border));
+}
+
+/* ===== Область видео / обложки ===== */
+.vr-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #0d0d12;
+  overflow: hidden;
+}
+
+.vr-frame-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #0d0d12;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.vr-frame-btn[data-playable='false'] {
+  cursor: default;
+}
+
+.vr-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.28s ease;
+}
+
+.vr-frame-btn[data-playable='true']:hover .vr-cover-img {
+  transform: scale(1.03);
+}
+
+.vr-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 13, 18, 0.08) 0%, rgba(13, 13, 18, 0.32) 100%);
+  pointer-events: none;
+}
+
+.vr-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vr-ph-pill {
+  box-sizing: border-box;
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #e3e3ea;
+  font-family: var(--site-font-body, 'Onest', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  color: #9a9aa6;
+}
+
+.vr-play-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vr-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #17171c;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.vr-play svg {
+  transform: translateX(1px);
+}
+
+.vr-frame-btn:hover .vr-play {
+  transform: scale(1.08);
+  background: var(--vr-accent);
+  color: var(--vr-accent-fg);
+}
+
+.vr-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #0d0d12;
+}
+
+/* ===== Подпись под видео ===== */
+.vr-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 18px 18px;
+}
+
+.vr-name {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--vr-fg);
+}
+
+.vr-role {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--vr-subtle);
+}
+
+/* ===== Редакторские слоты и бейдж скрытия ===== */
+.vr-item-slot {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.vr-item-box {
+  max-width: 100%;
+}
+
+.vr-item-box[data-full='true'],
+.vr-item-slot:has(> .vr-item-box[data-full='true']) {
+  width: 100%;
+}
+
+.vr-hidden-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.82);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.vr-block[data-hidden='true'] .vr-wrap {
+  opacity: 0.45;
+}
+
+/* ===== Адаптив: планшет и мобильный (container queries) ===== */
+@container (max-width: 820px) {
+  .vr-wrap {
+    padding: 64px 28px;
+  }
+
+  .vr-block[data-layout='grid3'] .vr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 600px) {
+  .vr-block[data-layout='grid3'] .vr-grid,
+  .vr-block[data-layout='grid2'] .vr-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vr-carousel .vr-card {
+    flex: 0 0 min(340px, 86cqi);
+  }
+}
+
+@container (max-width: 520px) {
+  .vr-wrap {
+    padding: 52px 22px;
+  }
+
+  .vr-head {
+    margin-bottom: 36px;
+  }
+
+  .vr-title {
+    font-size: 30px;
+    line-height: 1.07;
+    letter-spacing: -0.6px;
+  }
+
+  .vr-subtitle {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}

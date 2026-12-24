@@ -1,0 +1,515 @@
+/* Стили блока «Набор в группы». Общие для редактора и опубликованной страницы. */
+
+.gp-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--gp-bg);
+  color: var(--gp-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  /* Режим 'auto' — палитра берётся из глобального стиля сайта */
+  --gp-bg: var(--site-bg, #ffffff);
+  --gp-fg: var(--site-page-fg, #17171c);
+  --gp-muted: var(--site-page-muted, #5a5a66);
+  --gp-subtle: color-mix(in srgb, var(--gp-fg) 48%, transparent);
+  --gp-accent: var(--gp-accent-override, var(--site-page-accent, var(--site-accent, #7c3aed)));
+  --gp-accent-fg: var(
+    --gp-accent-fg-override,
+    var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff))
+  );
+  --gp-card-bg: var(--site-page-ghost-bg, #ffffff);
+  --gp-card-border: var(--site-page-ghost-border, #ececf1);
+  --gp-border: color-mix(in srgb, var(--gp-fg) 10%, transparent);
+  --gp-row-border: color-mix(in srgb, var(--gp-fg) 8%, transparent);
+  --gp-seats-bg: color-mix(in srgb, var(--gp-accent) 12%, transparent);
+  --gp-seats-fg: var(--gp-accent);
+  --gp-seats-few-bg: #fde8e8;
+  --gp-seats-few-fg: #c93a3a;
+  --gp-radius: var(--site-radius, 14px);
+  --gp-pad-top: 84px;
+  --gp-pad-bottom: 84px;
+  --gp-side-pad: 56px;
+  --gp-max: 1000px;
+}
+
+/* Принудительная светлая тема */
+.gp-block[data-theme='light'] {
+  --gp-bg: #f6f6f9;
+  --gp-fg: #17171c;
+  --gp-muted: #5a5a66;
+  --gp-subtle: #7a7a86;
+  --gp-accent: var(--gp-accent-override, var(--site-accent, #7c3aed));
+  --gp-accent-fg: var(--gp-accent-fg-override, var(--site-accent-contrast, #ffffff));
+  --gp-card-bg: #ffffff;
+  --gp-card-border: #e6e6ec;
+  --gp-border: #e6e6ec;
+  --gp-row-border: #ececf1;
+  --gp-seats-bg: color-mix(in srgb, var(--gp-accent) 12%, transparent);
+  --gp-seats-fg: var(--gp-accent);
+  --gp-seats-few-bg: #fde8e8;
+  --gp-seats-few-fg: #c93a3a;
+}
+
+/* Принудительная тёмная тема */
+.gp-block[data-theme='dark'] {
+  --gp-bg: #14141a;
+  --gp-fg: #ffffff;
+  --gp-muted: #b9b9c6;
+  --gp-subtle: #8b8b99;
+  --gp-accent: var(
+    --gp-accent-override,
+    var(--site-accent-on-dark, var(--site-accent, #7c3aed))
+  );
+  --gp-accent-fg: var(
+    --gp-accent-fg-override,
+    var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff))
+  );
+  --gp-card-bg: #1c1c24;
+  --gp-card-border: #2a2a34;
+  --gp-border: #2a2a34;
+  --gp-row-border: #262631;
+  --gp-seats-bg: color-mix(in srgb, var(--gp-accent) 22%, #1c1c24);
+  --gp-seats-fg: color-mix(in srgb, var(--gp-accent) 70%, #ffffff);
+  --gp-seats-few-bg: #fde8e8;
+  --gp-seats-few-fg: #c93a3a;
+}
+
+/* Вертикальные отступы */
+.gp-block[data-spacing='compact'] {
+  --gp-pad-top: 52px;
+  --gp-pad-bottom: 52px;
+}
+
+.gp-block[data-spacing='normal'] {
+  --gp-pad-top: 84px;
+  --gp-pad-bottom: 84px;
+}
+
+.gp-block[data-spacing='spacious'] {
+  --gp-pad-top: 116px;
+  --gp-pad-bottom: 116px;
+}
+
+/* Ширина контента */
+.gp-block[data-width='narrow'] {
+  --gp-max: 760px;
+  --gp-side-pad: 40px;
+}
+
+.gp-block[data-width='normal'] {
+  --gp-max: 1000px;
+  --gp-side-pad: 56px;
+}
+
+.gp-block[data-width='wide'] {
+  --gp-max: 1120px;
+  --gp-side-pad: 32px;
+}
+
+.gp-block[data-width='full'] {
+  --gp-max: 100%;
+  --gp-side-pad: 24px;
+}
+
+.gp-wrap {
+  width: 100%;
+  padding: var(--gp-pad-top) var(--gp-side-pad) var(--gp-pad-bottom);
+}
+
+.gp-inner {
+  width: 100%;
+  max-width: var(--gp-max);
+  margin: 0 auto;
+}
+
+.gp-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* ===== Шапка секции ===== */
+.gp-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto 44px;
+}
+
+.gp-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 42px;
+  line-height: 1.07;
+  letter-spacing: -0.84px;
+  color: var(--gp-fg);
+  margin-bottom: 14px;
+}
+
+.gp-title p {
+  margin: 0;
+}
+
+.gp-subtitle {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--gp-muted);
+}
+
+.gp-subtitle p {
+  margin: 0;
+}
+
+/* ===== Обёртка контента (таблица / карточки) ===== */
+.gp-content-wrap {
+  width: 100%;
+  max-width: 888px;
+  margin: 0 auto;
+}
+
+.gp-block[data-width='wide'] .gp-content-wrap {
+  max-width: 1040px;
+}
+
+.gp-block[data-width='full'] .gp-content-wrap {
+  max-width: 100%;
+}
+
+.gp-empty {
+  padding: 28px 20px;
+  border: 1px dashed var(--gp-border);
+  border-radius: var(--gp-radius);
+  text-align: center;
+  font-size: 14px;
+  color: var(--gp-muted);
+}
+
+/* ===== Бейдж свободных мест ===== */
+.gp-seats {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--gp-seats-bg);
+  color: var(--gp-seats-fg);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.gp-seats-few {
+  background: var(--gp-seats-few-bg);
+  color: var(--gp-seats-few-fg);
+}
+
+/* ===== Кнопка ===== */
+.gp-btn {
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--gp-accent);
+  color: var(--gp-accent-fg);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  transition: filter 0.16s ease, transform 0.14s ease;
+}
+
+.gp-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.gp-btn:active {
+  transform: translateY(0);
+}
+
+.gp-btn-label p {
+  margin: 0;
+}
+
+/* ===== Вариант 1: Таблица ===== */
+.gp-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gp-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.gp-table thead th {
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.72px;
+  color: var(--gp-subtle);
+  border-bottom: 1px solid var(--gp-border);
+  white-space: nowrap;
+}
+
+.gp-table tbody td {
+  padding: 18px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--gp-border);
+  color: var(--gp-fg);
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.gp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.gp-td-name {
+  min-width: 170px;
+}
+
+.gp-name {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--gp-fg);
+}
+
+.gp-sub {
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--gp-subtle);
+}
+
+.gp-td-start {
+  white-space: nowrap;
+}
+
+.gp-td-days {
+  white-space: nowrap;
+}
+
+.gp-td-seats {
+  width: 82px;
+}
+
+.gp-td-price {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gp-td-action {
+  text-align: right;
+  width: 144px;
+}
+
+.gp-table-btn {
+  min-width: 112px;
+}
+
+/* ===== Вариант 2 и 3: Карточки ===== */
+.gp-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.gp-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--gp-card-bg);
+  border: 1px solid var(--gp-card-border);
+  border-radius: var(--gp-radius);
+  padding: 26px;
+  min-width: 0;
+}
+
+.gp-card-name {
+  margin: 0;
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--gp-fg);
+}
+
+.gp-card-age {
+  margin-top: 4px;
+  margin-bottom: 14px;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--gp-subtle);
+}
+
+.gp-card-rows {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.gp-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--gp-row-border);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.gp-card-row:last-child {
+  border-bottom: 0;
+}
+
+.gp-card-key {
+  color: var(--gp-muted);
+}
+
+.gp-card-val {
+  color: var(--gp-muted);
+  text-align: right;
+}
+
+.gp-card-price {
+  margin-top: auto;
+  margin-bottom: 18px;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.5;
+  color: var(--gp-fg);
+}
+
+.gp-card-btn {
+  width: 100%;
+}
+
+/* Редакторские слоты и бейдж скрытия */
+.gp-item-slot {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.gp-item-box {
+  max-width: 100%;
+}
+
+.gp-item-box[data-full='true'],
+.gp-item-slot:has(> .gp-item-box[data-full='true']) {
+  width: 100%;
+}
+
+.gp-hidden-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.82);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.gp-block[data-hidden='true'] .gp-wrap {
+  opacity: 0.45;
+}
+
+/* ===== Адаптив: планшет и мобильный (container queries) ===== */
+@container (max-width: 820px) {
+  .gp-wrap {
+    padding: 64px 28px;
+  }
+
+  .gp-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 600px) {
+  .gp-col-days {
+    display: none;
+  }
+
+  .gp-td-name {
+    min-width: 132px;
+  }
+
+  .gp-td-start {
+    white-space: normal;
+    font-size: 13px;
+  }
+
+  .gp-td-price {
+    white-space: normal;
+  }
+
+  .gp-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (max-width: 520px) {
+  .gp-wrap {
+    padding: 52px 22px;
+  }
+
+  .gp-head {
+    margin-bottom: 36px;
+  }
+
+  .gp-title {
+    font-size: 30px;
+    line-height: 1.07;
+    letter-spacing: -0.6px;
+  }
+
+  .gp-subtitle {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .gp-table thead th {
+    padding: 12px 12px;
+  }
+
+  .gp-table tbody td {
+    padding: 16px 12px;
+  }
+}

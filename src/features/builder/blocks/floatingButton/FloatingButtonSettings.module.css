@@ -1,0 +1,235 @@
+.panel {
+  overflow-y: auto;
+  background: #fff;
+  border-left: 1px solid #dcdae6;
+  width: 320px;
+}
+
+.header {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 18px 16px 16px 20px;
+}
+
+.headerMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.header h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #15141a;
+}
+
+.header p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8a88a0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #efeaff;
+  color: #5b3fd1;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.headerActionBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #4f4d63;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.headerActionBtn:hover {
+  background: #f1eff8;
+  color: #15141a;
+}
+
+.headerActionBtn[data-active='true'] {
+  color: #5b3fd1;
+  background: #f1eeff;
+}
+
+.headerDangerBtn:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Вариации блока */
+.presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.presets button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  text-align: left;
+  border: 1px solid #dcdae6;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #3a3850;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.presets button:hover {
+  border-color: #c2bddb;
+}
+
+.presets button b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #f0eef7;
+  font-size: 11px;
+  font-weight: 800;
+  color: #6b6880;
+}
+
+.presetOn {
+  border-color: #5b3fd1 !important;
+  background: #f4f1ff !important;
+  color: #3a2496 !important;
+}
+
+.presetOn b {
+  background: #5b3fd1 !important;
+  color: #fff !important;
+}
+
+/* Поля */
+.textInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #dcdbe6;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  color: #1c1a27;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.textInput:focus {
+  border-color: #5b3fd1;
+  box-shadow: 0 0 0 2px rgba(91, 63, 209, 0.12);
+}
+
+/* Свотчи акцента */
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.swatchBtn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid #dcdbe6;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+
+.swatchBtn:hover {
+  border-color: #b7b4c9;
+  transform: translateY(-1px);
+}
+
+.swatchBtn[data-active='true'] {
+  border: 2px solid #15141a;
+}
+
+.swatchFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+
+.compactSegmented button {
+  font-size: 11px;
+  padding-inline: 3px;
+}
+
+.sizeHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #7c7a90;
+}
+
+.sizeHintIcon {
+  flex: none;
+  margin-top: 2px;
+  color: #5b3fd1;
+}
+
+.reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid #dcdae6;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4f4d63;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.reset:hover {
+  border-color: #c2bddb;
+  background: #f6f5fa;
+  color: #15141a;
+}

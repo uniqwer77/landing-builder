@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import {
   clampBorderRadius,
@@ -11,7 +11,9 @@ import {
   SITE_FONTS,
   SITE_PALETTES,
 } from '../../../../core/siteStyle';
+import type { Theme } from '../../../../core/types';
 import { useBuilderStore } from '../store/builderStore';
+import { Field, Segmented } from '../ui/controls';
 import styles from './SiteStylePanel.module.css';
 
 interface HexColorFieldProps {
@@ -26,8 +28,39 @@ function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFiel
   const [draft, setDraft] = useState(value);
   const [focused, setFocused] = useState(false);
   const skipCommitOnBlurRef = useRef(false);
+  const rafIdRef = useRef<number | null>(null);
+  const pendingHexRef = useRef<string | null>(null);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  const cancelScheduledColor = () => {
+    if (rafIdRef.current !== null) {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    pendingHexRef.current = null;
+  };
+
+  useEffect(() => cancelScheduledColor, []);
+
+  const scheduleColorChange = (hex: string) => {
+    pendingHexRef.current = hex;
+    if (rafIdRef.current !== null) return;
+    rafIdRef.current = window.requestAnimationFrame(() => {
+      rafIdRef.current = null;
+      const next = pendingHexRef.current;
+      pendingHexRef.current = null;
+      if (next) {
+        onChangeRef.current(next, coalesceKey);
+      }
+    });
+  };
 
   const commitDraft = (raw: string) => {
+    cancelScheduledColor();
     if (isValidHexColor(raw)) {
       const normalized = normalizeHexColor(raw, value);
       setDraft(normalized);
@@ -96,7 +129,7 @@ function HexColorField({ id, label, value, coalesceKey, onChange }: HexColorFiel
             onChange={(e) => {
               const hex = normalizeHexColor(e.target.value, value);
               setDraft(hex);
-              onChange(hex, coalesceKey);
+              scheduleColorChange(hex);
             }}
           />
         </label>
@@ -232,6 +265,7 @@ function RadiusField({ value, onChange }: RadiusFieldProps) {
 export function SiteStylePanel() {
   const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateSiteStyle = useBuilderStore((s) => s.updateSiteStyle);
+  const applyGlobalTheme = useBuilderStore((s) => s.applyGlobalTheme);
 
   const headingOptions = SITE_FONTS.includes(siteStyle.headingFont as (typeof SITE_FONTS)[number])
     ? SITE_FONTS
@@ -249,6 +283,18 @@ export function SiteStylePanel() {
       </header>
 
       <div className={styles.body}>
+        <Field label="Фон">
+          <Segmented<Theme>
+            value={siteStyle.theme ?? 'dark'}
+            options={[
+              { value: 'auto', label: 'Кастом' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => applyGlobalTheme(theme)}
+          />
+        </Field>
+
         <h3 className={styles.sectionTitle}>Палитра</h3>
 
         <div className={styles.paletteGrid} role="radiogroup" aria-label="Палитра сайта">
@@ -268,6 +314,7 @@ export function SiteStylePanel() {
                 data-active={isActive ? 'true' : undefined}
                 onClick={() =>
                   updateSiteStyle({
+                    theme: 'dark',
                     accentColor: palette.accentColor,
                     backgroundColor: palette.backgroundColor,
                     textColor: getDefaultTextColor(palette.backgroundColor),
@@ -295,7 +342,7 @@ export function SiteStylePanel() {
           label="Акцентный цвет"
           value={siteStyle.accentColor}
           coalesceKey="siteStyle:accent"
-          onChange={(accentColor, key) => updateSiteStyle({ accentColor }, key)}
+          onChange={(accentColor, key) => updateSiteStyle({ accentColor, theme: 'auto' }, key)}
         />
 
         <HexColorField
@@ -303,7 +350,9 @@ export function SiteStylePanel() {
           label="Фон страницы"
           value={siteStyle.backgroundColor}
           coalesceKey="siteStyle:bg"
-          onChange={(backgroundColor, key) => updateSiteStyle({ backgroundColor }, key)}
+          onChange={(backgroundColor, key) =>
+            updateSiteStyle({ backgroundColor, theme: 'auto' }, key)
+          }
         />
 
         <HexColorField
@@ -311,7 +360,7 @@ export function SiteStylePanel() {
           label="Цвет шрифта"
           value={siteStyle.textColor}
           coalesceKey="siteStyle:text"
-          onChange={(textColor, key) => updateSiteStyle({ textColor }, key)}
+          onChange={(textColor, key) => updateSiteStyle({ textColor, theme: 'auto' }, key)}
         />
 
         <p className={styles.hint}>Блоки без собственного цвета берут акцент сайта.</p>

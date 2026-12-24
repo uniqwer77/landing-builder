@@ -1,0 +1,492 @@
+/* Стили блока «Подписка». Общие для редактора и опубликованной страницы. */
+
+.sub-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--sub-section-bg);
+  color: var(--sub-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  /* По умолчанию (data-theme='auto'): следует глобальному стилю сайта */
+  --sub-page-bg: var(--site-bg, #ffffff);
+  --sub-page-fg: var(--site-page-fg, #17171c);
+  --sub-page-muted: var(--site-page-muted, #5a5a66);
+  --sub-accent: var(
+    --sub-accent-override,
+    var(--site-page-accent, var(--site-accent, #7c3aed))
+  );
+  --sub-accent-fg: var(
+    --sub-accent-fg-override,
+    var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff))
+  );
+
+  --sub-card-bg: color-mix(in srgb, var(--sub-page-fg) 4%, var(--sub-page-bg));
+  --sub-card-border: var(--site-page-ghost-border, transparent);
+  --sub-card-input-bg: var(--sub-page-bg);
+  --sub-card-input-border: var(--site-page-ghost-border, #e3e3ea);
+  --sub-card-input-fg: var(--sub-page-fg);
+  --sub-card-placeholder: #8e8e99;
+
+  --sub-section-bg: var(--sub-accent);
+  --sub-fg: var(--sub-accent-fg);
+  --sub-input-bg: rgba(255, 255, 255, 0.14);
+  --sub-input-border: rgba(255, 255, 255, 0.3);
+  --sub-input-fg: #ffffff;
+  --sub-input-placeholder: rgba(255, 255, 255, 0.72);
+  --sub-btn-bg: #ffffff;
+  --sub-btn-fg: #17171c;
+  --sub-error-fg: #ffe4e6;
+  --sub-success-bg: rgba(255, 255, 255, 0.14);
+  --sub-success-border: rgba(255, 255, 255, 0.28);
+
+  --sub-card-radius: calc(var(--site-radius, 14px) * 22 / 14);
+  --sub-control-radius: calc(var(--site-radius, 14px) * 12 / 14);
+  --sub-pad-top: 84px;
+  --sub-pad-bottom: 84px;
+  --sub-side-pad: 56px;
+  --sub-max: 888px;
+}
+
+/* Принудительная светлая тема */
+.sub-block[data-theme='light'] {
+  --sub-page-bg: #f6f6f9;
+  --sub-page-fg: #17171c;
+  --sub-page-muted: #5a5a66;
+  --sub-accent: var(--sub-accent-override, var(--site-accent, #7c3aed));
+  --sub-accent-fg: var(--sub-accent-fg-override, var(--site-accent-contrast, #ffffff));
+  --sub-card-bg: #ffffff;
+  --sub-card-border: #e6e6ec;
+  --sub-card-input-bg: #ffffff;
+  --sub-card-input-border: #e3e3ea;
+  --sub-card-input-fg: #17171c;
+  --sub-card-placeholder: #8e8e99;
+}
+
+/* Принудительная тёмная тема */
+.sub-block[data-theme='dark'] {
+  --sub-page-bg: #14141a;
+  --sub-page-fg: #ffffff;
+  --sub-page-muted: #b9b9c6;
+  --sub-accent: var(
+    --sub-accent-override,
+    var(--site-accent-on-dark, var(--site-accent, #7c3aed))
+  );
+  --sub-accent-fg: var(
+    --sub-accent-fg-override,
+    var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff))
+  );
+  --sub-card-bg: #1c1c24;
+  --sub-card-border: #2a2a34;
+  --sub-card-input-bg: #14141a;
+  --sub-card-input-border: #2a2a34;
+  --sub-card-input-fg: #ffffff;
+  --sub-card-placeholder: #8e8e99;
+}
+
+/* Вариация «Полоса · тёмная» */
+.sub-block[data-layout='band'][data-band-tone='dark'] {
+  --sub-section-bg: #14141a;
+  --sub-fg: #ffffff;
+  --sub-input-bg: rgba(255, 255, 255, 0.14);
+  --sub-input-border: rgba(255, 255, 255, 0.3);
+  --sub-input-fg: #ffffff;
+  --sub-input-placeholder: rgba(255, 255, 255, 0.65);
+  --sub-btn-bg: #ffffff;
+  --sub-btn-fg: #17171c;
+  --sub-error-fg: #fda4af;
+}
+
+/* Вариация «Карточка» */
+.sub-block[data-layout='card'] {
+  --sub-section-bg: var(--sub-page-bg);
+  --sub-fg: var(--sub-page-fg);
+  --sub-input-bg: var(--sub-card-input-bg);
+  --sub-input-border: var(--sub-card-input-border);
+  --sub-input-fg: var(--sub-card-input-fg);
+  --sub-input-placeholder: var(--sub-card-placeholder);
+  --sub-btn-bg: var(--sub-accent);
+  --sub-btn-fg: var(--sub-accent-fg);
+  --sub-error-fg: #dc2626;
+  --sub-success-bg: color-mix(in srgb, var(--sub-accent) 10%, transparent);
+  --sub-success-border: color-mix(in srgb, var(--sub-accent) 26%, transparent);
+}
+
+.sub-block[data-layout='card'][data-theme='dark'] {
+  --sub-error-fg: #fda4af;
+}
+
+/* Вертикальные отступы */
+.sub-block[data-spacing='compact'] {
+  --sub-pad-top: 52px;
+  --sub-pad-bottom: 52px;
+}
+
+.sub-block[data-spacing='normal'] {
+  --sub-pad-top: 84px;
+  --sub-pad-bottom: 84px;
+}
+
+.sub-block[data-spacing='spacious'] {
+  --sub-pad-top: 118px;
+  --sub-pad-bottom: 118px;
+}
+
+/* Ширина контента */
+.sub-block[data-width='narrow'] {
+  --sub-max: 720px;
+  --sub-side-pad: 40px;
+}
+
+.sub-block[data-width='normal'] {
+  --sub-max: 888px;
+  --sub-side-pad: 56px;
+}
+
+.sub-block[data-width='wide'] {
+  --sub-max: 1068px;
+  --sub-side-pad: 32px;
+}
+
+.sub-block[data-width='full'] {
+  --sub-max: 100%;
+  --sub-side-pad: 24px;
+}
+
+.sub-wrap {
+  width: 100%;
+  padding: var(--sub-pad-top) var(--sub-side-pad) var(--sub-pad-bottom);
+}
+
+.sub-surface {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: var(--sub-max);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.sub-block[data-layout='card'] .sub-surface {
+  padding: 56px 40px;
+  border: 1px solid var(--sub-card-border);
+  border-radius: var(--sub-card-radius, 22px);
+  background: var(--sub-card-bg);
+}
+
+/* Слоты элементов */
+.sub-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.sub-item-box {
+  max-width: 100%;
+}
+
+.sub-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.sub-item-slot[data-resized='true'] .sub-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Вертикальный ритм */
+.sub-surface > [data-cv-el='description'] {
+  margin-top: 12px;
+}
+
+.sub-surface > [data-cv-el='form'] {
+  margin-top: 30px;
+}
+
+.sub-surface > [data-cv-el='note'] {
+  margin-top: 14px;
+}
+
+/* Типографика */
+.sub-title {
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 36px;
+  letter-spacing: -0.68px;
+  color: var(--sub-fg);
+  text-align: center;
+  word-break: break-word;
+}
+
+.sub-desc {
+  max-width: 640px;
+  margin: 0 auto;
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 26px;
+  color: var(--sub-fg);
+  opacity: 0.85;
+  text-align: center;
+  word-break: break-word;
+}
+
+.sub-note {
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 19px;
+  color: var(--sub-fg);
+  opacity: 0.65;
+  text-align: center;
+  word-break: break-word;
+}
+
+.sub-title p,
+.sub-desc p,
+.sub-btn-text p,
+.sub-note p {
+  margin: 0;
+}
+
+/* Форма подписки */
+.sub-form-wrap {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.sub-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.sub-form[hidden] {
+  display: none;
+}
+
+.sub-form-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+
+.sub-input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 54px;
+  padding: 0 18px;
+  border: 1px solid var(--sub-input-border);
+  border-radius: var(--sub-control-radius, 12px);
+  background: var(--sub-input-bg);
+  color: var(--sub-input-fg);
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sub-input::placeholder {
+  color: var(--sub-input-placeholder);
+}
+
+.sub-input:focus {
+  border-color: var(--sub-btn-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sub-btn-bg) 22%, transparent);
+}
+
+.sub-form[data-invalid='true'] .sub-input {
+  border-color: var(--sub-error-fg);
+}
+
+.sub-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 162px;
+  height: 54px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--sub-control-radius, 12px);
+  background: var(--sub-btn-bg);
+  color: var(--sub-btn-fg);
+  font-family: var(--site-font-body, 'Onest', 'Manrope', system-ui, sans-serif);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.sub-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.sub-btn:active {
+  transform: translateY(0);
+}
+
+.sub-btn-text {
+  display: inline-block;
+  color: inherit;
+  font: inherit;
+}
+
+.sub-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--sub-error-fg);
+  text-align: left;
+}
+
+.sub-error[hidden] {
+  display: none;
+}
+
+/* Состояние успешной подписки */
+.sub-success {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 54px;
+  padding: 12px 18px;
+  border: 1px solid var(--sub-success-border);
+  border-radius: var(--sub-control-radius, 12px);
+  background: var(--sub-success-bg);
+  color: var(--sub-fg);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.sub-success[hidden] {
+  display: none;
+}
+
+.sub-success-reset {
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.sub-success-reset:hover {
+  opacity: 1;
+}
+
+/* Скрытый блок */
+.sub-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.sub-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 26, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 820px)
+   ========================================================= */
+@container (max-width: 820px) {
+  .sub-title {
+    font-size: 30px;
+    line-height: 33px;
+    letter-spacing: -0.6px;
+  }
+
+  .sub-block[data-layout='card'] .sub-surface {
+    padding: 48px 32px;
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .sub-block[data-spacing='compact'] {
+    --sub-pad-top: 36px;
+    --sub-pad-bottom: 36px;
+  }
+
+  .sub-block[data-spacing='normal'] {
+    --sub-pad-top: 52px;
+    --sub-pad-bottom: 52px;
+  }
+
+  .sub-block[data-spacing='spacious'] {
+    --sub-pad-top: 72px;
+    --sub-pad-bottom: 72px;
+  }
+
+  .sub-wrap {
+    padding: var(--sub-pad-top) 22px var(--sub-pad-bottom);
+  }
+
+  .sub-surface {
+    max-width: 100%;
+  }
+
+  .sub-block[data-layout='card'] .sub-surface {
+    padding: 44px 24px;
+  }
+
+  .sub-title {
+    font-size: 26px;
+    line-height: 28px;
+    letter-spacing: -0.52px;
+  }
+
+  .sub-form-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sub-input {
+    width: 100%;
+    flex: none;
+    height: 50px;
+  }
+
+  .sub-btn {
+    width: 100%;
+    min-width: 0;
+    height: 54px;
+  }
+}

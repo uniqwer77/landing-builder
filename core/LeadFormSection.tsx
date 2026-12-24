@@ -145,7 +145,7 @@ export function LeadFormSection({
       style={siteStyle ? buildSiteStyleVars(siteStyle) : undefined}
       data-block-id={block.id}
       data-block-type="leadForm"
-      data-theme={block.theme}
+      data-theme={block.theme ?? 'auto'}
       data-layout={block.layout}
       data-spacing={block.spacing}
       data-hidden={block.hidden ? 'true' : undefined}
