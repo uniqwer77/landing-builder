@@ -103,6 +103,9 @@ import type {
   TableBlock,
   TableRow,
   HtmlBlock,
+  QuizBlock,
+  QuizQuestion,
+  QuizBullet,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -164,7 +167,8 @@ export type BlockPatch =
   | Partial<Omit<MarqueeBlock, 'id' | 'type'>>
   | Partial<Omit<FilesBlock, 'id' | 'type'>>
   | Partial<Omit<TableBlock, 'id' | 'type'>>
-  | Partial<Omit<HtmlBlock, 'id' | 'type'>>;
+  | Partial<Omit<HtmlBlock, 'id' | 'type'>>
+  | Partial<Omit<QuizBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -437,6 +441,18 @@ interface BuilderState {
     id: string,
     rowId: string,
     patch: Partial<Omit<TableRow, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateQuizQuestion: (
+    id: string,
+    questionId: string,
+    patch: Partial<Omit<QuizQuestion, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateQuizBullet: (
+    id: string,
+    bulletId: string,
+    patch: Partial<Omit<QuizBullet, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1869,6 +1885,64 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateTableRow', id, rowId, patch },
+        ),
+
+      updateQuizQuestion: (id, questionId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'quiz') return s;
+            const current = target.questions.find((q) => q.id === questionId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof Omit<QuizQuestion, 'id'>)[]).some(
+              (k) => patch[k] !== undefined && current[k] !== patch[k],
+            );
+            if (!changed) return s;
+            const nextQuestions = target.questions.map((q) =>
+              q.id === questionId ? { ...q, ...patch } : q,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'quiz' ? { ...b, questions: nextQuestions } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateQuizQuestion', id, questionId, patch },
+        ),
+
+      updateQuizBullet: (id, bulletId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'quiz') return s;
+            const current = target.bullets.find((bul) => bul.id === bulletId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof Omit<QuizBullet, 'id'>)[]).some(
+              (k) => patch[k] !== undefined && current[k] !== patch[k],
+            );
+            if (!changed) return s;
+            const nextBullets = target.bullets.map((bul) =>
+              bul.id === bulletId ? { ...bul, ...patch } : bul,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'quiz' ? { ...b, bullets: nextBullets } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateQuizBullet', id, bulletId, patch },
         ),
 
       setElementBox: (id, el, box) =>

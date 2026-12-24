@@ -41,6 +41,7 @@ import { createMarquee } from '../../../../core/marqueeDefaults';
 import { createFiles } from '../../../../core/filesDefaults';
 import { createTable } from '../../../../core/tableDefaults';
 import { createHtml } from '../../../../core/htmlDefaults';
+import { createQuiz } from '../../../../core/quizDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -130,6 +131,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createTable();
     case 'html':
       return createHtml();
+    case 'quiz':
+      return createQuiz();
     case 'cover':
     default:
       return createCover();

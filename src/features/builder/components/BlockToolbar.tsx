@@ -255,6 +255,12 @@ import {
   findHtmlPreset,
   getHtmlPresetLabel,
 } from '../blocks/html/presets';
+import {
+  QUIZ_PRESETS,
+  buildQuizPresetPatch,
+  findQuizPreset,
+  getQuizPresetLabel,
+} from '../blocks/quiz/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -357,7 +363,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                       ? getTablePresetLabel(block)
                                                                                       : block.type === 'html'
                                                                                         ? getHtmlPresetLabel(block)
-                                                                                        : getCoverPresetLabel(block);
+                                                                                        : block.type === 'quiz'
+                                                                                          ? getQuizPresetLabel(block)
+                                                                                          : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -577,6 +585,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = HTML_PRESETS.indexOf(current);
       const next = HTML_PRESETS[(currentIdx + 1) % HTML_PRESETS.length];
       updateBlock(block.id, buildHtmlPresetPatch(next));
+    } else if (block.type === 'quiz') {
+      const current = findQuizPreset(block);
+      const currentIdx = current ? QUIZ_PRESETS.indexOf(current) : -1;
+      const next = QUIZ_PRESETS[(currentIdx + 1) % QUIZ_PRESETS.length];
+      updateBlock(block.id, buildQuizPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

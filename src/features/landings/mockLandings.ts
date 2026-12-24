@@ -387,6 +387,17 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'quiz') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    const btn = htmlToLines(firstVisible.content.finalButton).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Ответьте на вопросы и получите подборку',
+      ctaLabel: btn || 'Получить подборку',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

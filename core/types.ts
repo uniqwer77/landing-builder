@@ -255,7 +255,8 @@ export type AnyElementId =
   | CertificateElementId
   | SubscribeElementId
   | MarqueeElementId
-  | TableElementId;
+  | TableElementId
+  | QuizElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1490,6 +1491,51 @@ export interface HtmlBlock {
   hidden: boolean;
 }
 
+export type QuizLayout = 'card' | 'split';
+
+export type QuizContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type QuizTextId =
+  | 'eyebrow'
+  | 'title'
+  | 'subtitle'
+  | 'finalTitle'
+  | 'finalText'
+  | 'finalButton'
+  | 'doneTitle'
+  | 'doneText';
+
+export type QuizElementId = 'eyebrow' | 'title' | 'subtitle' | 'bullets' | 'card';
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  /** Варианты ответа, разделённые символом «|». */
+  options: string;
+}
+
+export interface QuizBullet {
+  id: string;
+  text: string;
+}
+
+export interface QuizBlock {
+  id: string;
+  type: 'quiz';
+  layout: QuizLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: QuizContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<QuizTextId, string>;
+  questions: QuizQuestion[];
+  bullets: QuizBullet[];
+  offsets: Partial<Record<QuizElementId, Offset>>;
+  sizes: Partial<Record<QuizElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1533,4 +1579,5 @@ export type LandingBlock =
   | MarqueeBlock
   | FilesBlock
   | TableBlock
-  | HtmlBlock;
+  | HtmlBlock
+  | QuizBlock;

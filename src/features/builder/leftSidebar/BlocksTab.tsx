@@ -49,6 +49,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'files',
   'table',
   'html',
+  'quiz',
 ]);
 
 export function BlocksTab() {

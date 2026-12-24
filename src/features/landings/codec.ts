@@ -86,6 +86,8 @@ import {
   sanitizeFilesSizeMap,
   sanitizeTableOffsetMap,
   sanitizeTableSizeMap,
+  sanitizeQuizOffsetMap,
+  sanitizeQuizSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -117,6 +119,7 @@ import { clampMarqueeSpeed, createMarquee } from '../../../core/marqueeDefaults'
 import { createFiles } from '../../../core/filesDefaults';
 import { createTable } from '../../../core/tableDefaults';
 import { createHtml } from '../../../core/htmlDefaults';
+import { createQuiz } from '../../../core/quizDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -348,6 +351,12 @@ import type {
   TableRow,
   HtmlBlock,
   HtmlContentWidth,
+  QuizBlock,
+  QuizBullet,
+  QuizContentWidth,
+  QuizLayout,
+  QuizQuestion,
+  QuizTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -635,6 +644,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   files: 'resources',
   table: 'table',
   html: 'html',
+  quiz: 'quiz',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3571,6 +3581,101 @@ function sanitizeHtmlBlock(candidate: Record<string, unknown>): HtmlBlock {
   };
 }
 
+const VALID_QUIZ_LAYOUTS: readonly QuizLayout[] = ['card', 'split'];
+const VALID_QUIZ_WIDTHS: readonly QuizContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const QUIZ_TEXT_KEYS: QuizTextId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'finalTitle',
+  'finalText',
+  'finalButton',
+  'doneTitle',
+  'doneText',
+];
+
+function sanitizeQuizBlock(candidate: Record<string, unknown>): QuizBlock {
+  const fallback = createQuiz();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<QuizTextId, string> = { ...fallback.content };
+  for (const key of QUIZ_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let questions: QuizQuestion[] = fallback.questions;
+  if (Array.isArray(candidate.questions)) {
+    const parsed: QuizQuestion[] = [];
+    for (const rawQ of candidate.questions) {
+      if (!rawQ || typeof rawQ !== 'object') continue;
+      const obj = rawQ as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `qz-q-${crypto.randomUUID().slice(0, 8)}`,
+        question: typeof obj.question === 'string' ? obj.question : '',
+        options: typeof obj.options === 'string' ? obj.options : '',
+      });
+    }
+    questions = parsed;
+  }
+
+  let bullets: QuizBullet[] = fallback.bullets;
+  if (Array.isArray(candidate.bullets)) {
+    const parsed: QuizBullet[] = [];
+    for (const rawB of candidate.bullets) {
+      if (!rawB || typeof rawB !== 'object') continue;
+      const obj = rawB as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `qz-b-${crypto.randomUUID().slice(0, 8)}`,
+        text: typeof obj.text === 'string' ? obj.text : '',
+      });
+    }
+    bullets = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'quiz',
+    layout: VALID_QUIZ_LAYOUTS.includes(candidate.layout as QuizLayout)
+      ? (candidate.layout as QuizLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_QUIZ_WIDTHS.includes(candidate.contentWidth as QuizContentWidth)
+      ? (candidate.contentWidth as QuizContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content,
+    questions,
+    bullets,
+    offsets: sanitizeQuizOffsetMap(candidate.offsets),
+    sizes: sanitizeQuizSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3700,6 +3805,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'html') {
     return sanitizeHtmlBlock(candidate);
   }
+  if (candidate.type === 'quiz') {
+    return sanitizeQuizBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -3811,6 +3919,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'files' ||
       obj.type === 'table' ||
       obj.type === 'html' ||
+      obj.type === 'quiz' ||
       obj.content)
   ) {
     return {
