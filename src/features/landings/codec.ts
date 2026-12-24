@@ -98,6 +98,8 @@ import {
   sanitizeRatingsSizeMap,
   sanitizeGuaranteeOffsetMap,
   sanitizeGuaranteeSizeMap,
+  sanitizePromoOffsetMap,
+  sanitizePromoSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -135,6 +137,7 @@ import { createGroups } from '../../../core/groupsDefaults';
 import { createVideoReviews } from '../../../core/videoReviewsDefaults';
 import { createRatings } from '../../../core/ratingsDefaults';
 import { createGuarantee } from '../../../core/guaranteeDefaults';
+import { createPromo } from '../../../core/promoDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -397,6 +400,11 @@ import type {
   GuaranteeContentWidth,
   GuaranteeLayout,
   GuaranteeTextId,
+  PromoBlock,
+  PromoContentWidth,
+  PromoLayout,
+  PromoTextId,
+  PromoTheme,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -4086,6 +4094,54 @@ function sanitizeGuaranteeBlock(candidate: Record<string, unknown>): GuaranteeBl
   };
 }
 
+const VALID_PROMO_LAYOUTS: PromoLayout[] = ['strip', 'card'];
+const VALID_PROMO_THEMES: PromoTheme[] = ['auto', 'accent', 'light', 'dark'];
+const VALID_PROMO_WIDTHS: PromoContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const PROMO_TEXT_KEYS: PromoTextId[] = ['eyebrow', 'title', 'description'];
+
+function sanitizePromoBlock(candidate: Record<string, unknown>): PromoBlock {
+  const fallback = createPromo();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<PromoTextId, string> = { ...fallback.content };
+  for (const key of PROMO_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'promo',
+    layout: VALID_PROMO_LAYOUTS.includes(candidate.layout as PromoLayout)
+      ? (candidate.layout as PromoLayout)
+      : fallback.layout,
+    theme: VALID_PROMO_THEMES.includes(candidate.theme as PromoTheme)
+      ? (candidate.theme as PromoTheme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_PROMO_WIDTHS.includes(candidate.contentWidth as PromoContentWidth)
+      ? (candidate.contentWidth as PromoContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    code: typeof candidate.code === 'string' ? candidate.code : fallback.code,
+    note: typeof candidate.note === 'string' ? candidate.note : fallback.note,
+    copyLabel: typeof candidate.copyLabel === 'string' ? candidate.copyLabel : fallback.copyLabel,
+    content,
+    offsets: sanitizePromoOffsetMap(candidate.offsets),
+    sizes: sanitizePromoSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4233,6 +4289,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'guarantee') {
     return sanitizeGuaranteeBlock(candidate);
   }
+  if (candidate.type === 'promo') {
+    return sanitizePromoBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4350,6 +4409,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'videoReviews' ||
       obj.type === 'ratings' ||
       obj.type === 'guarantee' ||
+      obj.type === 'promo' ||
       obj.content)
   ) {
     return {

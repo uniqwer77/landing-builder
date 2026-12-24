@@ -49,6 +49,7 @@ import { GroupsSettingsPanel } from './groups/GroupsSettingsPanel';
 import { VideoReviewsSettingsPanel } from './videoReviews/VideoReviewsSettingsPanel';
 import { RatingsSettingsPanel } from './ratings/RatingsSettingsPanel';
 import { GuaranteeSettingsPanel } from './guarantee/GuaranteeSettingsPanel';
+import { PromoSettingsPanel } from './promo/PromoSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -158,6 +159,8 @@ export function BlockSettingsPanel() {
       return <RatingsSettingsPanel key={block.id} block={block} />;
     case 'guarantee':
       return <GuaranteeSettingsPanel key={block.id} block={block} />;
+    case 'promo':
+      return <PromoSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

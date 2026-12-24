@@ -291,6 +291,12 @@ import {
   findGuaranteePreset,
   getGuaranteePresetLabel,
 } from '../blocks/guarantee/presets';
+import {
+  PROMO_PRESETS,
+  buildPromoPresetPatch,
+  findPromoPreset,
+  getPromoPresetLabel,
+} from '../blocks/promo/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -405,7 +411,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                   ? getRatingsPresetLabel(block)
                                                                                                   : block.type === 'guarantee'
                                                                                                     ? getGuaranteePresetLabel(block)
-                                                                                                    : getCoverPresetLabel(block);
+                                                                                                    : block.type === 'promo'
+                                                                                                      ? getPromoPresetLabel(block)
+                                                                                                      : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -655,6 +663,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? GUARANTEE_PRESETS.indexOf(current) : -1;
       const next = GUARANTEE_PRESETS[(currentIdx + 1) % GUARANTEE_PRESETS.length];
       updateBlock(block.id, buildGuaranteePresetPatch(next));
+    } else if (block.type === 'promo') {
+      const current = findPromoPreset(block);
+      const currentIdx = current ? PROMO_PRESETS.indexOf(current) : -1;
+      const next = PROMO_PRESETS[(currentIdx + 1) % PROMO_PRESETS.length];
+      updateBlock(block.id, buildPromoPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

@@ -450,6 +450,16 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'promo') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const description = htmlToLines(firstVisible.content.description).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: description || 'Скидка по промокоду на первый месяц',
+      ctaLabel: firstVisible.code.trim() || 'Копировать код',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

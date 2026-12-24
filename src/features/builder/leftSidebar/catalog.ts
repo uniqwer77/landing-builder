@@ -3,7 +3,7 @@ import { AlignJustify, AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, B
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'table' | 'html' | 'quiz' | 'calculator' | 'groups' | 'videoReviews' | 'ratings' | 'guarantee' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'table' | 'html' | 'quiz' | 'calculator' | 'groups' | 'videoReviews' | 'ratings' | 'guarantee' | 'promo' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -66,6 +66,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'videoReviews', title: 'Видео-отзывы',   hint: 'Сетка 3/2 · карусель · YouTube',    icon: Play,              category: 'Конверсия и доверие' },
   { type: 'ratings',    title: 'Рейтинги',         hint: 'В ряд · карточки · полоса',         icon: Star,              category: 'Конверсия и доверие' },
   { type: 'guarantee',  title: 'Гарантия',         hint: 'Карточка · по центру · без рамки',  icon: Shield,            category: 'Конверсия и доверие' },
+  { type: 'promo',      title: 'Промокод',         hint: 'Полоса · карточка · копирование',   icon: Gift,              category: 'Конверсия и доверие' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

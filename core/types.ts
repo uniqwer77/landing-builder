@@ -1709,6 +1709,35 @@ export interface GuaranteeBlock {
   hidden: boolean;
 }
 
+export type PromoLayout = 'strip' | 'card';
+
+export type PromoTheme = 'auto' | 'accent' | 'light' | 'dark';
+
+export type PromoContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type PromoTextId = 'eyebrow' | 'title' | 'description';
+
+export type PromoElementId = 'card';
+
+export interface PromoBlock {
+  id: string;
+  type: 'promo';
+  layout: PromoLayout;
+  theme: PromoTheme;
+  spacing: Spacing;
+  contentWidth: PromoContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  code: string;
+  note: string;
+  /** Текст кнопки копирования (пусто — скрыть). */
+  copyLabel: string;
+  content: Record<PromoTextId, string>;
+  offsets: Partial<Record<PromoElementId, Offset>>;
+  sizes: Partial<Record<PromoElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1758,4 +1787,5 @@ export type LandingBlock =
   | GroupsBlock
   | VideoReviewsBlock
   | RatingsBlock
-  | GuaranteeBlock;
+  | GuaranteeBlock
+  | PromoBlock;
