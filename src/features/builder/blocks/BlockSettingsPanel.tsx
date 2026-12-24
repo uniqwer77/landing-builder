@@ -60,6 +60,7 @@ import { FooterSettingsPanel } from './footer/FooterSettingsPanel';
 import { FullImageSettingsPanel } from './fullImage/FullImageSettingsPanel';
 import { MediaSettingsPanel } from './media/MediaSettingsPanel';
 import { ImageSettingsPanel } from './image/ImageSettingsPanel';
+import { VideoSettingsPanel } from './video/VideoSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -191,6 +192,8 @@ export function BlockSettingsPanel() {
       return <MediaSettingsPanel key={block.id} block={block} />;
     case 'image':
       return <ImageSettingsPanel key={block.id} block={block} />;
+    case 'video':
+      return <VideoSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

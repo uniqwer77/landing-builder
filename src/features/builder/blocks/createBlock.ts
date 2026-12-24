@@ -58,6 +58,7 @@ import { createFooter } from '../../../../core/footerDefaults';
 import { createFullImage } from '../../../../core/fullImageDefaults';
 import { createMedia } from '../../../../core/mediaDefaults';
 import { createImage } from '../../../../core/imageDefaults';
+import { createVideo } from '../../../../core/videoDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -181,6 +182,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createMedia();
     case 'image':
       return createImage();
+    case 'video':
+      return createVideo();
     case 'cover':
     default:
       return createCover();

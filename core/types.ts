@@ -219,7 +219,8 @@ export type AnyTextId =
   | CalculatorTextId
   | PromoBarTextId
   | FooterTextId
-  | FullImageTextId;
+  | FullImageTextId
+  | VideoTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -267,7 +268,8 @@ export type AnyElementId =
   | FooterElementId
   | FullImageElementId
   | MediaElementId
-  | ImageElementId;
+  | ImageElementId
+  | VideoElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -2055,11 +2057,45 @@ export interface ImageBlock {
   hidden: boolean;
 }
 
+export type VideoAspectRatio = '16:9' | '4:3' | '1:1' | '9:16';
+
+export type VideoPlayerWidth = 'narrow' | 'normal' | 'wide';
+
+export type VideoContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type VideoTextId = 'title' | 'subtitle';
+
+export type VideoElementId = 'title' | 'subtitle' | 'player';
+
+export interface VideoBlock {
+  id: string;
+  type: 'video';
+  theme: Theme;
+  /** Пропорции плеера. */
+  aspectRatio: VideoAspectRatio;
+  /** Ширина плеера. */
+  playerWidth: VideoPlayerWidth;
+  /** Ширина контента секции. */
+  contentWidth: VideoContentWidth;
+  /** Вертикальные отступы секции. */
+  spacing: Spacing;
+  /** Ссылка на видео (YouTube / VK Видео / Rutube / прямая ссылка на .mp4). */
+  videoUrl: string;
+  /** Обложка (постер) видео (Data URL или URL). */
+  poster: string;
+  /** Текстовые поля заголовка секции (HTML из RichText / RichField). */
+  content: Record<VideoTextId, string>;
+  offsets: Partial<Record<VideoElementId, Offset>>;
+  sizes: Partial<Record<VideoElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | FullImageBlock
   | MediaBlock
   | ImageBlock
+  | VideoBlock
   | LeadFormBlock
   | PricingBlock
   | CtaBlock

@@ -3,7 +3,7 @@ import { AlignJustify, AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, B
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'image' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'table' | 'html' | 'quiz' | 'calculator' | 'groups' | 'videoReviews' | 'ratings' | 'guarantee' | 'promo' | 'salaries' | 'roadmap' | 'articles' | 'promoBar' | 'anchorMenu' | 'floatingButton' | 'footer' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'image' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'table' | 'html' | 'quiz' | 'calculator' | 'groups' | 'videoReviews' | 'ratings' | 'guarantee' | 'promo' | 'salaries' | 'roadmap' | 'articles' | 'promoBar' | 'anchorMenu' | 'floatingButton' | 'footer' | 'gallery' | 'video' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -39,6 +39,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'menu',       title: 'Меню / шапка',     hint: 'Логотип · навигация · телефон · кнопка', icon: Menu,         category: 'Ещё блоки' },
   { type: 'textCols',   title: 'Текст в колонках', hint: 'Колонки · нумерованные · цитата',   icon: Columns3,          category: 'Ещё блоки' },
   { type: 'gallery',    title: 'Галерея',          hint: 'Сетка · мозаика · слайдер',         icon: Image,             category: 'Ещё блоки' },
+  { type: 'video',      title: 'Видео',            hint: 'YouTube · VK · Rutube · .mp4',      icon: Play,              category: 'Ещё блоки' },
   { type: 'timer',      title: 'Таймер',           hint: 'Обратный отсчёт до старта или акции', icon: Timer,           category: 'Ещё блоки' },
   { type: 'pricingTable', title: 'Таблица тарифов', hint: 'Сравнение планов и опций',          icon: Table,           category: 'Ещё блоки' },
   { type: 'logos',      title: 'Логотипы партнёров', hint: 'Сетка · бегущая строка',          icon: Building2,       category: 'Ещё блоки' },

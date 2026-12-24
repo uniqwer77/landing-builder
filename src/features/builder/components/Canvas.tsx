@@ -62,6 +62,7 @@ import { FooterBlockView } from '../blocks/footer/FooterBlockView';
 import { FullImageBlockView } from '../blocks/fullImage/FullImageBlockView';
 import { MediaBlockView } from '../blocks/media/MediaBlockView';
 import { ImageBlockView } from '../blocks/image/ImageBlockView';
+import { VideoBlockView } from '../blocks/video/VideoBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -207,6 +208,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <MediaBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'image' ? (
             <ImageBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'video' ? (
+            <VideoBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

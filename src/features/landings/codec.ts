@@ -120,6 +120,8 @@ import {
   sanitizeMediaSizeMap,
   sanitizeImageOffsetMap,
   sanitizeImageSizeMap,
+  sanitizeVideoOffsetMap,
+  sanitizeVideoSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -168,6 +170,7 @@ import { createFooter } from '../../../core/footerDefaults';
 import { createFullImage } from '../../../core/fullImageDefaults';
 import { createMedia, createNewMediaPhoto } from '../../../core/mediaDefaults';
 import { createImage } from '../../../core/imageDefaults';
+import { createVideo } from '../../../core/videoDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -479,6 +482,11 @@ import type {
   ImageAspectRatio,
   ImageBlock,
   ImageContentWidth,
+  VideoAspectRatio,
+  VideoBlock,
+  VideoContentWidth,
+  VideoPlayerWidth,
+  VideoTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -788,6 +796,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   fullImage: 'fullImage',
   media: 'media',
   image: 'image',
+  video: 'video',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4821,6 +4830,51 @@ function sanitizeImageBlock(candidate: Record<string, unknown>): ImageBlock {
   };
 }
 
+const VALID_VIDEO_RATIOS: readonly VideoAspectRatio[] = ['16:9', '4:3', '1:1', '9:16'];
+const VALID_VIDEO_PLAYER_WIDTHS: readonly VideoPlayerWidth[] = ['narrow', 'normal', 'wide'];
+const VALID_VIDEO_WIDTHS: readonly VideoContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const VIDEO_TEXT_KEYS: readonly VideoTextId[] = ['title', 'subtitle'];
+
+function sanitizeVideoBlock(candidate: Record<string, unknown>): VideoBlock {
+  const fallback = createVideo();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<VideoTextId, string> = { ...fallback.content };
+  for (const key of VIDEO_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key] as string;
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'video',
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    aspectRatio: VALID_VIDEO_RATIOS.includes(candidate.aspectRatio as VideoAspectRatio)
+      ? (candidate.aspectRatio as VideoAspectRatio)
+      : fallback.aspectRatio,
+    playerWidth: VALID_VIDEO_PLAYER_WIDTHS.includes(candidate.playerWidth as VideoPlayerWidth)
+      ? (candidate.playerWidth as VideoPlayerWidth)
+      : fallback.playerWidth,
+    contentWidth: VALID_VIDEO_WIDTHS.includes(candidate.contentWidth as VideoContentWidth)
+      ? (candidate.contentWidth as VideoContentWidth)
+      : fallback.contentWidth,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    videoUrl: typeof candidate.videoUrl === 'string' ? candidate.videoUrl : fallback.videoUrl,
+    poster: typeof candidate.poster === 'string' ? candidate.poster : fallback.poster,
+    content,
+    offsets: sanitizeVideoOffsetMap(candidate.offsets),
+    sizes: sanitizeVideoSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -5001,6 +5055,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'image') {
     return sanitizeImageBlock(candidate);
   }
+  if (candidate.type === 'video') {
+    return sanitizeVideoBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -5129,6 +5186,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'fullImage' ||
       obj.type === 'media' ||
       obj.type === 'image' ||
+      obj.type === 'video' ||
       obj.content)
   ) {
     return {

@@ -30,6 +30,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'menu',
   'textCols',
   'gallery',
+  'video',
   'timer',
   'pricingTable',
   'logos',

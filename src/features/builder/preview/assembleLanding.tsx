@@ -59,6 +59,7 @@ import { FooterSection } from '../../../../core/FooterSection';
 import { FullImageSection } from '../../../../core/FullImageSection';
 import { MediaSection } from '../../../../core/MediaSection';
 import { ImageSection } from '../../../../core/ImageSection';
+import { VideoSection } from '../../../../core/VideoSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -137,7 +138,9 @@ import footerCss from '../../../../core/footer.css?inline';
 import fullImageCss from '../../../../core/fullImage.css?inline';
 import mediaCss from '../../../../core/media.css?inline';
 import imageCss from '../../../../core/image.css?inline';
+import videoCss from '../../../../core/video.css?inline';
 import { MEDIA_INLINE_SCRIPT } from '../../../../core/mediaRuntime';
+import { VIDEO_INLINE_SCRIPT } from '../../../../core/videoRuntime';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -312,6 +315,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <MediaSection key={block.id} block={block} />
               ) : block.type === 'image' ? (
                 <ImageSection key={block.id} block={block} />
+              ) : block.type === 'video' ? (
+                <VideoSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -460,6 +465,7 @@ ${footerCss}
 ${fullImageCss}
 ${mediaCss}
 ${imageCss}
+${videoCss}
     </style>
   </head>
   <body>
@@ -546,6 +552,7 @@ ${imageCss}
       ${PROMO_BAR_INLINE_SCRIPT}
       ${ANCHOR_MENU_INLINE_SCRIPT}
       ${MEDIA_INLINE_SCRIPT}
+      ${VIDEO_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;
