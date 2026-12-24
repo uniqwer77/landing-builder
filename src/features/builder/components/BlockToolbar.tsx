@@ -474,7 +474,7 @@ export function BlockToolbar({ block, index, total }: Props) {
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
       const current = findLeadFormPreset(block);
-      const currentIdx = current ? LEAD_FORM_PRESETS.indexOf(current) : -1;
+      const currentIdx = LEAD_FORM_PRESETS.indexOf(current);
       const next = LEAD_FORM_PRESETS[(currentIdx + 1) % LEAD_FORM_PRESETS.length];
       updateBlock(block.id, buildLeadFormPresetPatch(block, next));
     } else if (block.type === 'pricing') {
