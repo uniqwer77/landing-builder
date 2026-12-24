@@ -104,6 +104,8 @@ import {
   sanitizeSalariesSizeMap,
   sanitizeRoadmapOffsetMap,
   sanitizeRoadmapSizeMap,
+  sanitizeArticlesOffsetMap,
+  sanitizeArticlesSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -144,6 +146,7 @@ import { createGuarantee } from '../../../core/guaranteeDefaults';
 import { createPromo } from '../../../core/promoDefaults';
 import { createSalaries } from '../../../core/salariesDefaults';
 import { createRoadmap } from '../../../core/roadmapDefaults';
+import { createArticles } from '../../../core/articlesDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -421,6 +424,11 @@ import type {
   RoadmapItem,
   RoadmapLayout,
   RoadmapTextId,
+  ArticlesBlock,
+  ArticlesContentWidth,
+  ArticlesItem,
+  ArticlesLayout,
+  ArticlesTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -716,6 +724,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   guarantee: 'guarantee',
   salaries: 'salaries',
   roadmap: 'roadmap',
+  articles: 'articles',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4294,6 +4303,73 @@ function sanitizeRoadmapBlock(candidate: Record<string, unknown>): RoadmapBlock 
   };
 }
 
+const VALID_ARTICLES_LAYOUTS: ArticlesLayout[] = ['cards', 'list', 'featured'];
+const VALID_ARTICLES_WIDTHS: ArticlesContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const ARTICLES_TEXT_KEYS: ArticlesTextId[] = ['title', 'subtitle'];
+
+function sanitizeArticlesBlock(candidate: Record<string, unknown>): ArticlesBlock {
+  const fallback = createArticles();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<ArticlesTextId, string> = { ...fallback.content };
+  for (const key of ARTICLES_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: ArticlesItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: ArticlesItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `ar-${crypto.randomUUID().slice(0, 8)}`,
+        title: typeof obj.title === 'string' ? obj.title : '',
+        excerpt: typeof obj.excerpt === 'string' ? obj.excerpt : '',
+        category: typeof obj.category === 'string' ? obj.category : '',
+        date: typeof obj.date === 'string' ? obj.date : '',
+        image: typeof obj.image === 'string' ? obj.image : '',
+        href: typeof obj.href === 'string' ? obj.href : '',
+      });
+    }
+    items = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'articles',
+    layout: VALID_ARTICLES_LAYOUTS.includes(candidate.layout as ArticlesLayout)
+      ? (candidate.layout as ArticlesLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_ARTICLES_WIDTHS.includes(candidate.contentWidth as ArticlesContentWidth)
+      ? (candidate.contentWidth as ArticlesContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    items,
+    content,
+    offsets: sanitizeArticlesOffsetMap(candidate.offsets),
+    sizes: sanitizeArticlesSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4450,6 +4526,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'roadmap') {
     return sanitizeRoadmapBlock(candidate);
   }
+  if (candidate.type === 'articles') {
+    return sanitizeArticlesBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4570,6 +4649,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'promo' ||
       obj.type === 'salaries' ||
       obj.type === 'roadmap' ||
+      obj.type === 'articles' ||
       obj.content)
   ) {
     return {

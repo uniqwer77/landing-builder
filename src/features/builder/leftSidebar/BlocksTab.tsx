@@ -58,6 +58,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'promo',
   'salaries',
   'roadmap',
+  'articles',
 ]);
 
 export function BlocksTab() {

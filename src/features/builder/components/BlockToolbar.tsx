@@ -309,6 +309,12 @@ import {
   findRoadmapPreset,
   getRoadmapPresetLabel,
 } from '../blocks/roadmap/presets';
+import {
+  ARTICLES_PRESETS,
+  buildArticlesPresetPatch,
+  findArticlesPreset,
+  getArticlesPresetLabel,
+} from '../blocks/articles/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -429,7 +435,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                         ? getSalariesPresetLabel(block)
                                                                                                         : block.type === 'roadmap'
                                                                                                           ? getRoadmapPresetLabel(block)
-                                                                                                          : getCoverPresetLabel(block);
+                                                                                                          : block.type === 'articles'
+                                                                                                            ? getArticlesPresetLabel(block)
+                                                                                                            : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -694,6 +702,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? ROADMAP_PRESETS.indexOf(current) : -1;
       const next = ROADMAP_PRESETS[(currentIdx + 1) % ROADMAP_PRESETS.length];
       updateBlock(block.id, buildRoadmapPresetPatch(next));
+    } else if (block.type === 'articles') {
+      const current = findArticlesPreset(block);
+      const currentIdx = current ? ARTICLES_PRESETS.indexOf(current) : -1;
+      const next = ARTICLES_PRESETS[(currentIdx + 1) % ARTICLES_PRESETS.length];
+      updateBlock(block.id, buildArticlesPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

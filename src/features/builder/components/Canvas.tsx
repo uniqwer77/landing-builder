@@ -54,6 +54,7 @@ import { GuaranteeBlockView } from '../blocks/guarantee/GuaranteeBlockView';
 import { PromoBlockView } from '../blocks/promo/PromoBlockView';
 import { SalariesBlockView } from '../blocks/salaries/SalariesBlockView';
 import { RoadmapBlockView } from '../blocks/roadmap/RoadmapBlockView';
+import { ArticlesBlockView } from '../blocks/articles/ArticlesBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -183,6 +184,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <SalariesBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'roadmap' ? (
             <RoadmapBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'articles' ? (
+            <ArticlesBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

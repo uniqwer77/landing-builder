@@ -1802,6 +1802,40 @@ export interface RoadmapBlock {
   hidden: boolean;
 }
 
+export interface ArticlesItem {
+  id: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  date: string;
+  image: string;
+  href: string;
+}
+
+export type ArticlesLayout = 'cards' | 'list' | 'featured';
+
+export type ArticlesContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type ArticlesTextId = 'title' | 'subtitle';
+
+export type ArticlesElementId = 'title' | 'subtitle' | 'list';
+
+export interface ArticlesBlock {
+  id: string;
+  type: 'articles';
+  layout: ArticlesLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: ArticlesContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  items: ArticlesItem[];
+  content: Record<ArticlesTextId, string>;
+  offsets: Partial<Record<ArticlesElementId, Offset>>;
+  sizes: Partial<Record<ArticlesElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1854,4 +1888,5 @@ export type LandingBlock =
   | GuaranteeBlock
   | PromoBlock
   | SalariesBlock
-  | RoadmapBlock;
+  | RoadmapBlock
+  | ArticlesBlock;
