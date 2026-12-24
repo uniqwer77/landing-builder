@@ -218,7 +218,8 @@ export type AnyTextId =
   | TableTextId
   | CalculatorTextId
   | PromoBarTextId
-  | FooterTextId;
+  | FooterTextId
+  | FullImageTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -263,7 +264,8 @@ export type AnyElementId =
   | CalculatorElementId
   | PromoBarElementId
   | AnchorMenuElementId
-  | FooterElementId;
+  | FooterElementId
+  | FullImageElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1962,8 +1964,36 @@ export interface FooterBlock {
   hidden: boolean;
 }
 
+export type FullImageHeight = 'short' | 'medium' | 'tall';
+
+export type FullImageAlign = 'left' | 'center';
+
+export type FullImageTextId = 'eyebrow' | 'title' | 'subtitle' | 'buttonText';
+
+export type FullImageElementId = 'eyebrow' | 'title' | 'subtitle' | 'button';
+
+export interface FullImageBlock {
+  id: string;
+  type: 'fullImage';
+  theme: Theme;
+  height: FullImageHeight;
+  align: FullImageAlign;
+  scrim: boolean;
+  spacing: Spacing;
+  /** Изображение баннера (Data URL или внешний URL). */
+  image: string;
+  /** Текст плейсхолдера, когда фото не загружено. */
+  imagePlaceholder: string;
+  /** Текстовые поля поверх фото (HTML из RichText / RichField). */
+  content: Record<FullImageTextId, string>;
+  offsets: Partial<Record<FullImageElementId, Offset>>;
+  sizes: Partial<Record<FullImageElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
+  | FullImageBlock
   | LeadFormBlock
   | PricingBlock
   | CtaBlock

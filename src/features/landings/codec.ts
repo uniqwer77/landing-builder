@@ -114,6 +114,8 @@ import {
   sanitizeFloatingButtonSizeMap,
   sanitizeFooterOffsetMap,
   sanitizeFooterSizeMap,
+  sanitizeFullImageOffsetMap,
+  sanitizeFullImageSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -159,6 +161,7 @@ import { createPromoBar } from '../../../core/promoBarDefaults';
 import { createAnchorMenu } from '../../../core/anchorMenuDefaults';
 import { createFloatingButton } from '../../../core/floatingButtonDefaults';
 import { createFooter } from '../../../core/footerDefaults';
+import { createFullImage } from '../../../core/fullImageDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -459,6 +462,10 @@ import type {
   FooterLink,
   FooterTheme,
   FooterVariant,
+  FullImageAlign,
+  FullImageBlock,
+  FullImageHeight,
+  FullImageTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -759,6 +766,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   anchorMenu: 'anchorMenu',
   floatingButton: 'floatingButton',
   footer: 'footer',
+  fullImage: 'fullImage',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4651,6 +4659,51 @@ function sanitizeFooterBlock(candidate: Record<string, unknown>): FooterBlock {
   };
 }
 
+const VALID_FULL_IMAGE_HEIGHTS: readonly FullImageHeight[] = ['short', 'medium', 'tall'];
+const VALID_FULL_IMAGE_ALIGNS: readonly FullImageAlign[] = ['left', 'center'];
+const FULL_IMAGE_TEXT_KEYS: FullImageTextId[] = ['eyebrow', 'title', 'subtitle', 'buttonText'];
+
+function sanitizeFullImageBlock(candidate: Record<string, unknown>): FullImageBlock {
+  const fallback = createFullImage();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<FullImageTextId, string> = { ...fallback.content };
+  for (const key of FULL_IMAGE_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'fullImage',
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    height: VALID_FULL_IMAGE_HEIGHTS.includes(candidate.height as FullImageHeight)
+      ? (candidate.height as FullImageHeight)
+      : fallback.height,
+    align: VALID_FULL_IMAGE_ALIGNS.includes(candidate.align as FullImageAlign)
+      ? (candidate.align as FullImageAlign)
+      : fallback.align,
+    scrim: typeof candidate.scrim === 'boolean' ? candidate.scrim : fallback.scrim,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    image: typeof candidate.image === 'string' ? candidate.image : fallback.image,
+    imagePlaceholder:
+      typeof candidate.imagePlaceholder === 'string'
+        ? candidate.imagePlaceholder
+        : fallback.imagePlaceholder,
+    content,
+    offsets: sanitizeFullImageOffsetMap(candidate.offsets),
+    sizes: sanitizeFullImageSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4822,6 +4875,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'footer') {
     return sanitizeFooterBlock(candidate);
   }
+  if (candidate.type === 'fullImage') {
+    return sanitizeFullImageBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4947,6 +5003,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'anchorMenu' ||
       obj.type === 'floatingButton' ||
       obj.type === 'footer' ||
+      obj.type === 'fullImage' ||
       obj.content)
   ) {
     return {

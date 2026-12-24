@@ -118,6 +118,8 @@ import type {
   FloatingButtonElementId,
   FooterBlock,
   FooterElementId,
+  FullImageBlock,
+  FullImageElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -559,6 +561,15 @@ const FLOATING_BUTTON_ELEMENT_ID_SET = new Set<string>(FLOATING_BUTTON_ELEMENT_I
 export const FOOTER_ELEMENT_IDS: readonly FooterElementId[] = ['brand', 'tagline', 'note'] as const;
 
 const FOOTER_ELEMENT_ID_SET = new Set<string>(FOOTER_ELEMENT_IDS);
+
+export const FULL_IMAGE_ELEMENT_IDS: readonly FullImageElementId[] = [
+  'eyebrow',
+  'title',
+  'subtitle',
+  'button',
+] as const;
+
+const FULL_IMAGE_ELEMENT_ID_SET = new Set<string>(FULL_IMAGE_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -1475,6 +1486,22 @@ export function sanitizeFooterSizeMap(
   >;
 }
 
+export function sanitizeFullImageOffsetMap(
+  raw: unknown,
+): Partial<Record<FullImageElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => FULL_IMAGE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<FullImageElementId, Offset>
+  >;
+}
+
+export function sanitizeFullImageSizeMap(
+  raw: unknown,
+): Partial<Record<FullImageElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => FULL_IMAGE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<FullImageElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1578,7 +1605,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'promoBar' ||
     block.type === 'anchorMenu' ||
     block.type === 'floatingButton' ||
-    block.type === 'footer'
+    block.type === 'footer' ||
+    block.type === 'fullImage'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1649,6 +1677,7 @@ export function normalizeBlockResponsive(block: PromoBarBlock): PromoBarBlock;
 export function normalizeBlockResponsive(block: AnchorMenuBlock): AnchorMenuBlock;
 export function normalizeBlockResponsive(block: FloatingButtonBlock): FloatingButtonBlock;
 export function normalizeBlockResponsive(block: FooterBlock): FooterBlock;
+export function normalizeBlockResponsive(block: FullImageBlock): FullImageBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -2020,6 +2049,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeFooterOffsetMap(block.offsets),
       sizes: sanitizeFooterSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'fullImage') {
+    return {
+      ...block,
+      offsets: sanitizeFullImageOffsetMap(block.offsets),
+      sizes: sanitizeFullImageSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
@@ -2539,6 +2575,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'fullImage') {
+    const key = el as FullImageElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
@@ -2622,7 +2667,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'promoBar' ||
     block.type === 'anchorMenu' ||
     block.type === 'floatingButton' ||
-    block.type === 'footer'
+    block.type === 'footer' ||
+    block.type === 'fullImage'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

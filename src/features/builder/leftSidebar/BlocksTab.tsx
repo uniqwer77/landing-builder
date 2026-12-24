@@ -7,6 +7,7 @@ import styles from './LeftSidebar.module.css';
 
 const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'cover',
+  'fullImage',
   'leadForm',
   'pricing',
   'cta',

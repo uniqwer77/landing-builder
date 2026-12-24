@@ -59,6 +59,7 @@ import { PromoBarBlockView } from '../blocks/promoBar/PromoBarBlockView';
 import { AnchorMenuBlockView } from '../blocks/anchorMenu/AnchorMenuBlockView';
 import { FloatingButtonBlockView } from '../blocks/floatingButton/FloatingButtonBlockView';
 import { FooterBlockView } from '../blocks/footer/FooterBlockView';
+import { FullImageBlockView } from '../blocks/fullImage/FullImageBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -198,6 +199,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <FloatingButtonBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'footer' ? (
             <FooterBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'fullImage' ? (
+            <FullImageBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

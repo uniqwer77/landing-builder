@@ -526,6 +526,17 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'fullImage') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitleText = htmlToLines(firstVisible.content.subtitle).join(' ').trim();
+    const btnText = htmlToLines(firstVisible.content.buttonText).join(' ').trim();
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitleText || 'Фото на всю ширину',
+      ctaLabel: btnText || 'Записаться',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||
