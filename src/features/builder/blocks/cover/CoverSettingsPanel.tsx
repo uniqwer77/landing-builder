@@ -48,8 +48,8 @@ export function CoverSettingsPanel() {
           {COVER_PRESETS.map((p, i) => (
             <button
               key={p.id}
-              className={p.id === active?.id ? styles.presetOn : undefined}
-              onClick={() => updateBlock(block.id, { layout: p.layout, theme: p.theme })}
+              className={p.id === active.id ? styles.presetOn : undefined}
+              onClick={() => updateBlock(block.id, { layout: p.layout })}
             >
               <b>{i + 1}</b> {p.label}
             </button>

@@ -774,9 +774,9 @@ export function BlockToolbar({ block, index, total }: Props) {
       updateBlock(block.id, buildFullImagePresetPatch(next));
     } else {
       const current = findPreset(block);
-      const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;
+      const currentIdx = COVER_PRESETS.indexOf(current);
       const next = COVER_PRESETS[(currentIdx + 1) % COVER_PRESETS.length];
-      updateBlock(block.id, { layout: next.layout, theme: next.theme });
+      updateBlock(block.id, { layout: next.layout });
     }
   };
 
