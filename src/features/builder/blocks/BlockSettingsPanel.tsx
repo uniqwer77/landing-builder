@@ -45,6 +45,7 @@ import { TableSettingsPanel } from './table/TableSettingsPanel';
 import { HtmlSettingsPanel } from './html/HtmlSettingsPanel';
 import { QuizSettingsPanel } from './quiz/QuizSettingsPanel';
 import { CalculatorSettingsPanel } from './calculator/CalculatorSettingsPanel';
+import { GroupsSettingsPanel } from './groups/GroupsSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -146,6 +147,8 @@ export function BlockSettingsPanel() {
       return <QuizSettingsPanel key={block.id} block={block} />;
     case 'calculator':
       return <CalculatorSettingsPanel key={block.id} block={block} />;
+    case 'groups':
+      return <GroupsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

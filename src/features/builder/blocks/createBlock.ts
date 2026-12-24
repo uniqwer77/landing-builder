@@ -43,6 +43,7 @@ import { createTable } from '../../../../core/tableDefaults';
 import { createHtml } from '../../../../core/htmlDefaults';
 import { createQuiz } from '../../../../core/quizDefaults';
 import { createCalculator } from '../../../../core/calculatorDefaults';
+import { createGroups } from '../../../../core/groupsDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -136,6 +137,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createQuiz();
     case 'calculator':
       return createCalculator();
+    case 'groups':
+      return createGroups();
     case 'cover':
     default:
       return createCover();

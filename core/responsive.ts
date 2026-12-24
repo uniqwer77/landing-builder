@@ -94,6 +94,8 @@ import type {
   QuizElementId,
   CalculatorBlock,
   CalculatorElementId,
+  GroupsBlock,
+  GroupsElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -463,6 +465,14 @@ export const CALCULATOR_ELEMENT_IDS: readonly CalculatorElementId[] = [
 ] as const;
 
 const CALCULATOR_ELEMENT_ID_SET = new Set<string>(CALCULATOR_ELEMENT_IDS);
+
+export const GROUPS_ELEMENT_IDS: readonly GroupsElementId[] = [
+  'title',
+  'subtitle',
+  'list',
+] as const;
+
+const GROUPS_ELEMENT_ID_SET = new Set<string>(GROUPS_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -1187,6 +1197,22 @@ export function sanitizeCalculatorSizeMap(
   >;
 }
 
+export function sanitizeGroupsOffsetMap(
+  raw: unknown,
+): Partial<Record<GroupsElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => GROUPS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<GroupsElementId, Offset>
+  >;
+}
+
+export function sanitizeGroupsSizeMap(
+  raw: unknown,
+): Partial<Record<GroupsElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => GROUPS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<GroupsElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1278,7 +1304,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'files' ||
     block.type === 'table' ||
     block.type === 'quiz' ||
-    block.type === 'calculator'
+    block.type === 'calculator' ||
+    block.type === 'groups'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1337,6 +1364,7 @@ export function normalizeBlockResponsive(block: TableBlock): TableBlock;
 export function normalizeBlockResponsive(block: HtmlBlock): HtmlBlock;
 export function normalizeBlockResponsive(block: QuizBlock): QuizBlock;
 export function normalizeBlockResponsive(block: CalculatorBlock): CalculatorBlock;
+export function normalizeBlockResponsive(block: GroupsBlock): GroupsBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1624,6 +1652,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeCalculatorOffsetMap(block.offsets),
       sizes: sanitizeCalculatorSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'groups') {
+    return {
+      ...block,
+      offsets: sanitizeGroupsOffsetMap(block.offsets),
+      sizes: sanitizeGroupsSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
@@ -2035,6 +2070,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'groups') {
+    const key = el as GroupsElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
@@ -2106,7 +2150,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'files' ||
     block.type === 'table' ||
     block.type === 'quiz' ||
-    block.type === 'calculator'
+    block.type === 'calculator' ||
+    block.type === 'groups'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

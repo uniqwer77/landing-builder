@@ -1582,6 +1582,41 @@ export interface CalculatorBlock {
   hidden: boolean;
 }
 
+export type GroupsLayout = 'table' | 'cards';
+
+export type GroupsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type GroupsTextId = 'title' | 'subtitle' | 'buttonText';
+
+export type GroupsElementId = 'title' | 'subtitle' | 'list';
+
+export interface GroupItem {
+  id: string;
+  name: string;
+  age: string;
+  start: string;
+  days: string;
+  time: string;
+  seats: number;
+  price: string;
+}
+
+export interface GroupsBlock {
+  id: string;
+  type: 'groups';
+  layout: GroupsLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: GroupsContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  groups: GroupItem[];
+  content: Record<GroupsTextId, string>;
+  offsets: Partial<Record<GroupsElementId, Offset>>;
+  sizes: Partial<Record<GroupsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1627,4 +1662,5 @@ export type LandingBlock =
   | TableBlock
   | HtmlBlock
   | QuizBlock
-  | CalculatorBlock;
+  | CalculatorBlock
+  | GroupsBlock;
