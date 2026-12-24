@@ -54,6 +54,7 @@ import { createArticles } from '../../../../core/articlesDefaults';
 import { createPromoBar } from '../../../../core/promoBarDefaults';
 import { createAnchorMenu } from '../../../../core/anchorMenuDefaults';
 import { createFloatingButton } from '../../../../core/floatingButtonDefaults';
+import { createFooter } from '../../../../core/footerDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -169,6 +170,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createAnchorMenu();
     case 'floatingButton':
       return createFloatingButton();
+    case 'footer':
+      return createFooter();
     case 'cover':
     default:
       return createCover();

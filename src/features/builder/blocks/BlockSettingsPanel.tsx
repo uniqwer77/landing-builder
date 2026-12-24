@@ -56,6 +56,7 @@ import { ArticlesSettingsPanel } from './articles/ArticlesSettingsPanel';
 import { PromoBarSettingsPanel } from './promoBar/PromoBarSettingsPanel';
 import { AnchorMenuSettingsPanel } from './anchorMenu/AnchorMenuSettingsPanel';
 import { FloatingButtonSettingsPanel } from './floatingButton/FloatingButtonSettingsPanel';
+import { FooterSettingsPanel } from './footer/FooterSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -179,6 +180,8 @@ export function BlockSettingsPanel() {
       return <AnchorMenuSettingsPanel key={block.id} block={block} />;
     case 'floatingButton':
       return <FloatingButtonSettingsPanel key={block.id} block={block} />;
+    case 'footer':
+      return <FooterSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

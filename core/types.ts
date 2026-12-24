@@ -217,7 +217,8 @@ export type AnyTextId =
   | SubscribeTextId
   | TableTextId
   | CalculatorTextId
-  | PromoBarTextId;
+  | PromoBarTextId
+  | FooterTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -261,7 +262,8 @@ export type AnyElementId =
   | QuizElementId
   | CalculatorElementId
   | PromoBarElementId
-  | AnchorMenuElementId;
+  | AnchorMenuElementId
+  | FooterElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1922,6 +1924,44 @@ export interface FloatingButtonBlock {
   hidden: boolean;
 }
 
+export type FooterVariant = 'standard' | 'compact';
+
+export type FooterTheme = 'auto' | 'accent' | 'light' | 'dark';
+
+export type FooterContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type FooterTextId = 'brand' | 'tagline' | 'note';
+
+export type FooterElementId = FooterTextId;
+
+export interface FooterLink {
+  id: string;
+  label: string;
+  href: string;
+}
+
+export interface FooterColumn {
+  id: string;
+  title: string;
+  links: FooterLink[];
+}
+
+export interface FooterBlock {
+  id: string;
+  type: 'footer';
+  variant: FooterVariant;
+  theme: FooterTheme;
+  spacing: Spacing;
+  contentWidth: FooterContentWidth;
+  /** Текстовые поля подвала (HTML из RichText / RichField). */
+  content: Record<FooterTextId, string>;
+  /** Колонки ссылок. */
+  columns: FooterColumn[];
+  offsets: Partial<Record<FooterElementId, Offset>>;
+  sizes: Partial<Record<FooterElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1978,4 +2018,5 @@ export type LandingBlock =
   | ArticlesBlock
   | PromoBarBlock
   | AnchorMenuBlock
-  | FloatingButtonBlock;
+  | FloatingButtonBlock
+  | FooterBlock;

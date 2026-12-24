@@ -126,6 +126,7 @@ import type {
   AnchorMenuBlock,
   AnchorMenuItem,
   FloatingButtonBlock,
+  FooterBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -199,7 +200,8 @@ export type BlockPatch =
   | Partial<Omit<ArticlesBlock, 'id' | 'type'>>
   | Partial<Omit<PromoBarBlock, 'id' | 'type'>>
   | Partial<Omit<AnchorMenuBlock, 'id' | 'type'>>
-  | Partial<Omit<FloatingButtonBlock, 'id' | 'type'>>;
+  | Partial<Omit<FloatingButtonBlock, 'id' | 'type'>>
+  | Partial<Omit<FooterBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];

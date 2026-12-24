@@ -333,6 +333,12 @@ import {
   FLOATING_BUTTON_PRESETS,
   getFloatingButtonPresetLabel,
 } from '../blocks/floatingButton/presets';
+import {
+  buildFooterPresetPatch,
+  findFooterPreset,
+  FOOTER_PRESETS,
+  getFooterPresetLabel,
+} from '../blocks/footer/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -461,7 +467,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                                 ? getAnchorMenuPresetLabel(block)
                                                                                                                 : block.type === 'floatingButton'
                                                                                                                   ? getFloatingButtonPresetLabel(block)
-                                                                                                                  : getCoverPresetLabel(block);
+                                                                                                                  : block.type === 'footer'
+                                                                                                                    ? getFooterPresetLabel(block)
+                                                                                                                    : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -746,6 +754,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? FLOATING_BUTTON_PRESETS.indexOf(current) : -1;
       const next = FLOATING_BUTTON_PRESETS[(currentIdx + 1) % FLOATING_BUTTON_PRESETS.length];
       updateBlock(block.id, buildFloatingButtonPresetPatch(next));
+    } else if (block.type === 'footer') {
+      const current = findFooterPreset(block);
+      const currentIdx = current ? FOOTER_PRESETS.indexOf(current) : -1;
+      const next = FOOTER_PRESETS[(currentIdx + 1) % FOOTER_PRESETS.length];
+      updateBlock(block.id, buildFooterPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

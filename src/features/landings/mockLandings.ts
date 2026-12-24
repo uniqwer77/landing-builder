@@ -516,6 +516,16 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'footer') {
+    const brandLines = htmlToLines(firstVisible.content.brand);
+    const taglineText = htmlToLines(firstVisible.content.tagline).join(' ').trim();
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(brandLines, landing.title),
+      subtitle: taglineText || 'Подвал сайта',
+      ctaLabel: 'Перейти',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

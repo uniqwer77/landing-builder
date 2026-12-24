@@ -112,6 +112,8 @@ import {
   sanitizeAnchorMenuSizeMap,
   sanitizeFloatingButtonOffsetMap,
   sanitizeFloatingButtonSizeMap,
+  sanitizeFooterOffsetMap,
+  sanitizeFooterSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -156,6 +158,7 @@ import { createArticles } from '../../../core/articlesDefaults';
 import { createPromoBar } from '../../../core/promoBarDefaults';
 import { createAnchorMenu } from '../../../core/anchorMenuDefaults';
 import { createFloatingButton } from '../../../core/floatingButtonDefaults';
+import { createFooter } from '../../../core/footerDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -450,6 +453,12 @@ import type {
   FloatingButtonChannel,
   FloatingButtonContentWidth,
   FloatingButtonPosition,
+  FooterBlock,
+  FooterColumn,
+  FooterContentWidth,
+  FooterLink,
+  FooterTheme,
+  FooterVariant,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -749,6 +758,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   promoBar: 'promoBar',
   anchorMenu: 'anchorMenu',
   floatingButton: 'floatingButton',
+  footer: 'footer',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4553,6 +4563,94 @@ function sanitizeFloatingButtonBlock(candidate: Record<string, unknown>): Floati
   };
 }
 
+const VALID_FOOTER_VARIANTS: FooterVariant[] = ['standard', 'compact'];
+const VALID_FOOTER_THEMES: FooterTheme[] = ['auto', 'accent', 'light', 'dark'];
+const VALID_FOOTER_WIDTHS: FooterContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+
+function ensureRichHtml(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  return trimmed.includes('<') ? raw : `<p>${raw}</p>`;
+}
+
+function sanitizeFooterColumns(raw: unknown, fallback: FooterColumn[]): FooterColumn[] {
+  if (!Array.isArray(raw)) return fallback;
+  const cols: FooterColumn[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const col = raw[i];
+    if (!col || typeof col !== 'object') continue;
+    const c = col as Record<string, unknown>;
+    const rawLinks = Array.isArray(c.links) ? c.links : [];
+    const links: FooterLink[] = [];
+    for (let j = 0; j < rawLinks.length; j += 1) {
+      const l = rawLinks[j];
+      if (!l || typeof l !== 'object') continue;
+      const item = l as Record<string, unknown>;
+      links.push({
+        id:
+          typeof item.id === 'string' && item.id.trim()
+            ? item.id
+            : `fl-${i}-${j}-${crypto.randomUUID().slice(0, 6)}`,
+        label: ensureRichHtml(item.label),
+        href: typeof item.href === 'string' ? item.href : '#',
+      });
+    }
+    cols.push({
+      id:
+        typeof c.id === 'string' && c.id.trim()
+          ? c.id
+          : `fc-${i}-${crypto.randomUUID().slice(0, 6)}`,
+      title: ensureRichHtml(c.title),
+      links,
+    });
+  }
+  return cols.length > 0 ? cols : fallback;
+}
+
+function sanitizeFooterBlock(candidate: Record<string, unknown>): FooterBlock {
+  const fallback = createFooter();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const pickRich = (
+    contentKey: 'brand' | 'tagline' | 'note',
+    legacyKey: 'brand' | 'tagline' | 'note',
+  ): string => {
+    if (typeof rawContent[contentKey] === 'string') return rawContent[contentKey];
+    if (typeof candidate[legacyKey] === 'string') return `<p>${candidate[legacyKey]}</p>`;
+    return fallback.content[contentKey];
+  };
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'footer',
+    variant: VALID_FOOTER_VARIANTS.includes(candidate.variant as FooterVariant)
+      ? (candidate.variant as FooterVariant)
+      : fallback.variant,
+    theme: VALID_FOOTER_THEMES.includes(candidate.theme as FooterTheme)
+      ? (candidate.theme as FooterTheme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_FOOTER_WIDTHS.includes(candidate.contentWidth as FooterContentWidth)
+      ? (candidate.contentWidth as FooterContentWidth)
+      : fallback.contentWidth,
+    content: {
+      brand: pickRich('brand', 'brand'),
+      tagline: pickRich('tagline', 'tagline'),
+      note: pickRich('note', 'note'),
+    },
+    columns: sanitizeFooterColumns(candidate.columns, fallback.columns),
+    offsets: sanitizeFooterOffsetMap(candidate.offsets),
+    sizes: sanitizeFooterSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4721,6 +4819,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'floatingButton') {
     return sanitizeFloatingButtonBlock(candidate);
   }
+  if (candidate.type === 'footer') {
+    return sanitizeFooterBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4845,6 +4946,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'promoBar' ||
       obj.type === 'anchorMenu' ||
       obj.type === 'floatingButton' ||
+      obj.type === 'footer' ||
       obj.content)
   ) {
     return {
