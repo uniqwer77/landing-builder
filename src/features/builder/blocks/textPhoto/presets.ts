@@ -1,19 +1,17 @@
-import type { TextPhotoBlock, TextPhotoLayout, Theme } from '../../../../../core/types';
+import type { TextPhotoBlock, TextPhotoLayout } from '../../../../../core/types';
 
-export type TextPhotoPresetId = 'right' | 'left' | 'top' | 'dark';
+export type TextPhotoPresetId = 'right' | 'left' | 'top';
 
 export interface TextPhotoPreset {
   id: TextPhotoPresetId;
   label: string;
   layout: TextPhotoLayout;
-  theme: Theme;
 }
 
 export const TEXT_PHOTO_PRESETS: TextPhotoPreset[] = [
-  { id: 'right', label: 'Фото справа', layout: 'right', theme: 'auto' },
-  { id: 'left', label: 'Фото слева', layout: 'left', theme: 'auto' },
-  { id: 'top', label: 'Фото сверху', layout: 'top', theme: 'auto' },
-  { id: 'dark', label: 'Тёмный', layout: 'right', theme: 'dark' },
+  { id: 'right', label: 'Фото справа', layout: 'right' },
+  { id: 'left', label: 'Фото слева', layout: 'left' },
+  { id: 'top', label: 'Фото сверху', layout: 'top' },
 ];
 
 const LAYOUT_FALLBACK_LABELS: Record<TextPhotoLayout, string> = {
@@ -23,21 +21,15 @@ const LAYOUT_FALLBACK_LABELS: Record<TextPhotoLayout, string> = {
 };
 
 export function findTextPhotoPreset(
-  block: Pick<TextPhotoBlock, 'layout' | 'theme'>,
+  block: Pick<TextPhotoBlock, 'layout'>,
 ): TextPhotoPreset | undefined {
-  const theme = block.theme ?? 'auto';
-  return TEXT_PHOTO_PRESETS.find((p) => p.layout === block.layout && p.theme === theme);
+  return TEXT_PHOTO_PRESETS.find((p) => p.layout === block.layout);
 }
 
 export function getTextPhotoPresetLabel(
-  block: Pick<TextPhotoBlock, 'layout' | 'theme'>,
+  block: Pick<TextPhotoBlock, 'layout'>,
 ): string {
-  const preset = findTextPhotoPreset(block);
-  if (preset) return preset.label;
-  const base = LAYOUT_FALLBACK_LABELS[block.layout];
-  if (block.theme === 'dark') return `${base} · тёмный`;
-  if (block.theme === 'light') return `${base} · светлый`;
-  return base;
+  return findTextPhotoPreset(block)?.label ?? LAYOUT_FALLBACK_LABELS[block.layout];
 }
 
 export function buildTextPhotoPresetPatch(
@@ -45,6 +37,5 @@ export function buildTextPhotoPresetPatch(
 ): Partial<Omit<TextPhotoBlock, 'id' | 'type'>> {
   return {
     layout: preset.layout,
-    theme: preset.theme,
   };
 }

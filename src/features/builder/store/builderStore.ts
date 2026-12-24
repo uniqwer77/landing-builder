@@ -693,6 +693,7 @@ export const useBuilderStore = create<BuilderState>()(
                         next.type === 'steps' ||
                         next.type === 'locations' ||
                         next.type === 'contacts' ||
+                        next.type === 'textPhoto' ||
                         next.type === 'zigzag' ||
                         next.type === 'tabs' ||
                         next.type === 'audience' ||
