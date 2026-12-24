@@ -685,6 +685,26 @@ export const useBuilderStore = create<BuilderState>()(
                     if (
                       resetLocalAccent &&
                       (next.type === 'pricing' ||
+                        next.type === 'carousel' ||
+                        next.type === 'grid' ||
+                        next.type === 'platform' ||
+                        next.type === 'merits' ||
+                        next.type === 'steps' ||
+                        next.type === 'locations' ||
+                        next.type === 'zigzag' ||
+                        next.type === 'tabs' ||
+                        next.type === 'audience' ||
+                        next.type === 'schedule' ||
+                        next.type === 'certificate' ||
+                        next.type === 'files' ||
+                        next.type === 'calculator' ||
+                        next.type === 'groups' ||
+                        next.type === 'videoReviews' ||
+                        next.type === 'guarantee' ||
+                        next.type === 'promo' ||
+                        next.type === 'salaries' ||
+                        next.type === 'roadmap' ||
+                        next.type === 'articles' ||
                         next.type === 'promoBar' ||
                         next.type === 'anchorMenu' ||
                         next.type === 'floatingButton') &&

@@ -88,7 +88,6 @@ function readImageAsDataUrl(file: File): Promise<string> {
 
 export function CertificateSettingsPanel({ block }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const updateCertificatePoint = useBuilderStore((s) => s.updateCertificatePoint);
@@ -97,7 +96,7 @@ export function CertificateSettingsPanel({ block }: Props) {
   const removeBlock = useBuilderStore((s) => s.removeBlock);
 
   const activePreset = findCertificatePreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent = block.accentColor ? normalizeHexColor(block.accentColor) : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -207,6 +206,36 @@ export function CertificateSettingsPanel({ block }: Props) {
             ]}
             onChange={(theme) => updateBlock(block.id, { theme })}
           />
+        </Field>
+        <Field label="Акцентный цвет">
+          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
+            {CERTIFICATE_ACCENT_COLORS.map((swatch) => {
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent === normalized;
+              return (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  aria-label={swatch.label}
+                  title={swatch.label}
+                  className={styles.swatchBtn}
+                  data-active={isActive ? 'true' : undefined}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
+                >
+                  <span
+                    className={styles.swatchFill}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                </button>
+              );
+            })}
+          </div>
         </Field>
       </section>
 
@@ -330,34 +359,6 @@ export function CertificateSettingsPanel({ block }: Props) {
         <button type="button" className={styles.addBtn} onClick={addPoint}>
           <Plus size={15} /> Добавить пункт
         </button>
-      </Section>
-
-      <Section title="Оформление">
-        <Field label="Акцентный цвет">
-          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
-            {CERTIFICATE_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  aria-label={swatch.label}
-                  title={swatch.label}
-                  className={styles.swatchBtn}
-                  data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { accentColor: swatch.hex })}
-                >
-                  <span
-                    className={styles.swatchFill}
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </Field>
       </Section>
 
       <Section title="Размер и отступы">

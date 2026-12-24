@@ -614,7 +614,13 @@ const VALID_GRID_THEMES: CourseGridTheme[] = ['auto', 'light', 'dark'];
 const VALID_GRID_COLUMNS: CourseGridColumns[] = [4, 3, 2];
 const VALID_GRID_WIDTHS: CourseGridContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const GRID_TEXT_KEYS: CourseGridTextId[] = ['eyebrow', 'title', 'subtitle'];
-const VALID_PLATFORM_LAYOUTS: PlatformLayout[] = ['split', 'big', 'carousel', 'gallery'];
+const VALID_PLATFORM_LAYOUTS: PlatformLayout[] = [
+  'split',
+  'big',
+  'carousel',
+  'gallery',
+  'split-reverse',
+];
 const VALID_PLATFORM_THEMES: PlatformTheme[] = ['auto', 'light', 'dark'];
 const VALID_PLATFORM_WIDTHS: PlatformContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
 const PLATFORM_TEXT_KEYS: PlatformTextId[] = ['eyebrow', 'title', 'description', 'buttonText'];

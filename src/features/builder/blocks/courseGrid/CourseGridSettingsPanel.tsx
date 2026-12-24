@@ -396,7 +396,6 @@ function CardEditorItem({
 }
 
 export function CourseGridSettingsPanel({ block }: Props) {
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const toggleBlockHidden = useBuilderStore((s) => s.toggleBlockHidden);
@@ -428,7 +427,7 @@ export function CourseGridSettingsPanel({ block }: Props) {
   }, [colsMenuOpen]);
 
   const activePreset = findCourseGridPreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent = block.accentColor ? normalizeHexColor(block.accentColor) : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -518,6 +517,50 @@ export function CourseGridSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
+      <section className={styles.bgSection}>
+        <Field label="Фон">
+          <Segmented<CourseGridTheme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+        <Field label="Акцентный цвет">
+          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
+            {COURSE_GRID_ACCENT_COLORS.map((swatch) => {
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent === normalized;
+              return (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  aria-label={swatch.label}
+                  title={swatch.label}
+                  className={styles.swatchBtn}
+                  data-active={isActive ? 'true' : undefined}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
+                >
+                  <span
+                    className={styles.swatchFill}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </Field>
+      </section>
+
       <Section title="Секция">
         <Field label="Надзаголовок">{richField('eyebrow')}</Field>
         <Field label="Заголовок">{richField('title')}</Field>
@@ -574,44 +617,6 @@ export function CourseGridSettingsPanel({ block }: Props) {
             </div>
           </Field>
         </div>
-
-        <Field label="Стиль фона">
-          <Segmented<CourseGridTheme>
-            value={block.theme ?? 'auto'}
-            options={[
-              { value: 'auto', label: 'Стиль сайта' },
-              { value: 'light', label: 'Светлый' },
-              { value: 'dark', label: 'Тёмный' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
-        </Field>
-
-        <Field label="Акцент">
-          <div className={styles.swatches} role="radiogroup" aria-label="Акцент">
-            {COURSE_GRID_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  aria-label={swatch.label}
-                  title={swatch.label}
-                  className={styles.swatchBtn}
-                  data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { accentColor: swatch.hex })}
-                >
-                  <span
-                    className={styles.swatchFill}
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </Field>
       </Section>
 
       <Section title={`Карточки · ${block.cards.length}`}>

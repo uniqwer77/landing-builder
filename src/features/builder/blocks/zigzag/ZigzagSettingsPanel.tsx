@@ -274,7 +274,6 @@ function ItemEditor({
 }
 
 export function ZigzagSettingsPanel({ block }: Props) {
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const toggleBlockHidden = useBuilderStore((s) => s.toggleBlockHidden);
@@ -284,7 +283,7 @@ export function ZigzagSettingsPanel({ block }: Props) {
   const [expandedId, setExpandedId] = useState<string | null>(block.items[0]?.id ?? null);
 
   const activePreset = findZigzagPreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent = block.accentColor ? normalizeHexColor(block.accentColor) : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -387,6 +386,36 @@ export function ZigzagSettingsPanel({ block }: Props) {
             onChange={(theme) => updateBlock(block.id, { theme })}
           />
         </Field>
+        <Field label="Акцентный цвет">
+          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
+            {ZIGZAG_ACCENT_COLORS.map((swatch) => {
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent === normalized;
+              return (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  aria-label={swatch.label}
+                  title={swatch.label}
+                  className={styles.swatchBtn}
+                  data-active={isActive ? 'true' : undefined}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
+                >
+                  <span
+                    className={styles.swatchFill}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </Field>
       </section>
 
       <Section title="Заголовок секции">
@@ -417,34 +446,6 @@ export function ZigzagSettingsPanel({ block }: Props) {
           <Plus size={15} /> Добавить пункт
         </button>
       </Section>
-
-      <section className={styles.bgSection}>
-        <Field label="Акцентный цвет">
-          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
-            {ZIGZAG_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  aria-label={swatch.label}
-                  title={swatch.label}
-                  className={styles.swatchBtn}
-                  data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { accentColor: swatch.hex })}
-                >
-                  <span
-                    className={styles.swatchFill}
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </Field>
-      </section>
 
       <Section title="Размер и отступы">
         <Field label="Ширина контента">

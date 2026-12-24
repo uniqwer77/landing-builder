@@ -550,7 +550,6 @@ function CourseEditorItem({
 }
 
 export function CarouselSettingsPanel({ block }: Props) {
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const toggleBlockHidden = useBuilderStore((s) => s.toggleBlockHidden);
@@ -560,7 +559,7 @@ export function CarouselSettingsPanel({ block }: Props) {
   const [expandedCourseId, setExpandedCourseId] = useState<string | null>(null);
 
   const activePreset = findCarouselPreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent = block.accentColor ? normalizeHexColor(block.accentColor) : '';
   const speedSec = clampCarouselSpeed(block.autoplaySpeed);
   const speedPct =
     ((speedSec - MIN_CAROUSEL_SPEED) / (MAX_CAROUSEL_SPEED - MIN_CAROUSEL_SPEED)) * 100;
@@ -656,13 +655,8 @@ export function CarouselSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
-      <Section title="Секция">
-        <Field label="Надзаголовок">{richField('eyebrow')}</Field>
-        <Field label="Заголовок">{richField('title')}</Field>
-        <Field label="Подзаголовок">
-          <div className={styles.multilineRich}>{richField('subtitle')}</div>
-        </Field>
-        <Field label="Стиль фона">
+      <section className={styles.bgSection}>
+        <Field label="Фон">
           <Segmented<CarouselTheme>
             value={block.theme ?? 'auto'}
             options={[
@@ -676,7 +670,8 @@ export function CarouselSettingsPanel({ block }: Props) {
         <Field label="Акцентный цвет">
           <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
             {CAROUSEL_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent === normalized;
               return (
                 <button
                   key={swatch.id}
@@ -687,7 +682,11 @@ export function CarouselSettingsPanel({ block }: Props) {
                   title={swatch.label}
                   className={styles.swatchBtn}
                   data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { accentColor: swatch.hex })}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
                 >
                   <span
                     className={styles.swatchFill}
@@ -697,6 +696,14 @@ export function CarouselSettingsPanel({ block }: Props) {
               );
             })}
           </div>
+        </Field>
+      </section>
+
+      <Section title="Секция">
+        <Field label="Надзаголовок">{richField('eyebrow')}</Field>
+        <Field label="Заголовок">{richField('title')}</Field>
+        <Field label="Подзаголовок">
+          <div className={styles.multilineRich}>{richField('subtitle')}</div>
         </Field>
       </Section>
 

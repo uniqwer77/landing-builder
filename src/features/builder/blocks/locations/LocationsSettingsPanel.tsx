@@ -223,7 +223,6 @@ function LocationItemEditor({
 
 export function LocationsSettingsPanel({ block }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const toggleBlockHidden = useBuilderStore((s) => s.toggleBlockHidden);
@@ -231,7 +230,7 @@ export function LocationsSettingsPanel({ block }: Props) {
   const removeBlock = useBuilderStore((s) => s.removeBlock);
 
   const activePreset = findLocationsPreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent = block.accentColor ? normalizeHexColor(block.accentColor) : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -342,17 +341,11 @@ export function LocationsSettingsPanel({ block }: Props) {
             onChange={(theme) => updateBlock(block.id, { theme })}
           />
         </Field>
-      </section>
-
-      <Section title="Секция">
-        <Field label="Заголовок">{richField('title')}</Field>
-        <Field label="Подзаголовок">
-          <div className={styles.multilineRich}>{richField('subtitle')}</div>
-        </Field>
-        <Field label="Акцент">
-          <div className={styles.swatches} role="radiogroup" aria-label="Акцент">
+        <Field label="Акцентный цвет">
+          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
             {LOCATIONS_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent === normalized;
               return (
                 <button
                   key={swatch.id}
@@ -363,7 +356,11 @@ export function LocationsSettingsPanel({ block }: Props) {
                   title={swatch.label}
                   className={styles.swatchBtn}
                   data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { accentColor: swatch.hex })}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
                 >
                   <span
                     className={styles.swatchFill}
@@ -373,6 +370,13 @@ export function LocationsSettingsPanel({ block }: Props) {
               );
             })}
           </div>
+        </Field>
+      </section>
+
+      <Section title="Секция">
+        <Field label="Заголовок">{richField('title')}</Field>
+        <Field label="Подзаголовок">
+          <div className={styles.multilineRich}>{richField('subtitle')}</div>
         </Field>
       </Section>
 

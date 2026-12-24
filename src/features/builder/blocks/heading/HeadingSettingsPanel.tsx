@@ -107,6 +107,20 @@ export function HeadingSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
+      <section className={styles.bgSection}>
+        <Field label="Тема">
+          <Segmented<Theme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлая' },
+              { value: 'dark', label: 'Тёмная' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+      </section>
+
       <Section title="Текст">
         <Field label="Надзаголовок">{richField('eyebrow')}</Field>
         <Field label="Заголовок">{richField('title')}</Field>
@@ -121,17 +135,6 @@ export function HeadingSettingsPanel({ block }: Props) {
               { value: 'center', label: 'По центру' },
             ]}
             onChange={handleAlignChange}
-          />
-        </Field>
-        <Field label="Тема">
-          <Segmented<Theme>
-            value={block.theme ?? 'auto'}
-            options={[
-              { value: 'auto', label: 'Стиль сайта' },
-              { value: 'light', label: 'Светлая' },
-              { value: 'dark', label: 'Тёмная' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
           />
         </Field>
       </Section>
