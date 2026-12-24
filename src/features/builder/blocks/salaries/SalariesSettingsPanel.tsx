@@ -198,7 +198,6 @@ function SalariesItemEditor({
 }
 
 export function SalariesSettingsPanel({ block }: Props) {
-  const siteAccent = useBuilderStore((s) => s.siteStyle.accentColor);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const toggleBlockHidden = useBuilderStore((s) => s.toggleBlockHidden);
@@ -210,7 +209,7 @@ export function SalariesSettingsPanel({ block }: Props) {
   );
 
   const activePreset = findSalariesPreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteAccent);
+  const localAccent = block.accentColor ? normalizeHexColor(block.accentColor) : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -313,6 +312,36 @@ export function SalariesSettingsPanel({ block }: Props) {
             onChange={(theme) => updateBlock(block.id, { theme })}
           />
         </Field>
+        <Field label="Акцентный цвет">
+          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
+            {SALARIES_ACCENT_COLORS.map((swatch) => {
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent === normalized;
+              return (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  aria-label={swatch.label}
+                  title={swatch.label}
+                  className={styles.swatchBtn}
+                  data-active={isActive ? 'true' : undefined}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
+                >
+                  <span
+                    className={styles.swatchFill}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </Field>
       </section>
 
       <Section title="Заголовок секции">
@@ -355,32 +384,6 @@ export function SalariesSettingsPanel({ block }: Props) {
             placeholder="По данным hh.ru, Москва, 2026"
             onChange={(e) => updateBlock(block.id, { note: e.target.value })}
           />
-        </Field>
-
-        <Field label="Акцентный цвет">
-          <div className={styles.swatches}>
-            {SALARIES_ACCENT_COLORS.map((swatch) => {
-              const normalized = normalizeHexColor(swatch.hex);
-              const isActive = effectiveAccent === normalized;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  className={styles.swatchBtn}
-                  data-active={isActive ? 'true' : undefined}
-                  title={swatch.label}
-                  onClick={() =>
-                    updateBlock(block.id, {
-                      accentColor:
-                        normalizeHexColor(block.accentColor) === normalized ? '' : normalized,
-                    })
-                  }
-                >
-                  <span className={styles.swatchFill} style={{ background: swatch.hex }} />
-                </button>
-              );
-            })}
-          </div>
         </Field>
       </section>
 
