@@ -1,45 +1,37 @@
-import type { CoursesBlock, CoursesLayout, CoursesTheme } from '../../../../../core/types';
+import type { CoursesBlock, CoursesLayout } from '../../../../../core/types';
 
-export type CoursesPresetId = 'list' | 'cards' | 'dark';
+export type CoursesPresetId = 'list' | 'cards';
 
 export interface CoursesPreset {
   id: CoursesPresetId;
   label: string;
-  layout: CoursesLayout;
-  theme: CoursesTheme;
+  layout: Exclude<CoursesLayout, 'dark'>;
 }
 
 export const COURSES_PRESETS: CoursesPreset[] = [
-  { id: 'list', label: 'Список', layout: 'list', theme: 'auto' },
-  { id: 'cards', label: 'Карточки', layout: 'cards', theme: 'auto' },
-  { id: 'dark', label: 'Тёмный', layout: 'list', theme: 'dark' },
+  { id: 'list', label: 'Список', layout: 'list' },
+  { id: 'cards', label: 'Карточки', layout: 'cards' },
 ];
 
 const LAYOUT_FALLBACK_LABELS: Record<CoursesLayout, string> = {
   list: 'Список',
   cards: 'Карточки',
-  dark: 'Тёмный',
+  dark: 'Список',
 };
 
 export function findCoursesPreset(
-  block: Pick<CoursesBlock, 'layout' | 'theme'>,
+  block: Pick<CoursesBlock, 'layout'>,
 ): CoursesPreset | undefined {
   const layout = block.layout === 'dark' ? 'list' : block.layout;
-  const theme = block.theme ?? (block.layout === 'dark' ? 'dark' : 'auto');
-  return COURSES_PRESETS.find((p) => p.layout === layout && p.theme === theme);
+  return COURSES_PRESETS.find((p) => p.layout === layout);
 }
 
 export function getCoursesPresetLabel(
-  block: Pick<CoursesBlock, 'layout' | 'theme'>,
+  block: Pick<CoursesBlock, 'layout'>,
 ): string {
   const preset = findCoursesPreset(block);
   if (preset) return preset.label;
-  const layout = block.layout === 'dark' ? 'list' : block.layout;
-  const theme = block.theme ?? (block.layout === 'dark' ? 'dark' : 'auto');
-  const base = LAYOUT_FALLBACK_LABELS[layout];
-  if (theme === 'dark') return `${base} · тёмный`;
-  if (theme === 'light') return `${base} · светлый`;
-  return base;
+  return LAYOUT_FALLBACK_LABELS[block.layout];
 }
 
 export function buildCoursesPresetPatch(
@@ -47,6 +39,5 @@ export function buildCoursesPresetPatch(
 ): Partial<Omit<CoursesBlock, 'id' | 'type'>> {
   return {
     layout: preset.layout,
-    theme: preset.theme,
   };
 }
