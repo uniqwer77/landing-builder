@@ -10,10 +10,8 @@ import {
 import { cx } from '../../../../../core/cx';
 import type {
   Spacing,
-  Theme,
   TimerBlock,
   TimerTextId,
-  TimerTheme,
 } from '../../../../../core/types';
 import { RichField } from '../../editor/RichField';
 import { useBuilderStore } from '../../store/builderStore';
@@ -102,20 +100,6 @@ export function TimerSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
-      <section className={styles.plainSection}>
-        <Field label="Фон">
-          <Segmented<Theme>
-            value={(block.theme === 'accent' ? '' : (block.theme ?? 'auto')) as Theme}
-            options={[
-              { value: 'auto', label: 'Стиль сайта' },
-              { value: 'light', label: 'Светлый' },
-              { value: 'dark', label: 'Тёмный' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
-        </Field>
-      </section>
-
       <Section title="Дата окончания">
         <input
           type="datetime-local"
@@ -154,17 +138,6 @@ export function TimerSettingsPanel({ block }: Props) {
         <Field label="Кнопка">{richField('buttonText')}</Field>
         <Field label="Текст после окончания">
           <div className={styles.multilineRich}>{richField('expiredText')}</div>
-        </Field>
-        <Field label="Тема">
-          <Segmented<TimerTheme>
-            value={block.theme ?? 'dark'}
-            options={[
-              { value: 'dark', label: 'Тёмная' },
-              { value: 'light', label: 'Светлая' },
-              { value: 'accent', label: 'Цветная' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
         </Field>
       </section>
 
