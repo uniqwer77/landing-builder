@@ -116,6 +116,7 @@ import { createSubscribe } from '../../../core/subscribeDefaults';
 import { clampMarqueeSpeed, createMarquee } from '../../../core/marqueeDefaults';
 import { createFiles } from '../../../core/filesDefaults';
 import { createTable } from '../../../core/tableDefaults';
+import { createHtml } from '../../../core/htmlDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -345,6 +346,8 @@ import type {
   TableContentWidth,
   TableLayout,
   TableRow,
+  HtmlBlock,
+  HtmlContentWidth,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -631,6 +634,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   marquee: 'promo',
   files: 'resources',
   table: 'table',
+  html: 'html',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3539,6 +3543,34 @@ function sanitizeTableBlock(candidate: Record<string, unknown>): TableBlock {
   };
 }
 
+const VALID_HTML_WIDTHS: readonly HtmlContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+
+function sanitizeHtmlBlock(candidate: Record<string, unknown>): HtmlBlock {
+  const fallback = createHtml();
+  return {
+    id: crypto.randomUUID(),
+    type: 'html',
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    fullWidth:
+      typeof candidate.fullWidth === 'boolean' ? candidate.fullWidth : fallback.fullWidth,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_HTML_WIDTHS.includes(candidate.contentWidth as HtmlContentWidth)
+      ? (candidate.contentWidth as HtmlContentWidth)
+      : fallback.contentWidth,
+    code: typeof candidate.code === 'string' ? candidate.code : fallback.code,
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3665,6 +3697,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'table') {
     return sanitizeTableBlock(candidate);
   }
+  if (candidate.type === 'html') {
+    return sanitizeHtmlBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -3771,6 +3806,11 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'beforeAfter' ||
       obj.type === 'bonuses' ||
       obj.type === 'certificate' ||
+      obj.type === 'subscribe' ||
+      obj.type === 'marquee' ||
+      obj.type === 'files' ||
+      obj.type === 'table' ||
+      obj.type === 'html' ||
       obj.content)
   ) {
     return {

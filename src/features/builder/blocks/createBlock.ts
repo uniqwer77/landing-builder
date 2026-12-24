@@ -40,6 +40,7 @@ import { createSubscribe } from '../../../../core/subscribeDefaults';
 import { createMarquee } from '../../../../core/marqueeDefaults';
 import { createFiles } from '../../../../core/filesDefaults';
 import { createTable } from '../../../../core/tableDefaults';
+import { createHtml } from '../../../../core/htmlDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -127,6 +128,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createFiles();
     case 'table':
       return createTable();
+    case 'html':
+      return createHtml();
     case 'cover':
     default:
       return createCover();

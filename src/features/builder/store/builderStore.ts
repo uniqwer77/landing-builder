@@ -102,6 +102,7 @@ import type {
   FilesItem,
   TableBlock,
   TableRow,
+  HtmlBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -162,7 +163,8 @@ export type BlockPatch =
   | Partial<Omit<SubscribeBlock, 'id' | 'type'>>
   | Partial<Omit<MarqueeBlock, 'id' | 'type'>>
   | Partial<Omit<FilesBlock, 'id' | 'type'>>
-  | Partial<Omit<TableBlock, 'id' | 'type'>>;
+  | Partial<Omit<TableBlock, 'id' | 'type'>>
+  | Partial<Omit<HtmlBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -684,7 +686,7 @@ export const useBuilderStore = create<BuilderState>()(
         set(
           (s) => {
             const target = s.blocks.find((b) => b.id === id);
-            if (!target || target.type === 'divider' || target.type === 'marquee') return s;
+            if (!target || target.type === 'divider' || target.type === 'marquee' || target.type === 'html') return s;
             const currentContent = target.content as Record<string, string>;
             if (currentContent[key] === html) return s;
             return commit(
@@ -694,7 +696,7 @@ export const useBuilderStore = create<BuilderState>()(
                   s.blocks,
                   id,
                   (b) =>
-                    b.type === 'divider' || b.type === 'marquee'
+                    b.type === 'divider' || b.type === 'marquee' || b.type === 'html'
                       ? b
                       : ({
                           ...b,

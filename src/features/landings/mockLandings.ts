@@ -245,7 +245,12 @@ function splitHeadlineIntoTwoLines(rawLines: string[], fallbackTitle: string): [
 export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData {
   const firstVisible =
     landing.blocks.find(
-      (b) => !b.hidden && b.type !== 'menu' && b.type !== 'divider' && b.type !== 'popup',
+      (b) =>
+        !b.hidden &&
+        b.type !== 'menu' &&
+        b.type !== 'divider' &&
+        b.type !== 'popup' &&
+        b.type !== 'html',
     ) ??
     landing.blocks.find((b) => !b.hidden) ??
     landing.blocks[0];
@@ -371,6 +376,14 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
       headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
       subtitle: subtitle || headerPreview || 'Сравнительная таблица',
       ctaLabel: 'Подробнее',
+    };
+  }
+
+  if (firstVisible.type === 'html') {
+    return {
+      headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
+      subtitle: 'Произвольный HTML-код · виджет · iframe',
+      ctaLabel: 'Открыть редактор',
     };
   }
 

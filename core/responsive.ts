@@ -25,6 +25,7 @@ import type {
   GalleryElementId,
   HeadingBlock,
   HeadingElementId,
+  HtmlBlock,
   LandingBlock,
   LeadFormBlock,
   LeadFormElementId,
@@ -1179,7 +1180,7 @@ interface AnyBoxMap {
  * у обложки они хранятся по устройствам в `responsive`, у лид-формы и пакетов цен — плоско в `offsets`/`sizes`.
  */
 function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
-  if (block.type === 'divider' || block.type === 'popup') {
+  if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return { offsets: {}, sizes: {} };
   }
   if (
@@ -1277,6 +1278,7 @@ export function normalizeBlockResponsive(block: SubscribeBlock): SubscribeBlock;
 export function normalizeBlockResponsive(block: MarqueeBlock): MarqueeBlock;
 export function normalizeBlockResponsive(block: FilesBlock): FilesBlock;
 export function normalizeBlockResponsive(block: TableBlock): TableBlock;
+export function normalizeBlockResponsive(block: HtmlBlock): HtmlBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1552,7 +1554,7 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       sizes: sanitizeTableSizeMap(block.sizes),
     };
   }
-  if (block.type === 'divider' || block.type === 'popup') {
+  if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
   return {
@@ -1943,7 +1945,7 @@ export function setElementBoxForDevice(
     };
   }
 
-  if (block.type === 'divider' || block.type === 'popup') {
+  if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
 
@@ -1970,7 +1972,7 @@ export function setElementBoxForDevice(
 }
 
 export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): LandingBlock {
-  if (block.type === 'divider' || block.type === 'popup') {
+  if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
   if (

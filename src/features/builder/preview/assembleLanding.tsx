@@ -41,6 +41,7 @@ import { SubscribeSection } from '../../../../core/SubscribeSection';
 import { MarqueeSection } from '../../../../core/MarqueeSection';
 import { FilesSection } from '../../../../core/FilesSection';
 import { TableSection } from '../../../../core/TableSection';
+import { HtmlSection } from '../../../../core/HtmlSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -94,6 +95,7 @@ import { SUBSCRIBE_INLINE_SCRIPT } from '../../../../core/subscribeRuntime';
 import marqueeCss from '../../../../core/marquee.css?inline';
 import filesCss from '../../../../core/files.css?inline';
 import tableCss from '../../../../core/table.css?inline';
+import htmlCss from '../../../../core/html.css?inline';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -232,6 +234,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <FilesSection key={block.id} block={block} />
               ) : block.type === 'table' ? (
                 <TableSection key={block.id} block={block} />
+              ) : block.type === 'html' ? (
+                <HtmlSection key={block.id} block={block} showEmptyPlaceholder={false} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -362,6 +366,7 @@ ${subscribeCss}
 ${marqueeCss}
 ${filesCss}
 ${tableCss}
+${htmlCss}
     </style>
   </head>
   <body>
@@ -394,6 +399,22 @@ ${tableCss}
 
         syncViewportScale();
         window.addEventListener('resize', syncViewportScale);
+
+        window.addEventListener('message', function (e) {
+          var data = e.data;
+          if (!data || data.type !== 'lb:html-resize' || typeof data.id !== 'string') return;
+          var h = Number(data.height);
+          if (!isFinite(h)) return;
+          var clamped = Math.round(Math.min(20000, Math.max(40, h)));
+          var frames = document.querySelectorAll('iframe.ht-iframe');
+          for (var i = 0; i < frames.length; i++) {
+            var frame = frames[i];
+            if (frame.contentWindow === e.source && frame.getAttribute('data-ht-id') === data.id) {
+              frame.style.height = clamped + 'px';
+              break;
+            }
+          }
+        });
 
         window.addEventListener('keydown', function (e) {
           if (e.defaultPrevented) return;

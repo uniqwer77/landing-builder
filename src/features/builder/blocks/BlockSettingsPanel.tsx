@@ -42,6 +42,7 @@ import { SubscribeSettingsPanel } from './subscribe/SubscribeSettingsPanel';
 import { MarqueeSettingsPanel } from './marquee/MarqueeSettingsPanel';
 import { FilesSettingsPanel } from './files/FilesSettingsPanel';
 import { TableSettingsPanel } from './table/TableSettingsPanel';
+import { HtmlSettingsPanel } from './html/HtmlSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -137,6 +138,8 @@ export function BlockSettingsPanel() {
       return <FilesSettingsPanel key={block.id} block={block} />;
     case 'table':
       return <TableSettingsPanel key={block.id} block={block} />;
+    case 'html':
+      return <HtmlSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

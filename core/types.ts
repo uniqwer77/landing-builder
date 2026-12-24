@@ -1475,6 +1475,21 @@ export interface TableBlock {
   hidden: boolean;
 }
 
+export type HtmlContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface HtmlBlock {
+  id: string;
+  type: 'html';
+  theme: Theme;
+  /** Рендерить блок на всю ширину без контейнера и вертикальных отступов. */
+  fullWidth: boolean;
+  spacing: Spacing;
+  contentWidth: HtmlContentWidth;
+  /** Произвольная HTML-разметка, виджет, iframe или скрипты. */
+  code: string;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1517,4 +1532,5 @@ export type LandingBlock =
   | SubscribeBlock
   | MarqueeBlock
   | FilesBlock
-  | TableBlock;
+  | TableBlock
+  | HtmlBlock;
