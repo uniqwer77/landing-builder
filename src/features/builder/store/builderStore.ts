@@ -671,7 +671,8 @@ export const useBuilderStore = create<BuilderState>()(
                     }
                     if (
                       resetLocalAccent &&
-                      (next.type === 'promoBar' ||
+                      (next.type === 'pricing' ||
+                        next.type === 'promoBar' ||
                         next.type === 'anchorMenu' ||
                         next.type === 'floatingButton') &&
                       next.accentColor !== ''

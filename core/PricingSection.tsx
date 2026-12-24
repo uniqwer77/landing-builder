@@ -127,6 +127,7 @@ export function PricingSection({
                 '--pr-accent': customAccent,
                 '--pr-accent-fg': getContrastColor(customAccent),
                 '--pr-accent-on-dark': customAccent,
+                '--pr-eyebrow-color': customAccent,
               }
             : {
                 '--pr-accent-on-dark': 'var(--site-accent-on-dark, var(--site-accent, #7c3aed))',
