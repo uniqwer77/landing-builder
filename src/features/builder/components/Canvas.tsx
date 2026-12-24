@@ -43,6 +43,7 @@ import { CertificateBlockView } from '../blocks/certificate/CertificateBlockView
 import { SubscribeBlockView } from '../blocks/subscribe/SubscribeBlockView';
 import { MarqueeBlockView } from '../blocks/marquee/MarqueeBlockView';
 import { FilesBlockView } from '../blocks/files/FilesBlockView';
+import { TableBlockView } from '../blocks/table/TableBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -150,6 +151,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <MarqueeBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'files' ? (
             <FilesBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'table' ? (
+            <TableBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

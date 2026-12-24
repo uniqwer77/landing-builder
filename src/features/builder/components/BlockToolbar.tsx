@@ -243,6 +243,12 @@ import {
   findFilesPreset,
   getFilesPresetLabel,
 } from '../blocks/files/presets';
+import {
+  TABLE_PRESETS,
+  buildTablePresetPatch,
+  findTablePreset,
+  getTablePresetLabel,
+} from '../blocks/table/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -341,7 +347,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                   ? getMarqueePresetLabel(block)
                                                                                   : block.type === 'files'
                                                                                     ? getFilesPresetLabel(block)
-                                                                                    : getCoverPresetLabel(block);
+                                                                                    : block.type === 'table'
+                                                                                      ? getTablePresetLabel(block)
+                                                                                      : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -551,6 +559,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? FILES_PRESETS.indexOf(current) : -1;
       const next = FILES_PRESETS[(currentIdx + 1) % FILES_PRESETS.length];
       updateBlock(block.id, buildFilesPresetPatch(next));
+    } else if (block.type === 'table') {
+      const current = findTablePreset(block);
+      const currentIdx = current ? TABLE_PRESETS.indexOf(current) : -1;
+      const next = TABLE_PRESETS[(currentIdx + 1) % TABLE_PRESETS.length];
+      updateBlock(block.id, buildTablePresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

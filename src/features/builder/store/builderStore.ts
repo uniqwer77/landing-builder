@@ -100,6 +100,8 @@ import type {
   MarqueeBlock,
   FilesBlock,
   FilesItem,
+  TableBlock,
+  TableRow,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -159,7 +161,8 @@ export type BlockPatch =
   | Partial<Omit<CertificateBlock, 'id' | 'type'>>
   | Partial<Omit<SubscribeBlock, 'id' | 'type'>>
   | Partial<Omit<MarqueeBlock, 'id' | 'type'>>
-  | Partial<Omit<FilesBlock, 'id' | 'type'>>;
+  | Partial<Omit<FilesBlock, 'id' | 'type'>>
+  | Partial<Omit<TableBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -426,6 +429,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<FilesItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateTableRow: (
+    id: string,
+    rowId: string,
+    patch: Partial<Omit<TableRow, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1829,6 +1838,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateFilesItem', id, itemId, patch },
+        ),
+
+      updateTableRow: (id, rowId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'table') return s;
+            const current = target.rows.find((row) => row.id === rowId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof Omit<TableRow, 'id'>)[]).some(
+              (k) => patch[k] !== undefined && current[k] !== patch[k],
+            );
+            if (!changed) return s;
+            const nextRows = target.rows.map((row) =>
+              row.id === rowId ? { ...row, ...patch } : row,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'table' ? { ...b, rows: nextRows } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateTableRow', id, rowId, patch },
         ),
 
       setElementBox: (id, el, box) =>

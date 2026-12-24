@@ -84,6 +84,8 @@ import {
   sanitizeMarqueeSizeMap,
   sanitizeFilesOffsetMap,
   sanitizeFilesSizeMap,
+  sanitizeTableOffsetMap,
+  sanitizeTableSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -113,6 +115,7 @@ import { createCertificate } from '../../../core/certificateDefaults';
 import { createSubscribe } from '../../../core/subscribeDefaults';
 import { clampMarqueeSpeed, createMarquee } from '../../../core/marqueeDefaults';
 import { createFiles } from '../../../core/filesDefaults';
+import { createTable } from '../../../core/tableDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -338,6 +341,10 @@ import type {
   FilesContentWidth,
   FilesItem,
   FilesLayout,
+  TableBlock,
+  TableContentWidth,
+  TableLayout,
+  TableRow,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -623,6 +630,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   subscribe: 'promo',
   marquee: 'promo',
   files: 'resources',
+  table: 'table',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3475,6 +3483,62 @@ function sanitizeFilesBlock(candidate: Record<string, unknown>): FilesBlock {
   };
 }
 
+const VALID_TABLE_LAYOUTS: readonly TableLayout[] = ['striped', 'lines', 'card'];
+const VALID_TABLE_WIDTHS: readonly TableContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+
+function sanitizeTableBlock(candidate: Record<string, unknown>): TableBlock {
+  const fallback = createTable();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+
+  const rawRows = Array.isArray(candidate.rows) ? candidate.rows : [];
+  const rows: TableRow[] = [];
+  for (const rawRow of rawRows) {
+    if (!rawRow || typeof rawRow !== 'object') continue;
+    const row = rawRow as Record<string, unknown>;
+    if (typeof row.cells !== 'string') continue;
+    rows.push({
+      id: typeof row.id === 'string' && row.id.trim() ? row.id : crypto.randomUUID(),
+      cells: row.cells,
+    });
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'table',
+    layout: VALID_TABLE_LAYOUTS.includes(candidate.layout as TableLayout)
+      ? (candidate.layout as TableLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_TABLE_WIDTHS.includes(candidate.contentWidth as TableContentWidth)
+      ? (candidate.contentWidth as TableContentWidth)
+      : fallback.contentWidth,
+    content: {
+      title: typeof rawContent.title === 'string' ? rawContent.title : fallback.content.title,
+      subtitle:
+        typeof rawContent.subtitle === 'string' ? rawContent.subtitle : fallback.content.subtitle,
+    },
+    headerRow:
+      typeof candidate.headerRow === 'string' ? candidate.headerRow : fallback.headerRow,
+    rows: rows.length > 0 ? rows : fallback.rows,
+    offsets: sanitizeTableOffsetMap(candidate.offsets),
+    sizes: sanitizeTableSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3597,6 +3661,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'files') {
     return sanitizeFilesBlock(candidate);
+  }
+  if (candidate.type === 'table') {
+    return sanitizeTableBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }

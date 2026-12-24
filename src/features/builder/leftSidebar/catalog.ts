@@ -3,7 +3,7 @@ import { AlignJustify, AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, B
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'table' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -58,6 +58,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'subscribe',  title: 'Подписка',         hint: 'Полоса · тёмная · карточка',        icon: Mail,              category: 'Ещё блоки' },
   { type: 'marquee',    title: 'Бегущая строка',   hint: 'Акцент · тёмный · контур',          icon: AlignJustify,      category: 'Ещё блоки' },
   { type: 'files',      title: 'Файлы',            hint: 'Список · карточки · скачивание',    icon: Download,          category: 'Ещё блоки' },
+  { type: 'table',      title: 'Таблица',          hint: 'Полосатая · с линиями · карточка',  icon: Table,             category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

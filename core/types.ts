@@ -214,7 +214,8 @@ export type AnyTextId =
   | BeforeAfterTextId
   | BonusesTextId
   | CertificateTextId
-  | SubscribeTextId;
+  | SubscribeTextId
+  | TableTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -253,7 +254,8 @@ export type AnyElementId =
   | BonusesElementId
   | CertificateElementId
   | SubscribeElementId
-  | MarqueeElementId;
+  | MarqueeElementId
+  | TableElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1443,6 +1445,36 @@ export interface FilesBlock {
   hidden: boolean;
 }
 
+export type TableLayout = 'striped' | 'lines' | 'card';
+
+export type TableContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type TableTextId = 'title' | 'subtitle';
+
+export type TableElementId = 'title' | 'subtitle' | 'table';
+
+export interface TableRow {
+  id: string;
+  /** Ячейки строки, разделённые символом «|». */
+  cells: string;
+}
+
+export interface TableBlock {
+  id: string;
+  type: 'table';
+  layout: TableLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: TableContentWidth;
+  content: Record<TableTextId, string>;
+  /** Шапка таблицы: ячейки через «|». */
+  headerRow: string;
+  rows: TableRow[];
+  offsets: Partial<Record<TableElementId, Offset>>;
+  sizes: Partial<Record<TableElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1484,4 +1516,5 @@ export type LandingBlock =
   | CertificateBlock
   | SubscribeBlock
   | MarqueeBlock
-  | FilesBlock;
+  | FilesBlock
+  | TableBlock;
