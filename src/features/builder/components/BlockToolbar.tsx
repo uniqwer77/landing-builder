@@ -237,6 +237,12 @@ import {
   findMarqueePreset,
   getMarqueePresetLabel,
 } from '../blocks/marquee/presets';
+import {
+  FILES_PRESETS,
+  buildFilesPresetPatch,
+  findFilesPreset,
+  getFilesPresetLabel,
+} from '../blocks/files/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -333,7 +339,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                 ? getSubscribePresetLabel(block)
                                                                                 : block.type === 'marquee'
                                                                                   ? getMarqueePresetLabel(block)
-                                                                                  : getCoverPresetLabel(block);
+                                                                                  : block.type === 'files'
+                                                                                    ? getFilesPresetLabel(block)
+                                                                                    : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -538,6 +546,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? MARQUEE_PRESETS.indexOf(current) : -1;
       const next = MARQUEE_PRESETS[(currentIdx + 1) % MARQUEE_PRESETS.length];
       updateBlock(block.id, buildMarqueePresetPatch(next));
+    } else if (block.type === 'files') {
+      const current = findFilesPreset(block);
+      const currentIdx = current ? FILES_PRESETS.indexOf(current) : -1;
+      const next = FILES_PRESETS[(currentIdx + 1) % FILES_PRESETS.length];
+      updateBlock(block.id, buildFilesPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

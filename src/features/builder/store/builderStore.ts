@@ -98,6 +98,8 @@ import type {
   CertificateBlock,
   SubscribeBlock,
   MarqueeBlock,
+  FilesBlock,
+  FilesItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -156,7 +158,8 @@ export type BlockPatch =
   | Partial<Omit<BonusesBlock, 'id' | 'type'>>
   | Partial<Omit<CertificateBlock, 'id' | 'type'>>
   | Partial<Omit<SubscribeBlock, 'id' | 'type'>>
-  | Partial<Omit<MarqueeBlock, 'id' | 'type'>>;
+  | Partial<Omit<MarqueeBlock, 'id' | 'type'>>
+  | Partial<Omit<FilesBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -417,6 +420,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     text: string,
+    coalesceKey?: string,
+  ) => void;
+  updateFilesItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<FilesItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1791,6 +1800,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateMarqueeItem', id, itemId, text },
+        ),
+
+      updateFilesItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'files') return s;
+            const current = target.items.find((item) => item.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof Omit<FilesItem, 'id'>)[]).some(
+              (k) => patch[k] !== undefined && current[k] !== patch[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((item) =>
+              item.id === itemId ? { ...item, ...patch } : item,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'files' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateFilesItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

@@ -38,6 +38,7 @@ import { createBonuses } from '../../../../core/bonusesDefaults';
 import { createCertificate } from '../../../../core/certificateDefaults';
 import { createSubscribe } from '../../../../core/subscribeDefaults';
 import { createMarquee } from '../../../../core/marqueeDefaults';
+import { createFiles } from '../../../../core/filesDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -121,6 +122,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createSubscribe();
     case 'marquee':
       return createMarquee();
+    case 'files':
+      return createFiles();
     case 'cover':
     default:
       return createCover();

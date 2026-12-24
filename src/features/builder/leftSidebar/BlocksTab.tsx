@@ -46,6 +46,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'certificate',
   'subscribe',
   'marquee',
+  'files',
 ]);
 
 export function BlocksTab() {

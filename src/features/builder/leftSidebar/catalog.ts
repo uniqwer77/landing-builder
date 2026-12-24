@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { AlignJustify, AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Calendar, Check, Columns3, Folder, Gift, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Mail, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Table, Timer, Type, Users } from 'lucide-react';
+import { AlignJustify, AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, Building2, Calendar, Check, Columns3, Download, Folder, Gift, Zap, GraduationCap, Grid2x2, FileText, HelpCircle, Mail, Map, MapPin, Menu, MousePointer2, Image, LayoutGrid, Monitor, Phone, Play, GalleryHorizontal, Quote, SeparatorHorizontal, Table, Timer, Type, Users } from 'lucide-react';
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -57,6 +57,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'certificate', title: 'Сертификат',      hint: 'Фото справа · слева · по центру',   icon: Award,             category: 'Ещё блоки' },
   { type: 'subscribe',  title: 'Подписка',         hint: 'Полоса · тёмная · карточка',        icon: Mail,              category: 'Ещё блоки' },
   { type: 'marquee',    title: 'Бегущая строка',   hint: 'Акцент · тёмный · контур',          icon: AlignJustify,      category: 'Ещё блоки' },
+  { type: 'files',      title: 'Файлы',            hint: 'Список · карточки · скачивание',    icon: Download,          category: 'Ещё блоки' },
 ];
 
 export const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c])) as Record<BlockType, CatalogItem>;

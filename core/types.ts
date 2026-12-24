@@ -1412,6 +1412,37 @@ export interface MarqueeBlock {
   hidden: boolean;
 }
 
+export type FilesLayout = 'list' | 'cards';
+
+export type FilesContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type FilesTextId = 'title' | 'subtitle';
+
+export type FilesElementId = 'title' | 'subtitle' | 'list';
+
+export interface FilesItem {
+  id: string;
+  title: string;
+  meta: string;
+  href: string;
+}
+
+export interface FilesBlock {
+  id: string;
+  type: 'files';
+  layout: FilesLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: FilesContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  content: Record<FilesTextId, string>;
+  items: FilesItem[];
+  offsets: Partial<Record<FilesElementId, Offset>>;
+  sizes: Partial<Record<FilesElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1452,4 +1483,5 @@ export type LandingBlock =
   | BonusesBlock
   | CertificateBlock
   | SubscribeBlock
-  | MarqueeBlock;
+  | MarqueeBlock
+  | FilesBlock;

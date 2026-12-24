@@ -82,6 +82,8 @@ import {
   sanitizeSubscribeSizeMap,
   sanitizeMarqueeOffsetMap,
   sanitizeMarqueeSizeMap,
+  sanitizeFilesOffsetMap,
+  sanitizeFilesSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -110,6 +112,7 @@ import { createBonuses } from '../../../core/bonusesDefaults';
 import { createCertificate } from '../../../core/certificateDefaults';
 import { createSubscribe } from '../../../core/subscribeDefaults';
 import { clampMarqueeSpeed, createMarquee } from '../../../core/marqueeDefaults';
+import { createFiles } from '../../../core/filesDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -331,6 +334,10 @@ import type {
   MarqueeContentWidth,
   MarqueeItem,
   MarqueeVariant,
+  FilesBlock,
+  FilesContentWidth,
+  FilesItem,
+  FilesLayout,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -615,6 +622,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   certificate: 'promo',
   subscribe: 'promo',
   marquee: 'promo',
+  files: 'resources',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3407,6 +3415,66 @@ function sanitizeMarqueeBlock(candidate: Record<string, unknown>): MarqueeBlock 
   };
 }
 
+const VALID_FILES_LAYOUTS: readonly FilesLayout[] = ['list', 'cards'];
+const VALID_FILES_WIDTHS: readonly FilesContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+
+function sanitizeFilesBlock(candidate: Record<string, unknown>): FilesBlock {
+  const fallback = createFiles();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  const rawItems = Array.isArray(candidate.items) ? candidate.items : [];
+  const items: FilesItem[] = [];
+  for (const rawItem of rawItems) {
+    if (!rawItem || typeof rawItem !== 'object') continue;
+    const item = rawItem as Record<string, unknown>;
+    if (typeof item.title !== 'string') continue;
+    items.push({
+      id: typeof item.id === 'string' && item.id.trim() ? item.id : crypto.randomUUID(),
+      title: item.title,
+      meta: typeof item.meta === 'string' ? item.meta : '',
+      href: typeof item.href === 'string' ? item.href : '',
+    });
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'files',
+    layout: VALID_FILES_LAYOUTS.includes(candidate.layout as FilesLayout)
+      ? (candidate.layout as FilesLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_FILES_WIDTHS.includes(candidate.contentWidth as FilesContentWidth)
+      ? (candidate.contentWidth as FilesContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    content: {
+      title: typeof rawContent.title === 'string' ? rawContent.title : fallback.content.title,
+      subtitle:
+        typeof rawContent.subtitle === 'string' ? rawContent.subtitle : fallback.content.subtitle,
+    },
+    items: items.length > 0 ? items : fallback.items,
+    offsets: sanitizeFilesOffsetMap(candidate.offsets),
+    sizes: sanitizeFilesSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3526,6 +3594,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   }
   if (candidate.type === 'marquee') {
     return sanitizeMarqueeBlock(candidate);
+  }
+  if (candidate.type === 'files') {
+    return sanitizeFilesBlock(candidate);
   }
   return sanitizeCoverBlock(candidate);
 }
