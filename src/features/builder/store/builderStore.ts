@@ -685,6 +685,7 @@ export const useBuilderStore = create<BuilderState>()(
                     if (
                       resetLocalAccent &&
                       (next.type === 'pricing' ||
+                        next.type === 'pricingTable' ||
                         next.type === 'carousel' ||
                         next.type === 'grid' ||
                         next.type === 'platform' ||

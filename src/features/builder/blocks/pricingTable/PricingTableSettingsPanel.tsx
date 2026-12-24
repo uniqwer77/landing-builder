@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -57,6 +57,10 @@ export function PricingTableSettingsPanel({ block }: Props) {
     block.plans[0]?.id ?? null,
   );
   const [accentDraft, setAccentDraft] = useState(block.accentColor);
+
+  useEffect(() => {
+    setAccentDraft(block.accentColor);
+  }, [block.id, block.accentColor]);
 
   const activePreset = findPricingTablePreset(block);
   const hasCustomAccent = Boolean(block.accentColor && isValidHexColor(block.accentColor));
@@ -145,6 +149,13 @@ export function PricingTableSettingsPanel({ block }: Props) {
     const normalized = normalizeHexColor(hex);
     setAccentDraft(normalized);
     updateBlock(block.id, { accentColor: normalized });
+  };
+
+  const toggleSwatchColor = (hex: string) => {
+    const normalized = normalizeHexColor(hex);
+    const nextAccent = normalizedAccent === normalized ? '' : normalized;
+    setAccentDraft(nextAccent);
+    updateBlock(block.id, { accentColor: nextAccent });
   };
 
   const clearAccentColor = () => {
@@ -513,7 +524,8 @@ export function PricingTableSettingsPanel({ block }: Props) {
 
         <div className={styles.swatches} role="radiogroup" aria-label="Быстрые цвета акцента">
           {PRICING_TABLE_ACCENT_COLORS.map((swatch) => {
-            const isActive = normalizedAccent === swatch.hex;
+            const normalized = normalizeHexColor(swatch.hex);
+            const isActive = normalizedAccent === normalized;
             return (
               <button
                 key={swatch.id}
@@ -524,7 +536,7 @@ export function PricingTableSettingsPanel({ block }: Props) {
                 title={swatch.label}
                 className={styles.swatchBtn}
                 data-active={isActive ? 'true' : undefined}
-                onClick={() => applySwatchColor(swatch.hex)}
+                onClick={() => toggleSwatchColor(swatch.hex)}
               >
                 <span
                   className={styles.swatchFill}
