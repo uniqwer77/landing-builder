@@ -1678,6 +1678,37 @@ export interface RatingsBlock {
   hidden: boolean;
 }
 
+export type GuaranteeLayout = 'card' | 'center' | 'band';
+
+export type GuaranteeContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type GuaranteeTextId = 'title' | 'description';
+
+export type GuaranteeElementId = 'card';
+
+export interface GuaranteeItem {
+  id: string;
+  text: string;
+}
+
+export interface GuaranteeBlock {
+  id: string;
+  type: 'guarantee';
+  layout: GuaranteeLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: GuaranteeContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  badgeValue: string;
+  badgeLabel: string;
+  items: GuaranteeItem[];
+  content: Record<GuaranteeTextId, string>;
+  offsets: Partial<Record<GuaranteeElementId, Offset>>;
+  sizes: Partial<Record<GuaranteeElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1726,4 +1757,5 @@ export type LandingBlock =
   | CalculatorBlock
   | GroupsBlock
   | VideoReviewsBlock
-  | RatingsBlock;
+  | RatingsBlock
+  | GuaranteeBlock;

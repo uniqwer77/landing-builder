@@ -285,6 +285,12 @@ import {
   findRatingsPreset,
   getRatingsPresetLabel,
 } from '../blocks/ratings/presets';
+import {
+  GUARANTEE_PRESETS,
+  buildGuaranteePresetPatch,
+  findGuaranteePreset,
+  getGuaranteePresetLabel,
+} from '../blocks/guarantee/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -397,7 +403,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                 ? getVideoReviewsPresetLabel(block)
                                                                                                 : block.type === 'ratings'
                                                                                                   ? getRatingsPresetLabel(block)
-                                                                                                  : getCoverPresetLabel(block);
+                                                                                                  : block.type === 'guarantee'
+                                                                                                    ? getGuaranteePresetLabel(block)
+                                                                                                    : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -642,6 +650,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? RATINGS_PRESETS.indexOf(current) : -1;
       const next = RATINGS_PRESETS[(currentIdx + 1) % RATINGS_PRESETS.length];
       updateBlock(block.id, buildRatingsPresetPatch(next));
+    } else if (block.type === 'guarantee') {
+      const current = findGuaranteePreset(block);
+      const currentIdx = current ? GUARANTEE_PRESETS.indexOf(current) : -1;
+      const next = GUARANTEE_PRESETS[(currentIdx + 1) % GUARANTEE_PRESETS.length];
+      updateBlock(block.id, buildGuaranteePresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

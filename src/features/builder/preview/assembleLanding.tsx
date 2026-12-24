@@ -47,6 +47,7 @@ import { CalculatorSection } from '../../../../core/CalculatorSection';
 import { GroupsSection } from '../../../../core/GroupsSection';
 import { VideoReviewsSection } from '../../../../core/VideoReviewsSection';
 import { RatingsSection } from '../../../../core/RatingsSection';
+import { GuaranteeSection } from '../../../../core/GuaranteeSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -110,6 +111,7 @@ import { GROUPS_INLINE_SCRIPT } from '../../../../core/groupsRuntime';
 import videoReviewsCss from '../../../../core/videoReviews.css?inline';
 import { VIDEO_REVIEWS_INLINE_SCRIPT } from '../../../../core/videoReviewsRuntime';
 import ratingsCss from '../../../../core/ratings.css?inline';
+import guaranteeCss from '../../../../core/guarantee.css?inline';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -260,6 +262,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <VideoReviewsSection key={block.id} block={block} />
               ) : block.type === 'ratings' ? (
                 <RatingsSection key={block.id} block={block} />
+              ) : block.type === 'guarantee' ? (
+                <GuaranteeSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -396,6 +400,7 @@ ${calculatorCss}
 ${groupsCss}
 ${videoReviewsCss}
 ${ratingsCss}
+${guaranteeCss}
     </style>
   </head>
   <body>

@@ -96,6 +96,8 @@ import {
   sanitizeVideoReviewsSizeMap,
   sanitizeRatingsOffsetMap,
   sanitizeRatingsSizeMap,
+  sanitizeGuaranteeOffsetMap,
+  sanitizeGuaranteeSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -132,6 +134,7 @@ import { createCalculator } from '../../../core/calculatorDefaults';
 import { createGroups } from '../../../core/groupsDefaults';
 import { createVideoReviews } from '../../../core/videoReviewsDefaults';
 import { createRatings } from '../../../core/ratingsDefaults';
+import { createGuarantee } from '../../../core/guaranteeDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -389,6 +392,11 @@ import type {
   RatingsContentWidth,
   RatingsLayout,
   RatingsTextId,
+  GuaranteeItem,
+  GuaranteeBlock,
+  GuaranteeContentWidth,
+  GuaranteeLayout,
+  GuaranteeTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -681,6 +689,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   groups: 'groups',
   videoReviews: 'videoReviews',
   ratings: 'ratings',
+  guarantee: 'guarantee',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4013,6 +4022,70 @@ function sanitizeRatingsBlock(candidate: Record<string, unknown>): RatingsBlock 
   };
 }
 
+const VALID_GUARANTEE_LAYOUTS: GuaranteeLayout[] = ['card', 'center', 'band'];
+const VALID_GUARANTEE_WIDTHS: GuaranteeContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const GUARANTEE_TEXT_KEYS: GuaranteeTextId[] = ['title', 'description'];
+
+function sanitizeGuaranteeBlock(candidate: Record<string, unknown>): GuaranteeBlock {
+  const fallback = createGuarantee();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<GuaranteeTextId, string> = { ...fallback.content };
+  for (const key of GUARANTEE_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: GuaranteeItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: GuaranteeItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `gu-${crypto.randomUUID().slice(0, 8)}`,
+        text: typeof obj.text === 'string' ? obj.text : '',
+      });
+    }
+    items = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'guarantee',
+    layout: VALID_GUARANTEE_LAYOUTS.includes(candidate.layout as GuaranteeLayout)
+      ? (candidate.layout as GuaranteeLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_GUARANTEE_WIDTHS.includes(candidate.contentWidth as GuaranteeContentWidth)
+      ? (candidate.contentWidth as GuaranteeContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    badgeValue: typeof candidate.badgeValue === 'string' ? candidate.badgeValue : fallback.badgeValue,
+    badgeLabel: typeof candidate.badgeLabel === 'string' ? candidate.badgeLabel : fallback.badgeLabel,
+    items,
+    content,
+    offsets: sanitizeGuaranteeOffsetMap(candidate.offsets),
+    sizes: sanitizeGuaranteeSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4157,6 +4230,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'ratings') {
     return sanitizeRatingsBlock(candidate);
   }
+  if (candidate.type === 'guarantee') {
+    return sanitizeGuaranteeBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4273,6 +4349,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'groups' ||
       obj.type === 'videoReviews' ||
       obj.type === 'ratings' ||
+      obj.type === 'guarantee' ||
       obj.content)
   ) {
     return {

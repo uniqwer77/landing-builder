@@ -440,6 +440,16 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'guarantee') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const description = htmlToLines(firstVisible.content.description).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: description || 'Вернём деньги, если не понравится',
+      ctaLabel: 'Записаться без риска',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||
