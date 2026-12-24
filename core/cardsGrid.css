@@ -64,7 +64,7 @@
   --cg-card-bg: #1c1c24;
   --cg-card-border: #2a2a34;
   --cg-icon-bg: rgba(255, 255, 255, 0.1);
-  --cg-icon-fg: #ffffff;
+  --cg-icon-fg: var(--cg-accent-override, #ffffff);
   --cg-tint-bg: color-mix(in srgb, var(--cg-accent) 18%, #1c1c24);
   --cg-tint-border: color-mix(in srgb, var(--cg-accent) 28%, transparent);
   --cg-media-bg: #23232e;

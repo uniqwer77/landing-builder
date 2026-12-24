@@ -688,6 +688,7 @@ export const useBuilderStore = create<BuilderState>()(
                         next.type === 'pricingTable' ||
                         next.type === 'carousel' ||
                         next.type === 'grid' ||
+                        next.type === 'cardsGrid' ||
                         next.type === 'platform' ||
                         next.type === 'merits' ||
                         next.type === 'steps' ||
