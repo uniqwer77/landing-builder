@@ -420,6 +420,16 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'videoReviews') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Видео-отзывы родителей и учеников',
+      ctaLabel: 'Смотреть видео',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

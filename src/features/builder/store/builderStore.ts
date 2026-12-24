@@ -110,6 +110,8 @@ import type {
   CalculatorDiscount,
   GroupsBlock,
   GroupItem,
+  VideoReviewsBlock,
+  VideoReviewItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -174,7 +176,8 @@ export type BlockPatch =
   | Partial<Omit<HtmlBlock, 'id' | 'type'>>
   | Partial<Omit<QuizBlock, 'id' | 'type'>>
   | Partial<Omit<CalculatorBlock, 'id' | 'type'>>
-  | Partial<Omit<GroupsBlock, 'id' | 'type'>>;
+  | Partial<Omit<GroupsBlock, 'id' | 'type'>>
+  | Partial<Omit<VideoReviewsBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -471,6 +474,12 @@ interface BuilderState {
     id: string,
     groupId: string,
     patch: Partial<Omit<GroupItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateVideoReviewItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<VideoReviewItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -2019,6 +2028,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateGroupItem', id, groupId, patch },
+        ),
+
+      updateVideoReviewItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'videoReviews') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof Omit<VideoReviewItem, 'id'>)[]).some(
+              (k) => patch[k] !== undefined && current[k] !== patch[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'videoReviews' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateVideoReviewItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

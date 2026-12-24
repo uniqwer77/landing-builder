@@ -48,6 +48,7 @@ import { HtmlBlockView } from '../blocks/html/HtmlBlockView';
 import { QuizBlockView } from '../blocks/quiz/QuizBlockView';
 import { CalculatorBlockView } from '../blocks/calculator/CalculatorBlockView';
 import { GroupsBlockView } from '../blocks/groups/GroupsBlockView';
+import { VideoReviewsBlockView } from '../blocks/videoReviews/VideoReviewsBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -165,6 +166,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <CalculatorBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'groups' ? (
             <GroupsBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'videoReviews' ? (
+            <VideoReviewsBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

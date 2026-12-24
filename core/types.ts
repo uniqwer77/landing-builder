@@ -1617,6 +1617,38 @@ export interface GroupsBlock {
   hidden: boolean;
 }
 
+export type VideoReviewsLayout = 'grid3' | 'grid2' | 'carousel';
+
+export type VideoReviewsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type VideoReviewsTextId = 'title' | 'subtitle';
+
+export type VideoReviewsElementId = 'title' | 'subtitle' | 'list';
+
+export interface VideoReviewItem {
+  id: string;
+  name: string;
+  role: string;
+  videoUrl: string;
+  cover: string;
+}
+
+export interface VideoReviewsBlock {
+  id: string;
+  type: 'videoReviews';
+  layout: VideoReviewsLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: VideoReviewsContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  items: VideoReviewItem[];
+  content: Record<VideoReviewsTextId, string>;
+  offsets: Partial<Record<VideoReviewsElementId, Offset>>;
+  sizes: Partial<Record<VideoReviewsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1663,4 +1695,5 @@ export type LandingBlock =
   | HtmlBlock
   | QuizBlock
   | CalculatorBlock
-  | GroupsBlock;
+  | GroupsBlock
+  | VideoReviewsBlock;

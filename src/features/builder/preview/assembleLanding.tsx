@@ -45,6 +45,7 @@ import { HtmlSection } from '../../../../core/HtmlSection';
 import { QuizSection } from '../../../../core/QuizSection';
 import { CalculatorSection } from '../../../../core/CalculatorSection';
 import { GroupsSection } from '../../../../core/GroupsSection';
+import { VideoReviewsSection } from '../../../../core/VideoReviewsSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -105,6 +106,8 @@ import calculatorCss from '../../../../core/calculator.css?inline';
 import { CALCULATOR_INLINE_SCRIPT } from '../../../../core/calculatorRuntime';
 import groupsCss from '../../../../core/groups.css?inline';
 import { GROUPS_INLINE_SCRIPT } from '../../../../core/groupsRuntime';
+import videoReviewsCss from '../../../../core/videoReviews.css?inline';
+import { VIDEO_REVIEWS_INLINE_SCRIPT } from '../../../../core/videoReviewsRuntime';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -251,6 +254,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <CalculatorSection key={block.id} block={block} />
               ) : block.type === 'groups' ? (
                 <GroupsSection key={block.id} block={block} />
+              ) : block.type === 'videoReviews' ? (
+                <VideoReviewsSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -385,6 +390,7 @@ ${htmlCss}
 ${quizCss}
 ${calculatorCss}
 ${groupsCss}
+${videoReviewsCss}
     </style>
   </head>
   <body>
@@ -466,6 +472,7 @@ ${groupsCss}
       ${QUIZ_INLINE_SCRIPT}
       ${CALCULATOR_INLINE_SCRIPT}
       ${GROUPS_INLINE_SCRIPT}
+      ${VIDEO_REVIEWS_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

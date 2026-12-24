@@ -92,6 +92,8 @@ import {
   sanitizeCalculatorSizeMap,
   sanitizeGroupsOffsetMap,
   sanitizeGroupsSizeMap,
+  sanitizeVideoReviewsOffsetMap,
+  sanitizeVideoReviewsSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -126,6 +128,7 @@ import { createHtml } from '../../../core/htmlDefaults';
 import { createQuiz } from '../../../core/quizDefaults';
 import { createCalculator } from '../../../core/calculatorDefaults';
 import { createGroups } from '../../../core/groupsDefaults';
+import { createVideoReviews } from '../../../core/videoReviewsDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -373,6 +376,11 @@ import type {
   GroupsContentWidth,
   GroupsLayout,
   GroupsTextId,
+  VideoReviewItem,
+  VideoReviewsBlock,
+  VideoReviewsContentWidth,
+  VideoReviewsLayout,
+  VideoReviewsTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -662,6 +670,8 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   html: 'html',
   quiz: 'quiz',
   calculator: 'calculator',
+  groups: 'groups',
+  videoReviews: 'videoReviews',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3862,6 +3872,73 @@ function sanitizeGroupsBlock(candidate: Record<string, unknown>): GroupsBlock {
   };
 }
 
+const VALID_VIDEO_REVIEWS_LAYOUTS: VideoReviewsLayout[] = ['grid3', 'grid2', 'carousel'];
+const VALID_VIDEO_REVIEWS_WIDTHS: VideoReviewsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const VIDEO_REVIEWS_TEXT_KEYS: VideoReviewsTextId[] = ['title', 'subtitle'];
+
+function sanitizeVideoReviewsBlock(candidate: Record<string, unknown>): VideoReviewsBlock {
+  const fallback = createVideoReviews();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<VideoReviewsTextId, string> = { ...fallback.content };
+  for (const key of VIDEO_REVIEWS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: VideoReviewItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: VideoReviewItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `vr-${crypto.randomUUID().slice(0, 8)}`,
+        name: typeof obj.name === 'string' ? obj.name : '',
+        role: typeof obj.role === 'string' ? obj.role : '',
+        videoUrl: typeof obj.videoUrl === 'string' ? obj.videoUrl : '',
+        cover: typeof obj.cover === 'string' ? obj.cover : '',
+      });
+    }
+    items = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'videoReviews',
+    layout: VALID_VIDEO_REVIEWS_LAYOUTS.includes(candidate.layout as VideoReviewsLayout)
+      ? (candidate.layout as VideoReviewsLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_VIDEO_REVIEWS_WIDTHS.includes(
+      candidate.contentWidth as VideoReviewsContentWidth,
+    )
+      ? (candidate.contentWidth as VideoReviewsContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    items,
+    content,
+    offsets: sanitizeVideoReviewsOffsetMap(candidate.offsets),
+    sizes: sanitizeVideoReviewsSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4000,6 +4077,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'groups') {
     return sanitizeGroupsBlock(candidate);
   }
+  if (candidate.type === 'videoReviews') {
+    return sanitizeVideoReviewsBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4114,6 +4194,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'quiz' ||
       obj.type === 'calculator' ||
       obj.type === 'groups' ||
+      obj.type === 'videoReviews' ||
       obj.content)
   ) {
     return {
