@@ -18,7 +18,7 @@ import {
   createNewContactNavLink,
 } from '../../../../../core/contactsDefaults';
 import { cx } from '../../../../../core/cx';
-import { normalizeHexColor } from '../../../../../core/siteStyle';
+import { isValidHexColor, normalizeHexColor } from '../../../../../core/siteStyle';
 import type {
   ContactChannelType,
   ContactsBlock,
@@ -194,7 +194,6 @@ function ContactItemEditor({
 }
 
 export function ContactsSettingsPanel({ block }: Props) {
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const toggleBlockHidden = useBuilderStore((s) => s.toggleBlockHidden);
@@ -202,7 +201,10 @@ export function ContactsSettingsPanel({ block }: Props) {
   const removeBlock = useBuilderStore((s) => s.removeBlock);
 
   const activePreset = findContactsPreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent =
+    block.accentColor && isValidHexColor(block.accentColor)
+      ? normalizeHexColor(block.accentColor)
+      : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -306,7 +308,7 @@ export function ContactsSettingsPanel({ block }: Props) {
             <button
               key={p.id}
               type="button"
-              className={p.id === activePreset?.id ? styles.presetOn : undefined}
+              className={p.id === activePreset.id ? styles.presetOn : undefined}
               onClick={() => updateBlock(block.id, buildContactsPresetPatch(p))}
             >
               <b>{i + 1}</b> {p.label}
@@ -315,7 +317,7 @@ export function ContactsSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
-      <section className={styles.bgSection}>
+      <Section title="Оформление">
         <Field label="Фон">
           <Segmented<Theme>
             value={block.theme ?? 'auto'}
@@ -327,7 +329,37 @@ export function ContactsSettingsPanel({ block }: Props) {
             onChange={(theme) => updateBlock(block.id, { theme })}
           />
         </Field>
-      </section>
+        <Field label="Акцентный цвет">
+          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
+            {CONTACTS_ACCENT_COLORS.map((swatch) => {
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent === normalized;
+              return (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  aria-label={swatch.label}
+                  title={swatch.label}
+                  className={styles.swatchBtn}
+                  data-active={isActive ? 'true' : undefined}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
+                >
+                  <span
+                    className={styles.swatchFill}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </Field>
+      </Section>
 
       <Section title="Вид блока">
         <div className={styles.layoutGrid} role="radiogroup" aria-label="Вид блока">
@@ -430,34 +462,6 @@ export function ContactsSettingsPanel({ block }: Props) {
           )}
         </Section>
       )}
-
-      <Section title="Оформление">
-        <Field label="Акцент">
-          <div className={styles.swatches} role="radiogroup" aria-label="Акцент">
-            {CONTACTS_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  aria-label={swatch.label}
-                  title={swatch.label}
-                  className={styles.swatchBtn}
-                  data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { accentColor: swatch.hex })}
-                >
-                  <span
-                    className={styles.swatchFill}
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </Field>
-      </Section>
 
       <Section title={`Каналы связи · ${block.items.length}`}>
         <div className={styles.itemStack}>

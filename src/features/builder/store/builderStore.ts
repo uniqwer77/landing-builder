@@ -691,6 +691,7 @@ export const useBuilderStore = create<BuilderState>()(
                         next.type === 'merits' ||
                         next.type === 'steps' ||
                         next.type === 'locations' ||
+                        next.type === 'contacts' ||
                         next.type === 'zigzag' ||
                         next.type === 'tabs' ||
                         next.type === 'audience' ||
