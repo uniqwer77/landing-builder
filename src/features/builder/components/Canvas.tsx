@@ -52,6 +52,7 @@ import { VideoReviewsBlockView } from '../blocks/videoReviews/VideoReviewsBlockV
 import { RatingsBlockView } from '../blocks/ratings/RatingsBlockView';
 import { GuaranteeBlockView } from '../blocks/guarantee/GuaranteeBlockView';
 import { PromoBlockView } from '../blocks/promo/PromoBlockView';
+import { SalariesBlockView } from '../blocks/salaries/SalariesBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -177,6 +178,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <GuaranteeBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'promo' ? (
             <PromoBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'salaries' ? (
+            <SalariesBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

@@ -297,6 +297,12 @@ import {
   findPromoPreset,
   getPromoPresetLabel,
 } from '../blocks/promo/presets';
+import {
+  SALARIES_PRESETS,
+  buildSalariesPresetPatch,
+  findSalariesPreset,
+  getSalariesPresetLabel,
+} from '../blocks/salaries/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -413,7 +419,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                     ? getGuaranteePresetLabel(block)
                                                                                                     : block.type === 'promo'
                                                                                                       ? getPromoPresetLabel(block)
-                                                                                                      : getCoverPresetLabel(block);
+                                                                                                      : block.type === 'salaries'
+                                                                                                        ? getSalariesPresetLabel(block)
+                                                                                                        : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -668,6 +676,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? PROMO_PRESETS.indexOf(current) : -1;
       const next = PROMO_PRESETS[(currentIdx + 1) % PROMO_PRESETS.length];
       updateBlock(block.id, buildPromoPresetPatch(next));
+    } else if (block.type === 'salaries') {
+      const current = findSalariesPreset(block);
+      const currentIdx = current ? SALARIES_PRESETS.indexOf(current) : -1;
+      const next = SALARIES_PRESETS[(currentIdx + 1) % SALARIES_PRESETS.length];
+      updateBlock(block.id, buildSalariesPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

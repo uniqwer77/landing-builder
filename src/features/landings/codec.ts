@@ -100,6 +100,8 @@ import {
   sanitizeGuaranteeSizeMap,
   sanitizePromoOffsetMap,
   sanitizePromoSizeMap,
+  sanitizeSalariesOffsetMap,
+  sanitizeSalariesSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -138,6 +140,7 @@ import { createVideoReviews } from '../../../core/videoReviewsDefaults';
 import { createRatings } from '../../../core/ratingsDefaults';
 import { createGuarantee } from '../../../core/guaranteeDefaults';
 import { createPromo } from '../../../core/promoDefaults';
+import { createSalaries } from '../../../core/salariesDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -405,6 +408,11 @@ import type {
   PromoLayout,
   PromoTextId,
   PromoTheme,
+  SalariesBlock,
+  SalariesContentWidth,
+  SalariesItem,
+  SalariesLayout,
+  SalariesTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -698,6 +706,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   videoReviews: 'videoReviews',
   ratings: 'ratings',
   guarantee: 'guarantee',
+  salaries: 'salaries',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4142,6 +4151,76 @@ function sanitizePromoBlock(candidate: Record<string, unknown>): PromoBlock {
   };
 }
 
+const VALID_SALARIES_LAYOUTS: SalariesLayout[] = ['bars', 'cards'];
+const VALID_SALARIES_WIDTHS: SalariesContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const SALARIES_TEXT_KEYS: SalariesTextId[] = ['title', 'subtitle'];
+
+function sanitizeSalariesBlock(candidate: Record<string, unknown>): SalariesBlock {
+  const fallback = createSalaries();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<SalariesTextId, string> = { ...fallback.content };
+  for (const key of SALARIES_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: SalariesItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: SalariesItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      const rawPercent = Number(obj.percent);
+      const percent = Number.isFinite(rawPercent)
+        ? Math.max(0, Math.min(100, Math.round(rawPercent)))
+        : 50;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `sal-${crypto.randomUUID().slice(0, 8)}`,
+        level: typeof obj.level === 'string' ? obj.level : '',
+        experience: typeof obj.experience === 'string' ? obj.experience : '',
+        salary: typeof obj.salary === 'string' ? obj.salary : '',
+        percent,
+      });
+    }
+    items = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'salaries',
+    layout: VALID_SALARIES_LAYOUTS.includes(candidate.layout as SalariesLayout)
+      ? (candidate.layout as SalariesLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_SALARIES_WIDTHS.includes(candidate.contentWidth as SalariesContentWidth)
+      ? (candidate.contentWidth as SalariesContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    note: typeof candidate.note === 'string' ? candidate.note : fallback.note,
+    items,
+    content,
+    offsets: sanitizeSalariesOffsetMap(candidate.offsets),
+    sizes: sanitizeSalariesSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4292,6 +4371,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'promo') {
     return sanitizePromoBlock(candidate);
   }
+  if (candidate.type === 'salaries') {
+    return sanitizeSalariesBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4410,6 +4492,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'ratings' ||
       obj.type === 'guarantee' ||
       obj.type === 'promo' ||
+      obj.type === 'salaries' ||
       obj.content)
   ) {
     return {

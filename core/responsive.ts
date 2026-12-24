@@ -104,6 +104,8 @@ import type {
   GuaranteeElementId,
   PromoBlock,
   PromoElementId,
+  SalariesBlock,
+  SalariesElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -505,6 +507,14 @@ const GUARANTEE_ELEMENT_ID_SET = new Set<string>(GUARANTEE_ELEMENT_IDS);
 export const PROMO_ELEMENT_IDS: readonly PromoElementId[] = ['card'] as const;
 
 const PROMO_ELEMENT_ID_SET = new Set<string>(PROMO_ELEMENT_IDS);
+
+export const SALARIES_ELEMENT_IDS: readonly SalariesElementId[] = [
+  'title',
+  'subtitle',
+  'list',
+] as const;
+
+const SALARIES_ELEMENT_ID_SET = new Set<string>(SALARIES_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -1309,6 +1319,22 @@ export function sanitizePromoSizeMap(
   >;
 }
 
+export function sanitizeSalariesOffsetMap(
+  raw: unknown,
+): Partial<Record<SalariesElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => SALARIES_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<SalariesElementId, Offset>
+  >;
+}
+
+export function sanitizeSalariesSizeMap(
+  raw: unknown,
+): Partial<Record<SalariesElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => SALARIES_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<SalariesElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1405,7 +1431,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'videoReviews' ||
     block.type === 'ratings' ||
     block.type === 'guarantee' ||
-    block.type === 'promo'
+    block.type === 'promo' ||
+    block.type === 'salaries'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1469,6 +1496,7 @@ export function normalizeBlockResponsive(block: VideoReviewsBlock): VideoReviews
 export function normalizeBlockResponsive(block: RatingsBlock): RatingsBlock;
 export function normalizeBlockResponsive(block: GuaranteeBlock): GuaranteeBlock;
 export function normalizeBlockResponsive(block: PromoBlock): PromoBlock;
+export function normalizeBlockResponsive(block: SalariesBlock): SalariesBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1791,6 +1819,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizePromoOffsetMap(block.offsets),
       sizes: sanitizePromoSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'salaries') {
+    return {
+      ...block,
+      offsets: sanitizeSalariesOffsetMap(block.offsets),
+      sizes: sanitizeSalariesSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
@@ -2247,6 +2282,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'salaries') {
+    const key = el as SalariesElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
@@ -2323,7 +2367,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'videoReviews' ||
     block.type === 'ratings' ||
     block.type === 'guarantee' ||
-    block.type === 'promo'
+    block.type === 'promo' ||
+    block.type === 'salaries'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

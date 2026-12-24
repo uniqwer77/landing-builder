@@ -1738,6 +1738,39 @@ export interface PromoBlock {
   hidden: boolean;
 }
 
+export interface SalariesItem {
+  id: string;
+  level: string;
+  experience: string;
+  salary: string;
+  percent: number;
+}
+
+export type SalariesLayout = 'bars' | 'cards';
+
+export type SalariesContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type SalariesTextId = 'title' | 'subtitle';
+
+export type SalariesElementId = 'title' | 'subtitle' | 'list';
+
+export interface SalariesBlock {
+  id: string;
+  type: 'salaries';
+  layout: SalariesLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: SalariesContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  note: string;
+  items: SalariesItem[];
+  content: Record<SalariesTextId, string>;
+  offsets: Partial<Record<SalariesElementId, Offset>>;
+  sizes: Partial<Record<SalariesElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1788,4 +1821,5 @@ export type LandingBlock =
   | VideoReviewsBlock
   | RatingsBlock
   | GuaranteeBlock
-  | PromoBlock;
+  | PromoBlock
+  | SalariesBlock;

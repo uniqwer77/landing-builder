@@ -116,6 +116,8 @@ import type {
   RatingItem,
   GuaranteeBlock,
   GuaranteeItem,
+  SalariesBlock,
+  SalariesItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -183,7 +185,8 @@ export type BlockPatch =
   | Partial<Omit<GroupsBlock, 'id' | 'type'>>
   | Partial<Omit<VideoReviewsBlock, 'id' | 'type'>>
   | Partial<Omit<RatingsBlock, 'id' | 'type'>>
-  | Partial<Omit<GuaranteeBlock, 'id' | 'type'>>;
+  | Partial<Omit<GuaranteeBlock, 'id' | 'type'>>
+  | Partial<Omit<SalariesBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -498,6 +501,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<GuaranteeItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateSalariesItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<SalariesItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -2133,6 +2142,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateGuaranteeItem', id, itemId, patch },
+        ),
+
+      updateSalariesItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'salaries') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof Omit<SalariesItem, 'id'>)[]).some(
+              (k) => patch[k] !== undefined && current[k] !== patch[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'salaries' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateSalariesItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>
