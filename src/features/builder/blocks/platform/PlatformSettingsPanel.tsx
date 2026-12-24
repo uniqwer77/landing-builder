@@ -45,10 +45,10 @@ const LAYOUT_OPTIONS: { value: PlatformLayout; label: string }[] = [
   { value: 'big', label: 'Большие скрины' },
   { value: 'carousel', label: 'Карусель' },
   { value: 'gallery', label: 'Галерея' },
+  { value: 'split-reverse', label: 'Сплит' },
 ];
 
 export function PlatformSettingsPanel({ block }: Props) {
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const updatePlatformScreen = useBuilderStore((s) => s.updatePlatformScreen);
@@ -58,7 +58,7 @@ export function PlatformSettingsPanel({ block }: Props) {
   const removeBlock = useBuilderStore((s) => s.removeBlock);
 
   const activePreset = findPlatformPreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent = block.accentColor ? normalizeHexColor(block.accentColor) : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -155,6 +155,55 @@ export function PlatformSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
+      <section className={styles.bgSection}>
+        <Field label="Фон">
+          <Segmented<PlatformTheme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'auto', label: 'Стиль сайта' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+
+        <Field label="Акцент">
+          <div className={styles.swatches} role="radiogroup" aria-label="Акцент">
+            {PLATFORM_ACCENT_COLORS.map((swatch) => {
+              const normalized = normalizeHexColor(swatch.hex);
+              const isCustomSelected = localAccent === normalized;
+              return (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isCustomSelected}
+                  aria-label={swatch.label}
+                  title={
+                    isCustomSelected
+                      ? `${swatch.label} (нажмите ещё раз, чтобы вернуть цвет сайта)`
+                      : swatch.label
+                  }
+                  className={styles.swatchBtn}
+                  data-active={isCustomSelected ? 'true' : undefined}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isCustomSelected ? '' : normalized,
+                    })
+                  }
+                >
+                  <span
+                    className={styles.swatchFill}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </Field>
+      </section>
+
       <Section title="Вид блока">
         <div className={styles.layoutGrid} role="radiogroup" aria-label="Вид блока">
           {LAYOUT_OPTIONS.map((opt) => (
@@ -188,54 +237,6 @@ export function PlatformSettingsPanel({ block }: Props) {
           <div className={styles.tallRich}>{richField('description')}</div>
         </Field>
         <Field label="Кнопка">{richField('buttonText')}</Field>
-
-        <Field label="Фон">
-          <Segmented<PlatformTheme>
-            value={block.theme ?? 'auto'}
-            options={[
-              { value: 'auto', label: 'Стиль сайта' },
-              { value: 'light', label: 'Светлый' },
-              { value: 'dark', label: 'Тёмный' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
-        </Field>
-
-        <Field label="Акцент">
-          <div className={styles.swatches} role="radiogroup" aria-label="Акцент">
-            {PLATFORM_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
-              const isCustomSelected =
-                Boolean(block.accentColor) && normalizeHexColor(block.accentColor) === swatch.hex;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  aria-label={swatch.label}
-                  title={
-                    isCustomSelected
-                      ? `${swatch.label} (нажмите ещё раз, чтобы вернуть цвет сайта)`
-                      : swatch.label
-                  }
-                  className={styles.swatchBtn}
-                  data-active={isActive ? 'true' : undefined}
-                  onClick={() =>
-                    updateBlock(block.id, {
-                      accentColor: isCustomSelected ? '' : swatch.hex,
-                    })
-                  }
-                >
-                  <span
-                    className={styles.swatchFill}
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </Field>
       </Section>
 
       <Section title={`Графические элементы · ${block.screens.length}`}>

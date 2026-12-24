@@ -1,72 +1,49 @@
-import type { PlatformBlock, PlatformLayout, PlatformTheme } from '../../../../../core/types';
+import type { PlatformBlock, PlatformLayout } from '../../../../../core/types';
 
-export type PlatformPresetId =
-  | 'split-light'
-  | 'big-light'
-  | 'carousel-light'
-  | 'gallery-light'
-  | 'split-dark';
+export type PlatformPresetId = 'split' | 'big' | 'carousel' | 'gallery' | 'split-reverse';
 
 export interface PlatformPreset {
   id: PlatformPresetId;
   label: string;
   layout: PlatformLayout;
-  theme: PlatformTheme;
 }
 
 export const PLATFORM_PRESETS: PlatformPreset[] = [
   {
-    id: 'split-light',
+    id: 'split',
     label: 'Текст + экран',
     layout: 'split',
-    theme: 'auto',
   },
   {
-    id: 'big-light',
+    id: 'big',
     label: 'Крупные экраны',
     layout: 'big',
-    theme: 'auto',
   },
   {
-    id: 'carousel-light',
+    id: 'carousel',
     label: 'Карусель',
     layout: 'carousel',
-    theme: 'auto',
   },
   {
-    id: 'gallery-light',
+    id: 'gallery',
     label: 'Галерея',
     layout: 'gallery',
-    theme: 'auto',
   },
   {
-    id: 'split-dark',
-    label: 'Тёмный сплит',
-    layout: 'split',
-    theme: 'dark',
+    id: 'split-reverse',
+    label: 'Сплит',
+    layout: 'split-reverse',
   },
 ];
 
-const LAYOUT_FALLBACK_LABELS: Record<PlatformLayout, string> = {
-  split: 'Текст + экран',
-  big: 'Крупные экраны',
-  carousel: 'Карусель',
-  gallery: 'Галерея',
-};
-
 export function findPlatformPreset(
-  b: Pick<PlatformBlock, 'layout' | 'theme'>,
+  b: Pick<PlatformBlock, 'layout'>,
 ): PlatformPreset | undefined {
-  return PLATFORM_PRESETS.find((p) => p.layout === b.layout && p.theme === b.theme);
+  return PLATFORM_PRESETS.find((p) => p.layout === b.layout);
 }
 
-export function getPlatformPresetLabel(b: Pick<PlatformBlock, 'layout' | 'theme'>): string {
-  const preset = findPlatformPreset(b);
-  if (preset) return preset.label;
-  const base = LAYOUT_FALLBACK_LABELS[b.layout];
-  if (b.theme === 'dark') return `${base} · тёмный`;
-  if (b.theme === 'light') return `${base} · светлый`;
-  return base;
+export function getPlatformPresetLabel(b: Pick<PlatformBlock, 'layout'>): string {
+  return findPlatformPreset(b)?.label ?? 'Текст + экран';
 }
 
 export function buildPlatformPresetPatch(
@@ -74,6 +51,5 @@ export function buildPlatformPresetPatch(
 ): Partial<Omit<PlatformBlock, 'id' | 'type'>> {
   return {
     layout: preset.layout,
-    theme: preset.theme,
   };
 }

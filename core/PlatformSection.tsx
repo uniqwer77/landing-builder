@@ -229,7 +229,7 @@ export function PlatformSection({
   };
 
   const renderMediaContent = () => {
-    if (block.layout === 'split') {
+    if (block.layout === 'split' || block.layout === 'split-reverse') {
       return renderBrowserMockup(firstScreen);
     }
 

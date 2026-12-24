@@ -305,7 +305,7 @@ export type CourseGridTheme = 'auto' | 'light' | 'dark';
 export type CourseGridColumns = 4 | 3 | 2;
 export type CourseGridContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
-export type PlatformLayout = 'split' | 'big' | 'carousel' | 'gallery';
+export type PlatformLayout = 'split' | 'big' | 'carousel' | 'gallery' | 'split-reverse';
 export type PlatformTheme = 'auto' | 'light' | 'dark';
 export type PlatformContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
 
