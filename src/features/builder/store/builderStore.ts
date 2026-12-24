@@ -118,6 +118,8 @@ import type {
   GuaranteeItem,
   SalariesBlock,
   SalariesItem,
+  RoadmapBlock,
+  RoadmapItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -186,7 +188,8 @@ export type BlockPatch =
   | Partial<Omit<VideoReviewsBlock, 'id' | 'type'>>
   | Partial<Omit<RatingsBlock, 'id' | 'type'>>
   | Partial<Omit<GuaranteeBlock, 'id' | 'type'>>
-  | Partial<Omit<SalariesBlock, 'id' | 'type'>>;
+  | Partial<Omit<SalariesBlock, 'id' | 'type'>>
+  | Partial<Omit<RoadmapBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -507,6 +510,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<SalariesItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateRoadmapItem: (
+    id: string,
+    itemId: string,
+    patch: Partial<Omit<RoadmapItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -2171,6 +2180,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateSalariesItem', id, itemId, patch },
+        ),
+
+      updateRoadmapItem: (id, itemId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'roadmap') return s;
+            const current = target.items.find((it) => it.id === itemId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof Omit<RoadmapItem, 'id'>)[]).some(
+              (k) => patch[k] !== undefined && current[k] !== patch[k],
+            );
+            if (!changed) return s;
+            const nextItems = target.items.map((it) =>
+              it.id === itemId ? { ...it, ...patch } : it,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'roadmap' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateRoadmapItem', id, itemId, patch },
         ),
 
       setElementBox: (id, el, box) =>

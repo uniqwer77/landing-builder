@@ -102,6 +102,8 @@ import {
   sanitizePromoSizeMap,
   sanitizeSalariesOffsetMap,
   sanitizeSalariesSizeMap,
+  sanitizeRoadmapOffsetMap,
+  sanitizeRoadmapSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -141,6 +143,7 @@ import { createRatings } from '../../../core/ratingsDefaults';
 import { createGuarantee } from '../../../core/guaranteeDefaults';
 import { createPromo } from '../../../core/promoDefaults';
 import { createSalaries } from '../../../core/salariesDefaults';
+import { createRoadmap } from '../../../core/roadmapDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -413,6 +416,11 @@ import type {
   SalariesItem,
   SalariesLayout,
   SalariesTextId,
+  RoadmapBlock,
+  RoadmapContentWidth,
+  RoadmapItem,
+  RoadmapLayout,
+  RoadmapTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -707,6 +715,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   ratings: 'ratings',
   guarantee: 'guarantee',
   salaries: 'salaries',
+  roadmap: 'roadmap',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4221,6 +4230,70 @@ function sanitizeSalariesBlock(candidate: Record<string, unknown>): SalariesBloc
   };
 }
 
+const VALID_ROADMAP_LAYOUTS: RoadmapLayout[] = ['horizontal', 'vertical', 'cards'];
+const VALID_ROADMAP_WIDTHS: RoadmapContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const ROADMAP_TEXT_KEYS: RoadmapTextId[] = ['title', 'subtitle'];
+
+function sanitizeRoadmapBlock(candidate: Record<string, unknown>): RoadmapBlock {
+  const fallback = createRoadmap();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<RoadmapTextId, string> = { ...fallback.content };
+  for (const key of ROADMAP_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: RoadmapItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: RoadmapItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `rm-${crypto.randomUUID().slice(0, 8)}`,
+        period: typeof obj.period === 'string' ? obj.period : '',
+        title: typeof obj.title === 'string' ? obj.title : '',
+        description: typeof obj.description === 'string' ? obj.description : '',
+      });
+    }
+    items = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'roadmap',
+    layout: VALID_ROADMAP_LAYOUTS.includes(candidate.layout as RoadmapLayout)
+      ? (candidate.layout as RoadmapLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_ROADMAP_WIDTHS.includes(candidate.contentWidth as RoadmapContentWidth)
+      ? (candidate.contentWidth as RoadmapContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    items,
+    content,
+    offsets: sanitizeRoadmapOffsetMap(candidate.offsets),
+    sizes: sanitizeRoadmapSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4374,6 +4447,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'salaries') {
     return sanitizeSalariesBlock(candidate);
   }
+  if (candidate.type === 'roadmap') {
+    return sanitizeRoadmapBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4493,6 +4569,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'guarantee' ||
       obj.type === 'promo' ||
       obj.type === 'salaries' ||
+      obj.type === 'roadmap' ||
       obj.content)
   ) {
     return {

@@ -49,6 +49,7 @@ import { createRatings } from '../../../../core/ratingsDefaults';
 import { createGuarantee } from '../../../../core/guaranteeDefaults';
 import { createPromo } from '../../../../core/promoDefaults';
 import { createSalaries } from '../../../../core/salariesDefaults';
+import { createRoadmap } from '../../../../core/roadmapDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -154,6 +155,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createPromo();
     case 'salaries':
       return createSalaries();
+    case 'roadmap':
+      return createRoadmap();
     case 'cover':
     default:
       return createCover();

@@ -1771,6 +1771,37 @@ export interface SalariesBlock {
   hidden: boolean;
 }
 
+export interface RoadmapItem {
+  id: string;
+  period: string;
+  title: string;
+  description: string;
+}
+
+export type RoadmapLayout = 'horizontal' | 'vertical' | 'cards';
+
+export type RoadmapContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type RoadmapTextId = 'title' | 'subtitle';
+
+export type RoadmapElementId = 'title' | 'subtitle' | 'list';
+
+export interface RoadmapBlock {
+  id: string;
+  type: 'roadmap';
+  layout: RoadmapLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: RoadmapContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  items: RoadmapItem[];
+  content: Record<RoadmapTextId, string>;
+  offsets: Partial<Record<RoadmapElementId, Offset>>;
+  sizes: Partial<Record<RoadmapElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1822,4 +1853,5 @@ export type LandingBlock =
   | RatingsBlock
   | GuaranteeBlock
   | PromoBlock
-  | SalariesBlock;
+  | SalariesBlock
+  | RoadmapBlock;

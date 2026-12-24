@@ -303,6 +303,12 @@ import {
   findSalariesPreset,
   getSalariesPresetLabel,
 } from '../blocks/salaries/presets';
+import {
+  ROADMAP_PRESETS,
+  buildRoadmapPresetPatch,
+  findRoadmapPreset,
+  getRoadmapPresetLabel,
+} from '../blocks/roadmap/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -421,7 +427,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                       ? getPromoPresetLabel(block)
                                                                                                       : block.type === 'salaries'
                                                                                                         ? getSalariesPresetLabel(block)
-                                                                                                        : getCoverPresetLabel(block);
+                                                                                                        : block.type === 'roadmap'
+                                                                                                          ? getRoadmapPresetLabel(block)
+                                                                                                          : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -681,6 +689,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? SALARIES_PRESETS.indexOf(current) : -1;
       const next = SALARIES_PRESETS[(currentIdx + 1) % SALARIES_PRESETS.length];
       updateBlock(block.id, buildSalariesPresetPatch(next));
+    } else if (block.type === 'roadmap') {
+      const current = findRoadmapPreset(block);
+      const currentIdx = current ? ROADMAP_PRESETS.indexOf(current) : -1;
+      const next = ROADMAP_PRESETS[(currentIdx + 1) % ROADMAP_PRESETS.length];
+      updateBlock(block.id, buildRoadmapPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;
