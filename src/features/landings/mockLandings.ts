@@ -430,6 +430,16 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'ratings') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Оценки и отзывы на независимых площадках',
+      ctaLabel: 'Смотреть отзывы',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

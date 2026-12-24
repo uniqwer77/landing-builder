@@ -47,6 +47,7 @@ import { QuizSettingsPanel } from './quiz/QuizSettingsPanel';
 import { CalculatorSettingsPanel } from './calculator/CalculatorSettingsPanel';
 import { GroupsSettingsPanel } from './groups/GroupsSettingsPanel';
 import { VideoReviewsSettingsPanel } from './videoReviews/VideoReviewsSettingsPanel';
+import { RatingsSettingsPanel } from './ratings/RatingsSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -152,6 +153,8 @@ export function BlockSettingsPanel() {
       return <GroupsSettingsPanel key={block.id} block={block} />;
     case 'videoReviews':
       return <VideoReviewsSettingsPanel key={block.id} block={block} />;
+    case 'ratings':
+      return <RatingsSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

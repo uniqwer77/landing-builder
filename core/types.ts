@@ -1649,6 +1649,35 @@ export interface VideoReviewsBlock {
   hidden: boolean;
 }
 
+export type RatingsTextId = 'title' | 'subtitle';
+export type RatingsElementId = 'title' | 'subtitle' | 'list';
+export type RatingsLayout = 'row' | 'cards' | 'strip';
+export type RatingsContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface RatingItem {
+  id: string;
+  platform: string;
+  rating: string;
+  reviewsCount: string;
+  url: string;
+}
+
+export interface RatingsBlock {
+  id: string;
+  type: 'ratings';
+  layout: RatingsLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: RatingsContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  items: RatingItem[];
+  content: Record<RatingsTextId, string>;
+  offsets: Partial<Record<RatingsElementId, Offset>>;
+  sizes: Partial<Record<RatingsElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1696,4 +1725,5 @@ export type LandingBlock =
   | QuizBlock
   | CalculatorBlock
   | GroupsBlock
-  | VideoReviewsBlock;
+  | VideoReviewsBlock
+  | RatingsBlock;

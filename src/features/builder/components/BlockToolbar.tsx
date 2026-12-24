@@ -279,6 +279,12 @@ import {
   findVideoReviewsPreset,
   getVideoReviewsPresetLabel,
 } from '../blocks/videoReviews/presets';
+import {
+  RATINGS_PRESETS,
+  buildRatingsPresetPatch,
+  findRatingsPreset,
+  getRatingsPresetLabel,
+} from '../blocks/ratings/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -389,7 +395,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                               ? getGroupsPresetLabel(block)
                                                                                               : block.type === 'videoReviews'
                                                                                                 ? getVideoReviewsPresetLabel(block)
-                                                                                                : getCoverPresetLabel(block);
+                                                                                                : block.type === 'ratings'
+                                                                                                  ? getRatingsPresetLabel(block)
+                                                                                                  : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -629,6 +637,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? VIDEO_REVIEWS_PRESETS.indexOf(current) : -1;
       const next = VIDEO_REVIEWS_PRESETS[(currentIdx + 1) % VIDEO_REVIEWS_PRESETS.length];
       updateBlock(block.id, buildVideoReviewsPresetPatch(next));
+    } else if (block.type === 'ratings') {
+      const current = findRatingsPreset(block);
+      const currentIdx = current ? RATINGS_PRESETS.indexOf(current) : -1;
+      const next = RATINGS_PRESETS[(currentIdx + 1) % RATINGS_PRESETS.length];
+      updateBlock(block.id, buildRatingsPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

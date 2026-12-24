@@ -98,6 +98,8 @@ import type {
   GroupsElementId,
   VideoReviewsBlock,
   VideoReviewsElementId,
+  RatingsBlock,
+  RatingsElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -483,6 +485,14 @@ export const VIDEO_REVIEWS_ELEMENT_IDS: readonly VideoReviewsElementId[] = [
 ] as const;
 
 const VIDEO_REVIEWS_ELEMENT_ID_SET = new Set<string>(VIDEO_REVIEWS_ELEMENT_IDS);
+
+export const RATINGS_ELEMENT_IDS: readonly RatingsElementId[] = [
+  'title',
+  'subtitle',
+  'list',
+] as const;
+
+const RATINGS_ELEMENT_ID_SET = new Set<string>(RATINGS_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -1239,6 +1249,22 @@ export function sanitizeVideoReviewsSizeMap(
   >;
 }
 
+export function sanitizeRatingsOffsetMap(
+  raw: unknown,
+): Partial<Record<RatingsElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => RATINGS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<RatingsElementId, Offset>
+  >;
+}
+
+export function sanitizeRatingsSizeMap(
+  raw: unknown,
+): Partial<Record<RatingsElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => RATINGS_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<RatingsElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1332,7 +1358,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'quiz' ||
     block.type === 'calculator' ||
     block.type === 'groups' ||
-    block.type === 'videoReviews'
+    block.type === 'videoReviews' ||
+    block.type === 'ratings'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1393,6 +1420,7 @@ export function normalizeBlockResponsive(block: QuizBlock): QuizBlock;
 export function normalizeBlockResponsive(block: CalculatorBlock): CalculatorBlock;
 export function normalizeBlockResponsive(block: GroupsBlock): GroupsBlock;
 export function normalizeBlockResponsive(block: VideoReviewsBlock): VideoReviewsBlock;
+export function normalizeBlockResponsive(block: RatingsBlock): RatingsBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1694,6 +1722,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeVideoReviewsOffsetMap(block.offsets),
       sizes: sanitizeVideoReviewsSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'ratings') {
+    return {
+      ...block,
+      offsets: sanitizeRatingsOffsetMap(block.offsets),
+      sizes: sanitizeRatingsSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
@@ -2123,6 +2158,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'ratings') {
+    const key = el as RatingsElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
@@ -2196,7 +2240,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'quiz' ||
     block.type === 'calculator' ||
     block.type === 'groups' ||
-    block.type === 'videoReviews'
+    block.type === 'videoReviews' ||
+    block.type === 'ratings'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

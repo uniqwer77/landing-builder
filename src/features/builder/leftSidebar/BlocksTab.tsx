@@ -53,6 +53,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'calculator',
   'groups',
   'videoReviews',
+  'ratings',
 ]);
 
 export function BlocksTab() {

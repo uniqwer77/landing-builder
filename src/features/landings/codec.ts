@@ -94,6 +94,8 @@ import {
   sanitizeGroupsSizeMap,
   sanitizeVideoReviewsOffsetMap,
   sanitizeVideoReviewsSizeMap,
+  sanitizeRatingsOffsetMap,
+  sanitizeRatingsSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -129,6 +131,7 @@ import { createQuiz } from '../../../core/quizDefaults';
 import { createCalculator } from '../../../core/calculatorDefaults';
 import { createGroups } from '../../../core/groupsDefaults';
 import { createVideoReviews } from '../../../core/videoReviewsDefaults';
+import { createRatings } from '../../../core/ratingsDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -381,6 +384,11 @@ import type {
   VideoReviewsContentWidth,
   VideoReviewsLayout,
   VideoReviewsTextId,
+  RatingItem,
+  RatingsBlock,
+  RatingsContentWidth,
+  RatingsLayout,
+  RatingsTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -672,6 +680,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   calculator: 'calculator',
   groups: 'groups',
   videoReviews: 'videoReviews',
+  ratings: 'ratings',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3939,6 +3948,71 @@ function sanitizeVideoReviewsBlock(candidate: Record<string, unknown>): VideoRev
   };
 }
 
+const VALID_RATINGS_LAYOUTS: RatingsLayout[] = ['row', 'cards', 'strip'];
+const VALID_RATINGS_WIDTHS: RatingsContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const RATINGS_TEXT_KEYS: RatingsTextId[] = ['title', 'subtitle'];
+
+function sanitizeRatingsBlock(candidate: Record<string, unknown>): RatingsBlock {
+  const fallback = createRatings();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<RatingsTextId, string> = { ...fallback.content };
+  for (const key of RATINGS_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let items: RatingItem[] = fallback.items;
+  if (Array.isArray(candidate.items)) {
+    const parsed: RatingItem[] = [];
+    for (const rawItem of candidate.items) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `rt-${crypto.randomUUID().slice(0, 8)}`,
+        platform: typeof obj.platform === 'string' ? obj.platform : '',
+        rating: typeof obj.rating === 'string' ? obj.rating : '5.0',
+        reviewsCount: typeof obj.reviewsCount === 'string' ? obj.reviewsCount : '',
+        url: typeof obj.url === 'string' ? obj.url : '',
+      });
+    }
+    items = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'ratings',
+    layout: VALID_RATINGS_LAYOUTS.includes(candidate.layout as RatingsLayout)
+      ? (candidate.layout as RatingsLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_RATINGS_WIDTHS.includes(candidate.contentWidth as RatingsContentWidth)
+      ? (candidate.contentWidth as RatingsContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    items,
+    content,
+    offsets: sanitizeRatingsOffsetMap(candidate.offsets),
+    sizes: sanitizeRatingsSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4080,6 +4154,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'videoReviews') {
     return sanitizeVideoReviewsBlock(candidate);
   }
+  if (candidate.type === 'ratings') {
+    return sanitizeRatingsBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4195,6 +4272,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'calculator' ||
       obj.type === 'groups' ||
       obj.type === 'videoReviews' ||
+      obj.type === 'ratings' ||
       obj.content)
   ) {
     return {

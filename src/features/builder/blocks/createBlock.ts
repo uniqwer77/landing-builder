@@ -45,6 +45,7 @@ import { createQuiz } from '../../../../core/quizDefaults';
 import { createCalculator } from '../../../../core/calculatorDefaults';
 import { createGroups } from '../../../../core/groupsDefaults';
 import { createVideoReviews } from '../../../../core/videoReviewsDefaults';
+import { createRatings } from '../../../../core/ratingsDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -142,6 +143,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createGroups();
     case 'videoReviews':
       return createVideoReviews();
+    case 'ratings':
+      return createRatings();
     case 'cover':
     default:
       return createCover();
