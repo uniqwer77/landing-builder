@@ -61,6 +61,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'articles',
   'promoBar',
   'anchorMenu',
+  'floatingButton',
 ]);
 
 export function BlocksTab() {

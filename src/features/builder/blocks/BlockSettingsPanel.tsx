@@ -55,6 +55,7 @@ import { RoadmapSettingsPanel } from './roadmap/RoadmapSettingsPanel';
 import { ArticlesSettingsPanel } from './articles/ArticlesSettingsPanel';
 import { PromoBarSettingsPanel } from './promoBar/PromoBarSettingsPanel';
 import { AnchorMenuSettingsPanel } from './anchorMenu/AnchorMenuSettingsPanel';
+import { FloatingButtonSettingsPanel } from './floatingButton/FloatingButtonSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -176,6 +177,8 @@ export function BlockSettingsPanel() {
       return <PromoBarSettingsPanel key={block.id} block={block} />;
     case 'anchorMenu':
       return <AnchorMenuSettingsPanel key={block.id} block={block} />;
+    case 'floatingButton':
+      return <FloatingButtonSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

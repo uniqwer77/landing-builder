@@ -125,6 +125,7 @@ import type {
   PromoBarBlock,
   AnchorMenuBlock,
   AnchorMenuItem,
+  FloatingButtonBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -197,7 +198,8 @@ export type BlockPatch =
   | Partial<Omit<RoadmapBlock, 'id' | 'type'>>
   | Partial<Omit<ArticlesBlock, 'id' | 'type'>>
   | Partial<Omit<PromoBarBlock, 'id' | 'type'>>
-  | Partial<Omit<AnchorMenuBlock, 'id' | 'type'>>;
+  | Partial<Omit<AnchorMenuBlock, 'id' | 'type'>>
+  | Partial<Omit<FloatingButtonBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -667,7 +669,9 @@ export const useBuilderStore = create<BuilderState>()(
                     }
                     if (
                       resetLocalAccent &&
-                      (next.type === 'promoBar' || next.type === 'anchorMenu') &&
+                      (next.type === 'promoBar' ||
+                        next.type === 'anchorMenu' ||
+                        next.type === 'floatingButton') &&
                       next.accentColor !== ''
                     ) {
                       next = { ...next, accentColor: '' };

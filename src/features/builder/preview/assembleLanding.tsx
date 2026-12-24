@@ -54,6 +54,7 @@ import { RoadmapSection } from '../../../../core/RoadmapSection';
 import { ArticlesSection } from '../../../../core/ArticlesSection';
 import { PromoBarSection } from '../../../../core/PromoBarSection';
 import { AnchorMenuSection } from '../../../../core/AnchorMenuSection';
+import { FloatingButtonSection } from '../../../../core/FloatingButtonSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -127,6 +128,7 @@ import promoBarCss from '../../../../core/promoBar.css?inline';
 import { PROMO_BAR_INLINE_SCRIPT } from '../../../../core/promoBarRuntime';
 import anchorMenuCss from '../../../../core/anchorMenu.css?inline';
 import { ANCHOR_MENU_INLINE_SCRIPT } from '../../../../core/anchorMenuRuntime';
+import floatingButtonCss from '../../../../core/floatingButton.css?inline';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -291,6 +293,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <PromoBarSection key={block.id} block={block} />
               ) : block.type === 'anchorMenu' ? (
                 <AnchorMenuSection key={block.id} block={block} />
+              ) : block.type === 'floatingButton' ? (
+                <FloatingButtonSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -434,6 +438,7 @@ ${roadmapCss}
 ${articlesCss}
 ${promoBarCss}
 ${anchorMenuCss}
+${floatingButtonCss}
     </style>
   </head>
   <body>

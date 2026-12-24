@@ -110,6 +110,8 @@ import {
   sanitizePromoBarSizeMap,
   sanitizeAnchorMenuOffsetMap,
   sanitizeAnchorMenuSizeMap,
+  sanitizeFloatingButtonOffsetMap,
+  sanitizeFloatingButtonSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -153,6 +155,7 @@ import { createRoadmap } from '../../../core/roadmapDefaults';
 import { createArticles } from '../../../core/articlesDefaults';
 import { createPromoBar } from '../../../core/promoBarDefaults';
 import { createAnchorMenu } from '../../../core/anchorMenuDefaults';
+import { createFloatingButton } from '../../../core/floatingButtonDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -443,6 +446,10 @@ import type {
   AnchorMenuContentWidth,
   AnchorMenuItem,
   AnchorMenuVariant,
+  FloatingButtonBlock,
+  FloatingButtonChannel,
+  FloatingButtonContentWidth,
+  FloatingButtonPosition,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -741,6 +748,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   articles: 'articles',
   promoBar: 'promoBar',
   anchorMenu: 'anchorMenu',
+  floatingButton: 'floatingButton',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4494,6 +4502,57 @@ function sanitizeAnchorMenuBlock(candidate: Record<string, unknown>): AnchorMenu
   };
 }
 
+const VALID_FLOATING_BUTTON_CHANNELS: FloatingButtonChannel[] = [
+  'telegram',
+  'whatsapp',
+  'max',
+  'phone',
+];
+const VALID_FLOATING_BUTTON_POSITIONS: FloatingButtonPosition[] = ['right', 'left'];
+const VALID_FLOATING_BUTTON_WIDTHS: FloatingButtonContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+
+function sanitizeFloatingButtonBlock(candidate: Record<string, unknown>): FloatingButtonBlock {
+  const fallback = createFloatingButton();
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'floatingButton',
+    channel: VALID_FLOATING_BUTTON_CHANNELS.includes(candidate.channel as FloatingButtonChannel)
+      ? (candidate.channel as FloatingButtonChannel)
+      : fallback.channel,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_FLOATING_BUTTON_WIDTHS.includes(
+      candidate.contentWidth as FloatingButtonContentWidth,
+    )
+      ? (candidate.contentWidth as FloatingButtonContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    label: typeof candidate.label === 'string' ? candidate.label : fallback.label,
+    url: typeof candidate.url === 'string' ? candidate.url : fallback.url,
+    position: VALID_FLOATING_BUTTON_POSITIONS.includes(candidate.position as FloatingButtonPosition)
+      ? (candidate.position as FloatingButtonPosition)
+      : fallback.position,
+    iconOnly: typeof candidate.iconOnly === 'boolean' ? candidate.iconOnly : fallback.iconOnly,
+    offsets: sanitizeFloatingButtonOffsetMap(candidate.offsets),
+    sizes: sanitizeFloatingButtonSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4659,6 +4718,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'anchorMenu') {
     return sanitizeAnchorMenuBlock(candidate);
   }
+  if (candidate.type === 'floatingButton') {
+    return sanitizeFloatingButtonBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4782,6 +4844,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'articles' ||
       obj.type === 'promoBar' ||
       obj.type === 'anchorMenu' ||
+      obj.type === 'floatingButton' ||
       obj.content)
   ) {
     return {

@@ -1896,6 +1896,32 @@ export interface AnchorMenuBlock {
   hidden: boolean;
 }
 
+export type FloatingButtonChannel = 'telegram' | 'whatsapp' | 'max' | 'phone';
+
+export type FloatingButtonPosition = 'right' | 'left';
+
+export type FloatingButtonContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type FloatingButtonElementId = 'button';
+
+export interface FloatingButtonBlock {
+  id: string;
+  type: 'floatingButton';
+  channel: FloatingButtonChannel;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: FloatingButtonContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  label: string;
+  url: string;
+  position: FloatingButtonPosition;
+  iconOnly: boolean;
+  offsets: Partial<Record<FloatingButtonElementId, Offset>>;
+  sizes: Partial<Record<FloatingButtonElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1951,4 +1977,5 @@ export type LandingBlock =
   | RoadmapBlock
   | ArticlesBlock
   | PromoBarBlock
-  | AnchorMenuBlock;
+  | AnchorMenuBlock
+  | FloatingButtonBlock;
