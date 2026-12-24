@@ -25,6 +25,7 @@ const ENABLED_BLOCK_TYPES: ReadonlySet<BlockType> = new Set([
   'locations',
   'contacts',
   'faq',
+  'media',
   'menu',
   'textCols',
   'gallery',

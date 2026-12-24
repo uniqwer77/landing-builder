@@ -116,6 +116,8 @@ import {
   sanitizeFooterSizeMap,
   sanitizeFullImageOffsetMap,
   sanitizeFullImageSizeMap,
+  sanitizeMediaOffsetMap,
+  sanitizeMediaSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -162,6 +164,7 @@ import { createAnchorMenu } from '../../../core/anchorMenuDefaults';
 import { createFloatingButton } from '../../../core/floatingButtonDefaults';
 import { createFooter } from '../../../core/footerDefaults';
 import { createFullImage } from '../../../core/fullImageDefaults';
+import { createMedia, createNewMediaPhoto } from '../../../core/mediaDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -466,6 +469,11 @@ import type {
   FullImageBlock,
   FullImageHeight,
   FullImageTextId,
+  MediaBlock,
+  MediaContentWidth,
+  MediaLayout,
+  MediaPhotoItem,
+  MediaTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -767,6 +775,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   floatingButton: 'floatingButton',
   footer: 'footer',
   fullImage: 'fullImage',
+  media: 'media',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4704,6 +4713,74 @@ function sanitizeFullImageBlock(candidate: Record<string, unknown>): FullImageBl
   };
 }
 
+const VALID_MEDIA_LAYOUTS: readonly MediaLayout[] = [
+  'videoGrid',
+  'split',
+  'gallery',
+  'carousel',
+  'auto',
+];
+const VALID_MEDIA_WIDTHS: readonly MediaContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const MEDIA_TEXT_KEYS: MediaTextId[] = ['eyebrow', 'title', 'subtitle'];
+
+function sanitizeMediaBlock(candidate: Record<string, unknown>): MediaBlock {
+  const fallback = createMedia();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<MediaTextId, string> = { ...fallback.content };
+  for (const key of MEDIA_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  let photos: MediaPhotoItem[] = fallback.photos;
+  if (Array.isArray(candidate.photos)) {
+    const parsed: MediaPhotoItem[] = [];
+    for (let i = 0; i < candidate.photos.length; i++) {
+      const rawItem = candidate.photos[i];
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      const def = createNewMediaPhoto(i + 1);
+      parsed.push({
+        id: typeof obj.id === 'string' && obj.id.trim() ? obj.id : def.id,
+        image: typeof obj.image === 'string' ? obj.image : '',
+        caption: typeof obj.caption === 'string' ? obj.caption : def.caption,
+      });
+    }
+    if (parsed.length > 0) {
+      photos = parsed;
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'media',
+    layout: VALID_MEDIA_LAYOUTS.includes(candidate.layout as MediaLayout)
+      ? (candidate.layout as MediaLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_MEDIA_WIDTHS.includes(candidate.contentWidth as MediaContentWidth)
+      ? (candidate.contentWidth as MediaContentWidth)
+      : fallback.contentWidth,
+    videoUrl: typeof candidate.videoUrl === 'string' ? candidate.videoUrl : fallback.videoUrl,
+    videoPreview:
+      typeof candidate.videoPreview === 'string' ? candidate.videoPreview : fallback.videoPreview,
+    photos,
+    content,
+    offsets: sanitizeMediaOffsetMap(candidate.offsets),
+    sizes: sanitizeMediaSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4878,6 +4955,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'fullImage') {
     return sanitizeFullImageBlock(candidate);
   }
+  if (candidate.type === 'media') {
+    return sanitizeMediaBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -5004,6 +5084,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'floatingButton' ||
       obj.type === 'footer' ||
       obj.type === 'fullImage' ||
+      obj.type === 'media' ||
       obj.content)
   ) {
     return {

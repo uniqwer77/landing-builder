@@ -58,6 +58,7 @@ import { AnchorMenuSettingsPanel } from './anchorMenu/AnchorMenuSettingsPanel';
 import { FloatingButtonSettingsPanel } from './floatingButton/FloatingButtonSettingsPanel';
 import { FooterSettingsPanel } from './footer/FooterSettingsPanel';
 import { FullImageSettingsPanel } from './fullImage/FullImageSettingsPanel';
+import { MediaSettingsPanel } from './media/MediaSettingsPanel';
 
 export function BlockSettingsPanel() {
   const block = useBuilderStore((s) => s.blocks.find((b) => b.id === s.selectedBlockId));
@@ -185,6 +186,8 @@ export function BlockSettingsPanel() {
       return <FooterSettingsPanel key={block.id} block={block} />;
     case 'fullImage':
       return <FullImageSettingsPanel key={block.id} block={block} />;
+    case 'media':
+      return <MediaSettingsPanel key={block.id} block={block} />;
     case 'cover':
     default:
       return <CoverSettingsPanel />;

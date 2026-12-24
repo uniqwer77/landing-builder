@@ -537,6 +537,16 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'media') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitleText = htmlToLines(firstVisible.content.subtitle).join(' ').trim();
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitleText || 'Ролик и галерея с занятий',
+      ctaLabel: 'Смотреть видео',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

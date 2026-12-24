@@ -1991,9 +1991,46 @@ export interface FullImageBlock {
   hidden: boolean;
 }
 
+export type MediaLayout = 'videoGrid' | 'split' | 'gallery' | 'carousel' | 'auto';
+
+export type MediaContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface MediaPhotoItem {
+  id: string;
+  /** Загруженное изображение (Data URL или URL). Пустая строка — плейсхолдер. */
+  image: string;
+  /** Подпись плейсхолдера / alt-текст. */
+  caption: string;
+}
+
+export type MediaTextId = 'eyebrow' | 'title' | 'subtitle';
+
+export type MediaElementId = 'eyebrow' | 'title' | 'subtitle' | 'media';
+
+export interface MediaBlock {
+  id: string;
+  type: 'media';
+  layout: MediaLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: MediaContentWidth;
+  /** Ссылка на видео (YouTube / VK / Rutube). */
+  videoUrl: string;
+  /** Превью видео (Data URL или URL), если фото загружено вручную. */
+  videoPreview: string;
+  /** Фотографии галереи. */
+  photos: MediaPhotoItem[];
+  /** Текстовые поля шапки (HTML из RichText / RichField). */
+  content: Record<MediaTextId, string>;
+  offsets: Partial<Record<MediaElementId, Offset>>;
+  sizes: Partial<Record<MediaElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | FullImageBlock
+  | MediaBlock
   | LeadFormBlock
   | PricingBlock
   | CtaBlock

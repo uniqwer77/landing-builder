@@ -57,6 +57,7 @@ import { AnchorMenuSection } from '../../../../core/AnchorMenuSection';
 import { FloatingButtonSection } from '../../../../core/FloatingButtonSection';
 import { FooterSection } from '../../../../core/FooterSection';
 import { FullImageSection } from '../../../../core/FullImageSection';
+import { MediaSection } from '../../../../core/MediaSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -133,6 +134,8 @@ import { ANCHOR_MENU_INLINE_SCRIPT } from '../../../../core/anchorMenuRuntime';
 import floatingButtonCss from '../../../../core/floatingButton.css?inline';
 import footerCss from '../../../../core/footer.css?inline';
 import fullImageCss from '../../../../core/fullImage.css?inline';
+import mediaCss from '../../../../core/media.css?inline';
+import { MEDIA_INLINE_SCRIPT } from '../../../../core/mediaRuntime';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -303,6 +306,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <FooterSection key={block.id} block={block} />
               ) : block.type === 'fullImage' ? (
                 <FullImageSection key={block.id} block={block} />
+              ) : block.type === 'media' ? (
+                <MediaSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -449,6 +454,7 @@ ${anchorMenuCss}
 ${floatingButtonCss}
 ${footerCss}
 ${fullImageCss}
+${mediaCss}
     </style>
   </head>
   <body>
@@ -534,6 +540,7 @@ ${fullImageCss}
       ${PROMO_INLINE_SCRIPT}
       ${PROMO_BAR_INLINE_SCRIPT}
       ${ANCHOR_MENU_INLINE_SCRIPT}
+      ${MEDIA_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

@@ -345,6 +345,12 @@ import {
   FULL_IMAGE_PRESETS,
   getFullImagePresetLabel,
 } from '../blocks/fullImage/presets';
+import {
+  buildMediaPresetPatch,
+  findMediaPreset,
+  MEDIA_PRESETS,
+  getMediaPresetLabel,
+} from '../blocks/media/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -477,7 +483,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                                     ? getFooterPresetLabel(block)
                                                                                                                     : block.type === 'fullImage'
                                                                                                                       ? getFullImagePresetLabel(block)
-                                                                                                                      : getCoverPresetLabel(block);
+                                                                                                                      : block.type === 'media'
+                                                                                                                        ? getMediaPresetLabel(block)
+                                                                                                                        : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -772,6 +780,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? FULL_IMAGE_PRESETS.indexOf(current) : -1;
       const next = FULL_IMAGE_PRESETS[(currentIdx + 1) % FULL_IMAGE_PRESETS.length];
       updateBlock(block.id, buildFullImagePresetPatch(next));
+    } else if (block.type === 'media') {
+      const current = findMediaPreset(block);
+      const currentIdx = current ? MEDIA_PRESETS.indexOf(current) : -1;
+      const next = MEDIA_PRESETS[(currentIdx + 1) % MEDIA_PRESETS.length];
+      updateBlock(block.id, buildMediaPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = COVER_PRESETS.indexOf(current);

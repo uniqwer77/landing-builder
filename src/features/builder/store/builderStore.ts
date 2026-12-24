@@ -128,6 +128,8 @@ import type {
   FloatingButtonBlock,
   FooterBlock,
   FullImageBlock,
+  MediaBlock,
+  MediaPhotoItem,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -203,7 +205,8 @@ export type BlockPatch =
   | Partial<Omit<AnchorMenuBlock, 'id' | 'type'>>
   | Partial<Omit<FloatingButtonBlock, 'id' | 'type'>>
   | Partial<Omit<FooterBlock, 'id' | 'type'>>
-  | Partial<Omit<FullImageBlock, 'id' | 'type'>>;
+  | Partial<Omit<FullImageBlock, 'id' | 'type'>>
+  | Partial<Omit<MediaBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -379,6 +382,12 @@ interface BuilderState {
     id: string,
     itemId: string,
     patch: Partial<Omit<GalleryItem, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateMediaPhoto: (
+    id: string,
+    photoId: string,
+    patch: Partial<Omit<MediaPhotoItem, 'id'>>,
     coalesceKey?: string,
   ) => void;
   updatePricingTablePlan: (
@@ -1763,6 +1772,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateGalleryItem', id, itemId, patch },
+        ),
+
+      updateMediaPhoto: (id, photoId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'media') return s;
+            const current = target.photos.find((p) => p.id === photoId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+              (k) => patch[k] !== current[k],
+            );
+            if (!changed) return s;
+            const nextPhotos = target.photos.map((p) =>
+              p.id === photoId ? { ...p, ...patch } : p,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'media' ? { ...b, photos: nextPhotos } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateMediaPhoto', id, photoId, patch },
         ),
 
       updatePricingTablePlan: (id, planId, patch, coalesceKey) =>
