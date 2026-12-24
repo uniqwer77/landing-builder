@@ -106,6 +106,8 @@ import type {
   QuizBlock,
   QuizQuestion,
   QuizBullet,
+  CalculatorBlock,
+  CalculatorDiscount,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -168,7 +170,8 @@ export type BlockPatch =
   | Partial<Omit<FilesBlock, 'id' | 'type'>>
   | Partial<Omit<TableBlock, 'id' | 'type'>>
   | Partial<Omit<HtmlBlock, 'id' | 'type'>>
-  | Partial<Omit<QuizBlock, 'id' | 'type'>>;
+  | Partial<Omit<QuizBlock, 'id' | 'type'>>
+  | Partial<Omit<CalculatorBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -453,6 +456,12 @@ interface BuilderState {
     id: string,
     bulletId: string,
     patch: Partial<Omit<QuizBullet, 'id'>>,
+    coalesceKey?: string,
+  ) => void;
+  updateCalculatorDiscount: (
+    id: string,
+    discountId: string,
+    patch: Partial<Omit<CalculatorDiscount, 'id'>>,
     coalesceKey?: string,
   ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
@@ -1943,6 +1952,35 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateQuizBullet', id, bulletId, patch },
+        ),
+
+      updateCalculatorDiscount: (id, discountId, patch, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'calculator') return s;
+            const current = target.discounts.find((d) => d.id === discountId);
+            if (!current) return s;
+            const changed = (Object.keys(patch) as (keyof Omit<CalculatorDiscount, 'id'>)[]).some(
+              (k) => patch[k] !== undefined && current[k] !== patch[k],
+            );
+            if (!changed) return s;
+            const nextDiscounts = target.discounts.map((d) =>
+              d.id === discountId ? { ...d, ...patch } : d,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'calculator' ? { ...b, discounts: nextDiscounts } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateCalculatorDiscount', id, discountId, patch },
         ),
 
       setElementBox: (id, el, box) =>

@@ -88,6 +88,8 @@ import {
   sanitizeTableSizeMap,
   sanitizeQuizOffsetMap,
   sanitizeQuizSizeMap,
+  sanitizeCalculatorOffsetMap,
+  sanitizeCalculatorSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -120,6 +122,7 @@ import { createFiles } from '../../../core/filesDefaults';
 import { createTable } from '../../../core/tableDefaults';
 import { createHtml } from '../../../core/htmlDefaults';
 import { createQuiz } from '../../../core/quizDefaults';
+import { createCalculator } from '../../../core/calculatorDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -357,6 +360,11 @@ import type {
   QuizLayout,
   QuizQuestion,
   QuizTextId,
+  CalculatorBlock,
+  CalculatorContentWidth,
+  CalculatorDiscount,
+  CalculatorLayout,
+  CalculatorTextId,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -645,6 +653,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   table: 'table',
   html: 'html',
   quiz: 'quiz',
+  calculator: 'calculator',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -3676,6 +3685,103 @@ function sanitizeQuizBlock(candidate: Record<string, unknown>): QuizBlock {
   };
 }
 
+const VALID_CALCULATOR_LAYOUTS: readonly CalculatorLayout[] = ['card', 'band'];
+const VALID_CALCULATOR_WIDTHS: readonly CalculatorContentWidth[] = [
+  'narrow',
+  'normal',
+  'wide',
+  'full',
+];
+const CALCULATOR_TEXT_KEYS: CalculatorTextId[] = [
+  'title',
+  'subtitle',
+  'sliderLabel',
+  'resultLabel',
+  'buttonText',
+];
+
+function sanitizeCalculatorBlock(candidate: Record<string, unknown>): CalculatorBlock {
+  const fallback = createCalculator();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<CalculatorTextId, string> = { ...fallback.content };
+  for (const key of CALCULATOR_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  const readInt = (val: unknown, def: number, minVal = 0): number => {
+    if (typeof val !== 'number' || !Number.isFinite(val)) return def;
+    return Math.max(minVal, Math.round(val));
+  };
+
+  const min = readInt(candidate.min, fallback.min, 0);
+  const max = Math.max(min + 1, readInt(candidate.max, fallback.max, 1));
+  const step = readInt(candidate.step, fallback.step, 1);
+  const defaultValue = Math.min(
+    max,
+    Math.max(min, readInt(candidate.defaultValue, fallback.defaultValue, 0)),
+  );
+  const pricePerUnit = readInt(candidate.pricePerUnit, fallback.pricePerUnit, 0);
+  const unit = typeof candidate.unit === 'string' ? candidate.unit : fallback.unit;
+
+  let discounts: CalculatorDiscount[] = fallback.discounts;
+  if (Array.isArray(candidate.discounts)) {
+    const parsed: CalculatorDiscount[] = [];
+    for (const rawD of candidate.discounts) {
+      if (!rawD || typeof rawD !== 'object') continue;
+      const obj = rawD as Record<string, unknown>;
+      parsed.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim()
+            : `cl-d-${crypto.randomUUID().slice(0, 8)}`,
+        from: readInt(obj.from, 0, 0),
+        percent: Math.min(99, readInt(obj.percent, 0, 0)),
+      });
+    }
+    discounts = parsed;
+  }
+
+  const rawAccent = typeof candidate.accentColor === 'string' ? candidate.accentColor.trim() : '';
+  const accentColor =
+    rawAccent && isValidHexColor(rawAccent) ? normalizeHexColor(rawAccent) : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'calculator',
+    layout: VALID_CALCULATOR_LAYOUTS.includes(candidate.layout as CalculatorLayout)
+      ? (candidate.layout as CalculatorLayout)
+      : fallback.layout,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_CALCULATOR_WIDTHS.includes(
+      candidate.contentWidth as CalculatorContentWidth,
+    )
+      ? (candidate.contentWidth as CalculatorContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    unit,
+    min,
+    max,
+    step,
+    defaultValue,
+    pricePerUnit,
+    discounts,
+    content,
+    offsets: sanitizeCalculatorOffsetMap(candidate.offsets),
+    sizes: sanitizeCalculatorSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -3808,6 +3914,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'quiz') {
     return sanitizeQuizBlock(candidate);
   }
+  if (candidate.type === 'calculator') {
+    return sanitizeCalculatorBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -3920,6 +4029,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'table' ||
       obj.type === 'html' ||
       obj.type === 'quiz' ||
+      obj.type === 'calculator' ||
       obj.content)
   ) {
     return {

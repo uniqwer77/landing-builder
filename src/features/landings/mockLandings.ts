@@ -398,6 +398,17 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'calculator') {
+    const titleLines = htmlToLines(firstVisible.content.title);
+    const subtitle = htmlToLines(firstVisible.content.subtitle).join(' ');
+    const btn = htmlToLines(firstVisible.content.buttonText).join(' ');
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(titleLines, landing.title),
+      subtitle: subtitle || 'Рассчитайте стоимость пакета занятий',
+      ctaLabel: btn || 'Оставить заявку',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

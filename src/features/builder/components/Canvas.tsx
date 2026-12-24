@@ -46,6 +46,7 @@ import { FilesBlockView } from '../blocks/files/FilesBlockView';
 import { TableBlockView } from '../blocks/table/TableBlockView';
 import { HtmlBlockView } from '../blocks/html/HtmlBlockView';
 import { QuizBlockView } from '../blocks/quiz/QuizBlockView';
+import { CalculatorBlockView } from '../blocks/calculator/CalculatorBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -159,6 +160,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <HtmlBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'quiz' ? (
             <QuizBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'calculator' ? (
+            <CalculatorBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

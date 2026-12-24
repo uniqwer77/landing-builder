@@ -43,6 +43,7 @@ import { FilesSection } from '../../../../core/FilesSection';
 import { TableSection } from '../../../../core/TableSection';
 import { HtmlSection } from '../../../../core/HtmlSection';
 import { QuizSection } from '../../../../core/QuizSection';
+import { CalculatorSection } from '../../../../core/CalculatorSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -99,6 +100,8 @@ import tableCss from '../../../../core/table.css?inline';
 import htmlCss from '../../../../core/html.css?inline';
 import quizCss from '../../../../core/quiz.css?inline';
 import { QUIZ_INLINE_SCRIPT } from '../../../../core/quizRuntime';
+import calculatorCss from '../../../../core/calculator.css?inline';
+import { CALCULATOR_INLINE_SCRIPT } from '../../../../core/calculatorRuntime';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -241,6 +244,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <HtmlSection key={block.id} block={block} showEmptyPlaceholder={false} />
               ) : block.type === 'quiz' ? (
                 <QuizSection key={block.id} block={block} />
+              ) : block.type === 'calculator' ? (
+                <CalculatorSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -373,6 +378,7 @@ ${filesCss}
 ${tableCss}
 ${htmlCss}
 ${quizCss}
+${calculatorCss}
     </style>
   </head>
   <body>
@@ -452,6 +458,7 @@ ${quizCss}
       ${TABS_INLINE_SCRIPT}
       ${SUBSCRIBE_INLINE_SCRIPT}
       ${QUIZ_INLINE_SCRIPT}
+      ${CALCULATOR_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

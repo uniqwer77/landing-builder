@@ -261,6 +261,12 @@ import {
   findQuizPreset,
   getQuizPresetLabel,
 } from '../blocks/quiz/presets';
+import {
+  CALCULATOR_PRESETS,
+  buildCalculatorPresetPatch,
+  findCalculatorPreset,
+  getCalculatorPresetLabel,
+} from '../blocks/calculator/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -365,7 +371,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                         ? getHtmlPresetLabel(block)
                                                                                         : block.type === 'quiz'
                                                                                           ? getQuizPresetLabel(block)
-                                                                                          : getCoverPresetLabel(block);
+                                                                                          : block.type === 'calculator'
+                                                                                            ? getCalculatorPresetLabel(block)
+                                                                                            : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -590,6 +598,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? QUIZ_PRESETS.indexOf(current) : -1;
       const next = QUIZ_PRESETS[(currentIdx + 1) % QUIZ_PRESETS.length];
       updateBlock(block.id, buildQuizPresetPatch(next));
+    } else if (block.type === 'calculator') {
+      const current = findCalculatorPreset(block);
+      const currentIdx = current ? CALCULATOR_PRESETS.indexOf(current) : -1;
+      const next = CALCULATOR_PRESETS[(currentIdx + 1) % CALCULATOR_PRESETS.length];
+      updateBlock(block.id, buildCalculatorPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

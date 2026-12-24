@@ -215,7 +215,8 @@ export type AnyTextId =
   | BonusesTextId
   | CertificateTextId
   | SubscribeTextId
-  | TableTextId;
+  | TableTextId
+  | CalculatorTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -256,7 +257,8 @@ export type AnyElementId =
   | SubscribeElementId
   | MarqueeElementId
   | TableElementId
-  | QuizElementId;
+  | QuizElementId
+  | CalculatorElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1536,6 +1538,50 @@ export interface QuizBlock {
   hidden: boolean;
 }
 
+export type CalculatorLayout = 'card' | 'band';
+
+export type CalculatorContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type CalculatorTextId =
+  | 'title'
+  | 'subtitle'
+  | 'sliderLabel'
+  | 'resultLabel'
+  | 'buttonText';
+
+export type CalculatorElementId = 'title' | 'subtitle' | 'card';
+
+export interface CalculatorDiscount {
+  id: string;
+  /** Порог количества (от скольки единиц применяется скидка). */
+  from: number;
+  /** Размер скидки в процентах (0–99). */
+  percent: number;
+}
+
+export interface CalculatorBlock {
+  id: string;
+  type: 'calculator';
+  layout: CalculatorLayout;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: CalculatorContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  /** Единица измерения (например, «занятий», «часов»). */
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+  defaultValue: number;
+  pricePerUnit: number;
+  discounts: CalculatorDiscount[];
+  content: Record<CalculatorTextId, string>;
+  offsets: Partial<Record<CalculatorElementId, Offset>>;
+  sizes: Partial<Record<CalculatorElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1580,4 +1626,5 @@ export type LandingBlock =
   | FilesBlock
   | TableBlock
   | HtmlBlock
-  | QuizBlock;
+  | QuizBlock
+  | CalculatorBlock;
