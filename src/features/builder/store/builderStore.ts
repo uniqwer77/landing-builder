@@ -646,13 +646,27 @@ export const useBuilderStore = create<BuilderState>()(
             const nextStyle = sanitizeSiteStyle(merged, s.siteStyle);
             const syncBlocksTheme =
               patch.theme !== undefined && nextStyle.theme !== s.siteStyle.theme;
-            const nextBlocks: LandingBlock[] = syncBlocksTheme
-              ? s.blocks.map((block) =>
-                  block.theme === nextStyle.theme ? block : { ...block, theme: nextStyle.theme },
-                )
-              : s.blocks;
+            const resetPromoBarAccent = patch.accentColor !== undefined;
+            const nextBlocks: LandingBlock[] =
+              syncBlocksTheme || resetPromoBarAccent
+                ? s.blocks.map((block) => {
+                    let next = block;
+                    if (syncBlocksTheme && next.theme !== nextStyle.theme) {
+                      next = { ...next, theme: nextStyle.theme };
+                    }
+                    if (
+                      resetPromoBarAccent &&
+                      next.type === 'promoBar' &&
+                      next.accentColor !== ''
+                    ) {
+                      next = { ...next, accentColor: '' };
+                    }
+                    return next;
+                  })
+                : s.blocks;
             const blocksChanged =
-              syncBlocksTheme && nextBlocks.some((b, i) => b !== s.blocks[i]);
+              (syncBlocksTheme || resetPromoBarAccent) &&
+              nextBlocks.some((b, i) => b !== s.blocks[i]);
             if (sameSiteStyle(s.siteStyle, nextStyle) && !blocksChanged) return s;
             return commit(s, { blocks: nextBlocks, siteStyle: nextStyle }, {}, coalesceKey);
           },

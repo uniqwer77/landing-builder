@@ -106,6 +106,8 @@ import {
   sanitizeRoadmapSizeMap,
   sanitizeArticlesOffsetMap,
   sanitizeArticlesSizeMap,
+  sanitizePromoBarOffsetMap,
+  sanitizePromoBarSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -147,6 +149,7 @@ import { createPromo } from '../../../core/promoDefaults';
 import { createSalaries } from '../../../core/salariesDefaults';
 import { createRoadmap } from '../../../core/roadmapDefaults';
 import { createArticles } from '../../../core/articlesDefaults';
+import { createPromoBar } from '../../../core/promoBarDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -429,6 +432,10 @@ import type {
   ArticlesItem,
   ArticlesLayout,
   ArticlesTextId,
+  PromoBarBlock,
+  PromoBarContentWidth,
+  PromoBarTextId,
+  PromoBarVariant,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -725,6 +732,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   salaries: 'salaries',
   roadmap: 'roadmap',
   articles: 'articles',
+  promoBar: 'promoBar',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4370,6 +4378,56 @@ function sanitizeArticlesBlock(candidate: Record<string, unknown>): ArticlesBloc
   };
 }
 
+const VALID_PROMO_BAR_VARIANTS: PromoBarVariant[] = ['accent', 'dark', 'light'];
+const VALID_PROMO_BAR_WIDTHS: PromoBarContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+const PROMO_BAR_TEXT_KEYS: PromoBarTextId[] = ['text'];
+
+function sanitizePromoBarBlock(candidate: Record<string, unknown>): PromoBarBlock {
+  const fallback = createPromoBar();
+  const rawContent =
+    candidate.content && typeof candidate.content === 'object'
+      ? (candidate.content as Record<string, unknown>)
+      : {};
+  const content: Record<PromoBarTextId, string> = { ...fallback.content };
+  for (const key of PROMO_BAR_TEXT_KEYS) {
+    if (typeof rawContent[key] === 'string') {
+      content[key] = rawContent[key];
+    }
+  }
+
+  const accentColor =
+    typeof candidate.accentColor === 'string' && isValidHexColor(candidate.accentColor)
+      ? normalizeHexColor(candidate.accentColor)
+      : '';
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'promoBar',
+    variant: VALID_PROMO_BAR_VARIANTS.includes(candidate.variant as PromoBarVariant)
+      ? (candidate.variant as PromoBarVariant)
+      : fallback.variant,
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    contentWidth: VALID_PROMO_BAR_WIDTHS.includes(candidate.contentWidth as PromoBarContentWidth)
+      ? (candidate.contentWidth as PromoBarContentWidth)
+      : fallback.contentWidth,
+    accentColor,
+    badge: typeof candidate.badge === 'string' ? candidate.badge : fallback.badge,
+    ctaLabel: typeof candidate.ctaLabel === 'string' ? candidate.ctaLabel : fallback.ctaLabel,
+    ctaUrl: typeof candidate.ctaUrl === 'string' ? candidate.ctaUrl : fallback.ctaUrl,
+    dismissible:
+      typeof candidate.dismissible === 'boolean' ? candidate.dismissible : fallback.dismissible,
+    content,
+    offsets: sanitizePromoBarOffsetMap(candidate.offsets),
+    sizes: sanitizePromoBarSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4529,6 +4587,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'articles') {
     return sanitizeArticlesBlock(candidate);
   }
+  if (candidate.type === 'promoBar') {
+    return sanitizePromoBarBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -4650,6 +4711,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'salaries' ||
       obj.type === 'roadmap' ||
       obj.type === 'articles' ||
+      obj.type === 'promoBar' ||
       obj.content)
   ) {
     return {

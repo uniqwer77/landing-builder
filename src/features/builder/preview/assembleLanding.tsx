@@ -52,6 +52,7 @@ import { PromoSection } from '../../../../core/PromoSection';
 import { SalariesSection } from '../../../../core/SalariesSection';
 import { RoadmapSection } from '../../../../core/RoadmapSection';
 import { ArticlesSection } from '../../../../core/ArticlesSection';
+import { PromoBarSection } from '../../../../core/PromoBarSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -121,6 +122,8 @@ import { PROMO_INLINE_SCRIPT } from '../../../../core/promoRuntime';
 import salariesCss from '../../../../core/salaries.css?inline';
 import roadmapCss from '../../../../core/roadmap.css?inline';
 import articlesCss from '../../../../core/articles.css?inline';
+import promoBarCss from '../../../../core/promoBar.css?inline';
+import { PROMO_BAR_INLINE_SCRIPT } from '../../../../core/promoBarRuntime';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -281,6 +284,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <RoadmapSection key={block.id} block={block} />
               ) : block.type === 'articles' ? (
                 <ArticlesSection key={block.id} block={block} />
+              ) : block.type === 'promoBar' ? (
+                <PromoBarSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -422,6 +427,7 @@ ${promoCss}
 ${salariesCss}
 ${roadmapCss}
 ${articlesCss}
+${promoBarCss}
     </style>
   </head>
   <body>
@@ -505,6 +511,7 @@ ${articlesCss}
       ${GROUPS_INLINE_SCRIPT}
       ${VIDEO_REVIEWS_INLINE_SCRIPT}
       ${PROMO_INLINE_SCRIPT}
+      ${PROMO_BAR_INLINE_SCRIPT}
     </script>
   </body>
 </html>`;

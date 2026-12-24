@@ -315,6 +315,12 @@ import {
   findArticlesPreset,
   getArticlesPresetLabel,
 } from '../blocks/articles/presets';
+import {
+  PROMO_BAR_PRESETS,
+  buildPromoBarPresetPatch,
+  findPromoBarPreset,
+  getPromoBarPresetLabel,
+} from '../blocks/promoBar/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -437,7 +443,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                           ? getRoadmapPresetLabel(block)
                                                                                                           : block.type === 'articles'
                                                                                                             ? getArticlesPresetLabel(block)
-                                                                                                            : getCoverPresetLabel(block);
+                                                                                                            : block.type === 'promoBar'
+                                                                                                              ? getPromoBarPresetLabel(block)
+                                                                                                              : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -707,6 +715,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? ARTICLES_PRESETS.indexOf(current) : -1;
       const next = ARTICLES_PRESETS[(currentIdx + 1) % ARTICLES_PRESETS.length];
       updateBlock(block.id, buildArticlesPresetPatch(next));
+    } else if (block.type === 'promoBar') {
+      const current = findPromoBarPreset(block);
+      const currentIdx = current ? PROMO_BAR_PRESETS.indexOf(current) : -1;
+      const next = PROMO_BAR_PRESETS[(currentIdx + 1) % PROMO_BAR_PRESETS.length];
+      updateBlock(block.id, buildPromoBarPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

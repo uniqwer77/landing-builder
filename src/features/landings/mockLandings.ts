@@ -490,6 +490,15 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'promoBar') {
+    const textLines = htmlToLines(firstVisible.content.text);
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(textLines, landing.title),
+      subtitle: firstVisible.badge || 'Промо-полоса над меню',
+      ctaLabel: firstVisible.ctaLabel || 'Перейти',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

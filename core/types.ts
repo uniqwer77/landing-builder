@@ -216,7 +216,8 @@ export type AnyTextId =
   | CertificateTextId
   | SubscribeTextId
   | TableTextId
-  | CalculatorTextId;
+  | CalculatorTextId
+  | PromoBarTextId;
 export type AnyElementId =
   | ElementId
   | LeadFormElementId
@@ -258,7 +259,8 @@ export type AnyElementId =
   | MarqueeElementId
   | TableElementId
   | QuizElementId
-  | CalculatorElementId;
+  | CalculatorElementId
+  | PromoBarElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1836,6 +1838,33 @@ export interface ArticlesBlock {
   hidden: boolean;
 }
 
+export type PromoBarVariant = 'accent' | 'dark' | 'light';
+
+export type PromoBarContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type PromoBarTextId = 'text';
+
+export type PromoBarElementId = 'content';
+
+export interface PromoBarBlock {
+  id: string;
+  type: 'promoBar';
+  variant: PromoBarVariant;
+  theme: Theme;
+  spacing: Spacing;
+  contentWidth: PromoBarContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  badge: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  dismissible: boolean;
+  content: Record<PromoBarTextId, string>;
+  offsets: Partial<Record<PromoBarElementId, Offset>>;
+  sizes: Partial<Record<PromoBarElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1889,4 +1918,5 @@ export type LandingBlock =
   | PromoBlock
   | SalariesBlock
   | RoadmapBlock
-  | ArticlesBlock;
+  | ArticlesBlock
+  | PromoBarBlock;
