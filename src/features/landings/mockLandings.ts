@@ -547,6 +547,15 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'image') {
+    const caption = firstVisible.placeholder.trim();
+    return {
+      headlineLines: splitHeadlineIntoTwoLines([landing.title], landing.title),
+      subtitle: caption || 'Изображение на странице',
+      ctaLabel: 'Подробнее',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

@@ -122,6 +122,8 @@ import type {
   FullImageElementId,
   MediaBlock,
   MediaElementId,
+  ImageBlock,
+  ImageElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -581,6 +583,10 @@ export const MEDIA_ELEMENT_IDS: readonly MediaElementId[] = [
 ] as const;
 
 const MEDIA_ELEMENT_ID_SET = new Set<string>(MEDIA_ELEMENT_IDS);
+
+export const IMAGE_ELEMENT_IDS: readonly ImageElementId[] = ['media'] as const;
+
+const IMAGE_ELEMENT_ID_SET = new Set<string>(IMAGE_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -1529,6 +1535,22 @@ export function sanitizeMediaSizeMap(
   >;
 }
 
+export function sanitizeImageOffsetMap(
+  raw: unknown,
+): Partial<Record<ImageElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => IMAGE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<ImageElementId, Offset>
+  >;
+}
+
+export function sanitizeImageSizeMap(
+  raw: unknown,
+): Partial<Record<ImageElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => IMAGE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<ImageElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1634,7 +1656,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'floatingButton' ||
     block.type === 'footer' ||
     block.type === 'fullImage' ||
-    block.type === 'media'
+    block.type === 'media' ||
+    block.type === 'image'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1707,6 +1730,7 @@ export function normalizeBlockResponsive(block: FloatingButtonBlock): FloatingBu
 export function normalizeBlockResponsive(block: FooterBlock): FooterBlock;
 export function normalizeBlockResponsive(block: FullImageBlock): FullImageBlock;
 export function normalizeBlockResponsive(block: MediaBlock): MediaBlock;
+export function normalizeBlockResponsive(block: ImageBlock): ImageBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -2092,6 +2116,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeMediaOffsetMap(block.offsets),
       sizes: sanitizeMediaSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'image') {
+    return {
+      ...block,
+      offsets: sanitizeImageOffsetMap(block.offsets),
+      sizes: sanitizeImageSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
@@ -2629,6 +2660,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'image') {
+    const key = el as ImageElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
@@ -2714,7 +2754,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'floatingButton' ||
     block.type === 'footer' ||
     block.type === 'fullImage' ||
-    block.type === 'media'
+    block.type === 'media' ||
+    block.type === 'image'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

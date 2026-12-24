@@ -3,7 +3,7 @@ import { AlignJustify, AppWindow, ArrowLeftRight, Award, BarChart2, BarChart3, B
 
 export type BlockType =
   | 'leadForm' | 'pricing' | 'freeCanvas' | 'fullImage' | 'cover'
-  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'table' | 'html' | 'quiz' | 'calculator' | 'groups' | 'videoReviews' | 'ratings' | 'guarantee' | 'promo' | 'salaries' | 'roadmap' | 'articles' | 'promoBar' | 'anchorMenu' | 'floatingButton' | 'footer' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
+  | 'cta' | 'carousel' | 'grid' | 'platform' | 'stats' | 'merits' | 'steps' | 'teachers' | 'heading' | 'features' | 'courses' | 'reviews' | 'locations' | 'contacts' | 'faq' | 'media' | 'image' | 'menu' | 'textCols' | 'textPhoto' | 'zigzag' | 'cardsGrid' | 'tabs' | 'checklist' | 'audience' | 'author' | 'schedule' | 'beforeAfter' | 'bonuses' | 'certificate' | 'subscribe' | 'marquee' | 'files' | 'table' | 'html' | 'quiz' | 'calculator' | 'groups' | 'videoReviews' | 'ratings' | 'guarantee' | 'promo' | 'salaries' | 'roadmap' | 'articles' | 'promoBar' | 'anchorMenu' | 'floatingButton' | 'footer' | 'gallery' | 'timer' | 'pricingTable' | 'logos' | 'map' | 'divider' | 'popup';
 
 export interface CatalogItem {
   type: BlockType;
@@ -35,6 +35,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'contacts',   title: 'Контакты и соцсети', hint: 'Карточки · полоска · строка · кнопки', icon: Phone,         category: 'Контент' },
   { type: 'faq',        title: 'Вопросы и ответы', hint: 'Список · 2 колонки · заголовок сбоку', icon: HelpCircle,      category: 'Контент' },
   { type: 'media',      title: 'Видео и фото',     hint: 'Ролик + галерея с занятий',         icon: Play,              category: 'Контент' },
+  { type: 'image',      title: 'Изображение',      hint: 'В контейнере · на всю ширину · тень', icon: Image,           category: 'Контент' },
   { type: 'menu',       title: 'Меню / шапка',     hint: 'Логотип · навигация · телефон · кнопка', icon: Menu,         category: 'Ещё блоки' },
   { type: 'textCols',   title: 'Текст в колонках', hint: 'Колонки · нумерованные · цитата',   icon: Columns3,          category: 'Ещё блоки' },
   { type: 'gallery',    title: 'Галерея',          hint: 'Сетка · мозаика · слайдер',         icon: Image,             category: 'Ещё блоки' },

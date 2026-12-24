@@ -265,7 +265,9 @@ export type AnyElementId =
   | PromoBarElementId
   | AnchorMenuElementId
   | FooterElementId
-  | FullImageElementId;
+  | FullImageElementId
+  | MediaElementId
+  | ImageElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -2027,10 +2029,40 @@ export interface MediaBlock {
   hidden: boolean;
 }
 
+export type ImageAspectRatio = '16:9' | '4:3' | '1:1';
+
+export type ImageContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export type ImageElementId = 'media';
+
+export interface ImageBlock {
+  id: string;
+  type: 'image';
+  theme: Theme;
+  /** Убрать поля по краям (растянуть на всю ширину). */
+  fullWidth: boolean;
+  /** Оформление с рамкой-тенью. */
+  shadow: boolean;
+  /** Пропорции изображения. */
+  aspectRatio: ImageAspectRatio;
+  /** Ширина контента в контейнерном режиме. */
+  contentWidth: ImageContentWidth;
+  /** Вертикальные отступы секции. */
+  spacing: Spacing;
+  /** Загруженное изображение (Data URL или внешний URL). */
+  image: string;
+  /** Подпись плейсхолдера и alt-текст. */
+  placeholder: string;
+  offsets: Partial<Record<ImageElementId, Offset>>;
+  sizes: Partial<Record<ImageElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | FullImageBlock
   | MediaBlock
+  | ImageBlock
   | LeadFormBlock
   | PricingBlock
   | CtaBlock

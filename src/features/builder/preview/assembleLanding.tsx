@@ -58,6 +58,7 @@ import { FloatingButtonSection } from '../../../../core/FloatingButtonSection';
 import { FooterSection } from '../../../../core/FooterSection';
 import { FullImageSection } from '../../../../core/FullImageSection';
 import { MediaSection } from '../../../../core/MediaSection';
+import { ImageSection } from '../../../../core/ImageSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -135,6 +136,7 @@ import floatingButtonCss from '../../../../core/floatingButton.css?inline';
 import footerCss from '../../../../core/footer.css?inline';
 import fullImageCss from '../../../../core/fullImage.css?inline';
 import mediaCss from '../../../../core/media.css?inline';
+import imageCss from '../../../../core/image.css?inline';
 import { MEDIA_INLINE_SCRIPT } from '../../../../core/mediaRuntime';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
@@ -308,6 +310,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <FullImageSection key={block.id} block={block} />
               ) : block.type === 'media' ? (
                 <MediaSection key={block.id} block={block} />
+              ) : block.type === 'image' ? (
+                <ImageSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -455,6 +459,7 @@ ${floatingButtonCss}
 ${footerCss}
 ${fullImageCss}
 ${mediaCss}
+${imageCss}
     </style>
   </head>
   <body>

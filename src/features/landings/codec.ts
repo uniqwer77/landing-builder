@@ -118,6 +118,8 @@ import {
   sanitizeFullImageSizeMap,
   sanitizeMediaOffsetMap,
   sanitizeMediaSizeMap,
+  sanitizeImageOffsetMap,
+  sanitizeImageSizeMap,
 } from '../../../core/responsive';
 import { createLeadForm } from '../../../core/leadFormDefaults';
 import { createLocations } from '../../../core/locationsDefaults';
@@ -165,6 +167,7 @@ import { createFloatingButton } from '../../../core/floatingButtonDefaults';
 import { createFooter } from '../../../core/footerDefaults';
 import { createFullImage } from '../../../core/fullImageDefaults';
 import { createMedia, createNewMediaPhoto } from '../../../core/mediaDefaults';
+import { createImage } from '../../../core/imageDefaults';
 import { createTimer } from '../../../core/timerDefaults';
 import { isValidHexColor, normalizeHexColor, sanitizeSiteStyle } from '../../../core/siteStyle';
 import type {
@@ -474,6 +477,9 @@ import type {
   MediaLayout,
   MediaPhotoItem,
   MediaTextId,
+  ImageAspectRatio,
+  ImageBlock,
+  ImageContentWidth,
   BonusItem,
 } from '../../../core/types';
 import { createDefaultSiteStyle } from './mockLandings';
@@ -776,6 +782,7 @@ const SERVER_BLOCK_TYPES: Record<LandingBlock['type'], string> = {
   footer: 'footer',
   fullImage: 'fullImage',
   media: 'media',
+  image: 'image',
 };
 
 /** Преобразует локальный лендинг в LandingDocument для Landing.Api (schemaVersion 1). */
@@ -4781,6 +4788,38 @@ function sanitizeMediaBlock(candidate: Record<string, unknown>): MediaBlock {
   };
 }
 
+const VALID_IMAGE_RATIOS: readonly ImageAspectRatio[] = ['16:9', '4:3', '1:1'];
+const VALID_IMAGE_WIDTHS: readonly ImageContentWidth[] = ['narrow', 'normal', 'wide', 'full'];
+
+function sanitizeImageBlock(candidate: Record<string, unknown>): ImageBlock {
+  const fallback = createImage();
+  return {
+    id: crypto.randomUUID(),
+    type: 'image',
+    theme: VALID_THEMES.includes(candidate.theme as Theme)
+      ? (candidate.theme as Theme)
+      : fallback.theme,
+    fullWidth:
+      typeof candidate.fullWidth === 'boolean' ? candidate.fullWidth : fallback.fullWidth,
+    shadow: typeof candidate.shadow === 'boolean' ? candidate.shadow : fallback.shadow,
+    aspectRatio: VALID_IMAGE_RATIOS.includes(candidate.aspectRatio as ImageAspectRatio)
+      ? (candidate.aspectRatio as ImageAspectRatio)
+      : fallback.aspectRatio,
+    contentWidth: VALID_IMAGE_WIDTHS.includes(candidate.contentWidth as ImageContentWidth)
+      ? (candidate.contentWidth as ImageContentWidth)
+      : fallback.contentWidth,
+    spacing: VALID_SPACINGS.includes(candidate.spacing as Spacing)
+      ? (candidate.spacing as Spacing)
+      : fallback.spacing,
+    image: typeof candidate.image === 'string' ? candidate.image : fallback.image,
+    placeholder:
+      typeof candidate.placeholder === 'string' ? candidate.placeholder : fallback.placeholder,
+    offsets: sanitizeImageOffsetMap(candidate.offsets),
+    sizes: sanitizeImageSizeMap(candidate.sizes),
+    hidden: typeof candidate.hidden === 'boolean' ? candidate.hidden : false,
+  };
+}
+
 function sanitizeBlock(raw: unknown): LandingBlock {
   if (!raw || typeof raw !== 'object') return createCover();
   const candidate = raw as Record<string, unknown>;
@@ -4958,6 +4997,9 @@ function sanitizeBlock(raw: unknown): LandingBlock {
   if (candidate.type === 'media') {
     return sanitizeMediaBlock(candidate);
   }
+  if (candidate.type === 'image') {
+    return sanitizeImageBlock(candidate);
+  }
   return sanitizeCoverBlock(candidate);
 }
 
@@ -5085,6 +5127,7 @@ export function decodeLandingCode(rawInput: string): {
       obj.type === 'footer' ||
       obj.type === 'fullImage' ||
       obj.type === 'media' ||
+      obj.type === 'image' ||
       obj.content)
   ) {
     return {

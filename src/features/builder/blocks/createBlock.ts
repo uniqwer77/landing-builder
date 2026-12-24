@@ -57,6 +57,7 @@ import { createFloatingButton } from '../../../../core/floatingButtonDefaults';
 import { createFooter } from '../../../../core/footerDefaults';
 import { createFullImage } from '../../../../core/fullImageDefaults';
 import { createMedia } from '../../../../core/mediaDefaults';
+import { createImage } from '../../../../core/imageDefaults';
 import type { LandingBlock, Theme } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 
@@ -178,6 +179,8 @@ function createBaseBlock(type: BlockType): LandingBlock {
       return createFullImage();
     case 'media':
       return createMedia();
+    case 'image':
+      return createImage();
     case 'cover':
     default:
       return createCover();

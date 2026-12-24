@@ -351,6 +351,12 @@ import {
   MEDIA_PRESETS,
   getMediaPresetLabel,
 } from '../blocks/media/presets';
+import {
+  buildImagePresetPatch,
+  findImagePreset,
+  IMAGE_PRESETS,
+  getImagePresetLabel,
+} from '../blocks/image/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -485,7 +491,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                                       ? getFullImagePresetLabel(block)
                                                                                                                       : block.type === 'media'
                                                                                                                         ? getMediaPresetLabel(block)
-                                                                                                                        : getCoverPresetLabel(block);
+                                                                                                                        : block.type === 'image'
+                                                                                                                          ? getImagePresetLabel(block)
+                                                                                                                          : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -785,6 +793,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? MEDIA_PRESETS.indexOf(current) : -1;
       const next = MEDIA_PRESETS[(currentIdx + 1) % MEDIA_PRESETS.length];
       updateBlock(block.id, buildMediaPresetPatch(next));
+    } else if (block.type === 'image') {
+      const current = findImagePreset(block);
+      const currentIdx = current ? IMAGE_PRESETS.indexOf(current) : -1;
+      const next = IMAGE_PRESETS[(currentIdx + 1) % IMAGE_PRESETS.length];
+      updateBlock(block.id, buildImagePresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = COVER_PRESETS.indexOf(current);

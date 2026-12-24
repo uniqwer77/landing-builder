@@ -61,6 +61,7 @@ import { FloatingButtonBlockView } from '../blocks/floatingButton/FloatingButton
 import { FooterBlockView } from '../blocks/footer/FooterBlockView';
 import { FullImageBlockView } from '../blocks/fullImage/FullImageBlockView';
 import { MediaBlockView } from '../blocks/media/MediaBlockView';
+import { ImageBlockView } from '../blocks/image/ImageBlockView';
 import { DEVICE_WIDTHS, useBuilderStore } from '../store/builderStore';
 import styles from './Canvas.module.css';
 import { DropSlot } from './DropSlot';
@@ -204,6 +205,8 @@ const CanvasBlocks = memo(function CanvasBlocks({
             <FullImageBlockView block={block} index={i} total={blocks.length} />
           ) : block.type === 'media' ? (
             <MediaBlockView block={block} index={i} total={blocks.length} />
+          ) : block.type === 'image' ? (
+            <ImageBlockView block={block} index={i} total={blocks.length} />
           ) : (
             <CoverBlockView block={block} index={i} total={blocks.length} />
           )}

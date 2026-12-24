@@ -130,6 +130,7 @@ import type {
   FullImageBlock,
   MediaBlock,
   MediaPhotoItem,
+  ImageBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -206,7 +207,8 @@ export type BlockPatch =
   | Partial<Omit<FloatingButtonBlock, 'id' | 'type'>>
   | Partial<Omit<FooterBlock, 'id' | 'type'>>
   | Partial<Omit<FullImageBlock, 'id' | 'type'>>
-  | Partial<Omit<MediaBlock, 'id' | 'type'>>;
+  | Partial<Omit<MediaBlock, 'id' | 'type'>>
+  | Partial<Omit<ImageBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
