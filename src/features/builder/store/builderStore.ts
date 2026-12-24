@@ -681,6 +681,9 @@ export const useBuilderStore = create<BuilderState>()(
                     ) {
                       next = { ...next, accentColor: '' };
                     }
+                    if (resetLocalAccent && next.type === 'cta' && next.buttonColor !== '') {
+                      next = { ...next, buttonColor: '' };
+                    }
                     return next;
                   })
                 : s.blocks;

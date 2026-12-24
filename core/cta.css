@@ -36,8 +36,8 @@
   --cta-surface-bg: #14141a;
   --cta-outer-bg: #14141a;
   --cta-fg: #ffffff;
-  --cta-btn-bg: #ffffff;
-  --cta-btn-fg: #17171c;
+  --cta-btn-bg: var(--site-accent-on-dark, var(--cta-accent));
+  --cta-btn-fg: var(--site-accent-on-dark-fg, var(--cta-accent-fg));
 }
 
 .cta-block[data-theme='light'] {

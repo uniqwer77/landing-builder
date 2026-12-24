@@ -40,11 +40,10 @@ export function CtaSettingsPanel({ block }: Props) {
   );
 
   const defaultBtnColor =
-    block.theme === 'light' ? normalizeHexColor(siteStyle.accentColor) : '#FFFFFF';
+    block.theme === 'accent' ? '#FFFFFF' : normalizeHexColor(siteStyle.accentColor);
   const hasCustomBtnColor = Boolean(block.buttonColor && isValidHexColor(block.buttonColor));
-  const effectiveBtnColor = hasCustomBtnColor
-    ? normalizeHexColor(block.buttonColor)
-    : defaultBtnColor;
+  const localBtnColor = hasCustomBtnColor ? normalizeHexColor(block.buttonColor) : '';
+  const effectiveBtnColor = localBtnColor || defaultBtnColor;
 
   return (
     <aside className={styles.panel}>
@@ -100,6 +99,20 @@ export function CtaSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
+      <section className={styles.bgSection}>
+        <Field label="Фон">
+          <Segmented<CtaTheme>
+            value={block.theme ?? 'auto'}
+            options={[
+              { value: 'accent', label: 'Акцент' },
+              { value: 'light', label: 'Светлый' },
+              { value: 'dark', label: 'Тёмный' },
+            ]}
+            onChange={(theme) => updateBlock(block.id, { theme })}
+          />
+        </Field>
+      </section>
+
       <Section title="Призыв к действию">
         <Field label="Заголовок">{richField('title')}</Field>
         <Field label="Текст">
@@ -109,7 +122,7 @@ export function CtaSettingsPanel({ block }: Props) {
         <Field label="Цвет кнопки">
           <div className={styles.swatches} role="radiogroup" aria-label="Цвет кнопки">
             {CTA_BUTTON_COLORS.map((swatch) => {
-              const isActive = effectiveBtnColor === swatch.hex;
+              const isActive = localBtnColor === swatch.hex;
               return (
                 <button
                   key={swatch.id}
@@ -120,7 +133,9 @@ export function CtaSettingsPanel({ block }: Props) {
                   title={swatch.label}
                   className={styles.swatchBtn}
                   data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { buttonColor: swatch.hex })}
+                  onClick={() =>
+                    updateBlock(block.id, { buttonColor: isActive ? '' : swatch.hex })
+                  }
                 >
                   <span
                     className={styles.swatchFill}
@@ -170,20 +185,6 @@ export function CtaSettingsPanel({ block }: Props) {
               <RotateCcw size={12} /> По умолчанию
             </button>
           )}
-        </Field>
-        <Field label="Фон">
-          <div className={styles.compactSegmented}>
-            <Segmented<CtaTheme>
-              value={block.theme ?? 'auto'}
-              options={[
-                { value: 'auto', label: 'Сайт' },
-                { value: 'accent', label: 'Акцент' },
-                { value: 'dark', label: 'Тёмный' },
-                { value: 'light', label: 'Светлый' },
-              ]}
-              onChange={(theme) => updateBlock(block.id, { theme })}
-            />
-          </div>
         </Field>
       </Section>
 
