@@ -174,6 +174,8 @@ export type SubscribeTextId = 'title' | 'description' | 'buttonText' | 'note';
 
 export type SubscribeElementId = 'title' | 'description' | 'form' | 'note';
 
+export type MarqueeElementId = 'track';
+
 export type AnyTextId =
   | TextId
   | LeadFormTextId
@@ -250,7 +252,8 @@ export type AnyElementId =
   | BeforeAfterElementId
   | BonusesElementId
   | CertificateElementId
-  | SubscribeElementId;
+  | SubscribeElementId
+  | MarqueeElementId;
 
 export interface Offset { x: number; y: number }
 
@@ -1383,6 +1386,32 @@ export interface SubscribeBlock {
   hidden: boolean;
 }
 
+export type MarqueeVariant = 'accent' | 'dark' | 'outline';
+export type MarqueeContentWidth = 'narrow' | 'normal' | 'wide' | 'full';
+
+export interface MarqueeItem {
+  id: string;
+  /** Текст тезиса в бегущей строке. */
+  text: string;
+}
+
+export interface MarqueeBlock {
+  id: string;
+  type: 'marquee';
+  variant: MarqueeVariant;
+  theme: Theme;
+  /** Скорость прокрутки (1..10). */
+  speed: number;
+  spacing: Spacing;
+  contentWidth: MarqueeContentWidth;
+  /** Собственный акцентный цвет блока (HEX). Пустая строка — берёт акцент сайта. */
+  accentColor: string;
+  items: MarqueeItem[];
+  offsets: Partial<Record<MarqueeElementId, Offset>>;
+  sizes: Partial<Record<MarqueeElementId, Size>>;
+  hidden: boolean;
+}
+
 export type LandingBlock =
   | CoverBlock
   | LeadFormBlock
@@ -1422,4 +1451,5 @@ export type LandingBlock =
   | BeforeAfterBlock
   | BonusesBlock
   | CertificateBlock
-  | SubscribeBlock;
+  | SubscribeBlock
+  | MarqueeBlock;

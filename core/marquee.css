@@ -1,0 +1,320 @@
+/* Стили блока «Бегущая строка». Общие для редактора и опубликованной страницы. */
+
+.mq-block {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  width: 100%;
+  background: var(--mq-page-bg);
+  color: var(--mq-page-fg);
+  font-family: var(--site-font-body, 'Onest', 'Golos Text', 'Manrope', system-ui, sans-serif);
+
+  /* По умолчанию (data-theme='auto'): следует глобальному стилю сайта */
+  --mq-page-bg: var(--site-bg, #ffffff);
+  --mq-page-fg: var(--site-page-fg, #17171c);
+  --mq-outline-border: var(--site-page-fg, #17171c);
+  --mq-accent: var(
+    --mq-accent-override,
+    var(--site-page-accent, var(--site-accent, #7c3aed))
+  );
+  --mq-accent-fg: var(
+    --mq-accent-fg-override,
+    var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff))
+  );
+
+  --mq-strip-bg: var(--mq-accent);
+  --mq-strip-fg: var(--mq-accent-fg);
+  --mq-strip-border: transparent;
+
+  --mq-wrap-pad-y: 0px;
+  --mq-strip-pad-y: 18px;
+  --mq-side-pad: 0px;
+  --mq-max: 1180px;
+  --mq-item-gap: 72px;
+}
+
+/* Принудительная светлая тема */
+.mq-block[data-theme='light'] {
+  --mq-page-bg: #f6f6f9;
+  --mq-page-fg: #17171c;
+  --mq-outline-border: #17171c;
+  --mq-accent: var(--mq-accent-override, var(--site-accent, #7c3aed));
+  --mq-accent-fg: var(--mq-accent-fg-override, var(--site-accent-contrast, #ffffff));
+}
+
+/* Принудительная тёмная тема */
+.mq-block[data-theme='dark'] {
+  --mq-page-bg: #14141a;
+  --mq-page-fg: #ffffff;
+  --mq-outline-border: rgba(255, 255, 255, 0.35);
+  --mq-accent: var(
+    --mq-accent-override,
+    var(--site-accent-on-dark, var(--site-accent, #7c3aed))
+  );
+  --mq-accent-fg: var(
+    --mq-accent-fg-override,
+    var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff))
+  );
+}
+
+/* Вариация «Акцент» */
+.mq-block[data-variant='accent'] {
+  --mq-strip-bg: var(--mq-accent);
+  --mq-strip-fg: var(--mq-accent-fg);
+  --mq-strip-border: transparent;
+}
+
+/* Вариация «Тёмный» */
+.mq-block[data-variant='dark'] {
+  --mq-strip-bg: #14141a;
+  --mq-strip-fg: #ffffff;
+  --mq-strip-border: transparent;
+}
+
+/* Вариация «Контур» */
+.mq-block[data-variant='outline'] {
+  --mq-strip-bg: transparent;
+  --mq-strip-fg: var(--mq-page-fg);
+  --mq-strip-border: var(--mq-outline-border);
+}
+
+/* Вертикальные отступы */
+.mq-block[data-spacing='compact'] {
+  --mq-wrap-pad-y: 0px;
+  --mq-strip-pad-y: 12px;
+}
+
+.mq-block[data-spacing='normal'] {
+  --mq-wrap-pad-y: 0px;
+  --mq-strip-pad-y: 18px;
+}
+
+.mq-block[data-spacing='spacious'] {
+  --mq-wrap-pad-y: 16px;
+  --mq-strip-pad-y: 26px;
+}
+
+/* Ширина контента */
+.mq-block[data-width='narrow'] {
+  --mq-max: 760px;
+  --mq-side-pad: 40px;
+}
+
+.mq-block[data-width='normal'] {
+  --mq-max: 1180px;
+  --mq-side-pad: 0px;
+}
+
+.mq-block[data-width='wide'] {
+  --mq-max: 1360px;
+  --mq-side-pad: 0px;
+}
+
+.mq-block[data-width='full'] {
+  --mq-max: 100%;
+  --mq-side-pad: 0px;
+}
+
+.mq-wrap {
+  width: 100%;
+  padding: var(--mq-wrap-pad-y) var(--mq-side-pad);
+}
+
+.mq-inner {
+  width: 100%;
+  max-width: var(--mq-max);
+  margin: 0 auto;
+}
+
+/* Слоты элементов */
+.mq-item-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.mq-item-box {
+  max-width: 100%;
+}
+
+.mq-item-box[data-full='true'] {
+  width: 100%;
+}
+
+.mq-item-slot[data-resized='true'] .mq-item-box > * {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Полоса бегущей строки */
+.mq-strip {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  padding: var(--mq-strip-pad-y) 0;
+  background: var(--mq-strip-bg);
+  color: var(--mq-strip-fg);
+}
+
+.mq-block[data-variant='outline'] .mq-strip {
+  border: 1px solid var(--mq-strip-border);
+}
+
+.mq-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: mq-scroll var(--mq-duration, 20s) linear infinite;
+}
+
+.mq-strip:hover .mq-track,
+.mq-strip:focus-within .mq-track,
+.mq-strip[data-paused='true'] .mq-track {
+  animation-play-state: paused;
+}
+
+.mq-group {
+  display: flex;
+  align-items: center;
+  gap: var(--mq-item-gap);
+  padding-right: var(--mq-item-gap);
+  flex-shrink: 0;
+}
+
+.mq-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: var(--site-font-heading, 'Golos Text', 'Onest', 'Manrope', system-ui, sans-serif);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 42px;
+  letter-spacing: -0.28px;
+  color: inherit;
+}
+
+.mq-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-size: 0.88em;
+  line-height: 1;
+  user-select: none;
+}
+
+.mq-text {
+  display: inline-block;
+}
+
+/* Инлайн-редактирование тезиса на холсте */
+.mq-editable-inline {
+  cursor: text;
+}
+
+.mq-inline-input {
+  min-width: 120px;
+  padding: 2px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 1.25;
+  outline: none;
+}
+
+.mq-block[data-variant='outline'] .mq-inline-input {
+  background: color-mix(in srgb, var(--mq-page-fg) 8%, transparent);
+}
+
+@keyframes mq-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Скрытый блок */
+.mq-block[data-hidden='true'] {
+  opacity: 0.45;
+}
+
+.mq-hidden-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 20, 26, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   Адаптив под планшет (<= 820px)
+   ========================================================= */
+@container (max-width: 820px) {
+  .mq-block {
+    --mq-item-gap: 56px;
+  }
+
+  .mq-item {
+    font-size: 24px;
+    line-height: 36px;
+    letter-spacing: -0.24px;
+  }
+}
+
+/* =========================================================
+   Адаптив под мобильный экран (<= 520px) по макету Figma
+   ========================================================= */
+@container (max-width: 520px) {
+  .mq-block {
+    --mq-item-gap: 48px;
+  }
+
+  .mq-block[data-width='narrow'] {
+    --mq-side-pad: 16px;
+  }
+
+  .mq-block[data-spacing='compact'] {
+    --mq-wrap-pad-y: 0px;
+    --mq-strip-pad-y: 12px;
+  }
+
+  .mq-block[data-spacing='normal'] {
+    --mq-wrap-pad-y: 0px;
+    --mq-strip-pad-y: 18px;
+  }
+
+  .mq-block[data-spacing='spacious'] {
+    --mq-wrap-pad-y: 12px;
+    --mq-strip-pad-y: 22px;
+  }
+
+  .mq-item {
+    gap: 8px;
+    font-size: 20px;
+    line-height: 30px;
+    letter-spacing: -0.2px;
+  }
+}

@@ -38,6 +38,7 @@ import { BeforeAfterSection } from '../../../../core/BeforeAfterSection';
 import { BonusesSection } from '../../../../core/BonusesSection';
 import { CertificateSection } from '../../../../core/CertificateSection';
 import { SubscribeSection } from '../../../../core/SubscribeSection';
+import { MarqueeSection } from '../../../../core/MarqueeSection';
 import carouselCss from '../../../../core/carousel.css?inline';
 import { CAROUSEL_INLINE_SCRIPT } from '../../../../core/carouselRuntime';
 import courseGridCss from '../../../../core/courseGrid.css?inline';
@@ -88,6 +89,7 @@ import bonusesCss from '../../../../core/bonuses.css?inline';
 import certificateCss from '../../../../core/certificate.css?inline';
 import subscribeCss from '../../../../core/subscribe.css?inline';
 import { SUBSCRIBE_INLINE_SCRIPT } from '../../../../core/subscribeRuntime';
+import marqueeCss from '../../../../core/marquee.css?inline';
 import galleryCss from '../../../../core/gallery.css?inline';
 import { GALLERY_INLINE_SCRIPT } from '../../../../core/galleryRuntime';
 import timerCss from '../../../../core/timer.css?inline';
@@ -220,6 +222,8 @@ export function assembleLandingHtml(rawPayload: LandingBuildPayload): LandingBui
                 <CertificateSection key={block.id} block={block} />
               ) : block.type === 'subscribe' ? (
                 <SubscribeSection key={block.id} block={block} />
+              ) : block.type === 'marquee' ? (
+                <MarqueeSection key={block.id} block={block} />
               ) : (
                 <CoverSection key={block.id} block={block} />
               ),
@@ -347,6 +351,7 @@ ${beforeAfterCss}
 ${bonusesCss}
 ${certificateCss}
 ${subscribeCss}
+${marqueeCss}
     </style>
   </head>
   <body>

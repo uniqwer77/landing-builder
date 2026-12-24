@@ -83,6 +83,8 @@ import type {
   CertificateElementId,
   SubscribeBlock,
   SubscribeElementId,
+  MarqueeBlock,
+  MarqueeElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -422,6 +424,10 @@ export const SUBSCRIBE_ELEMENT_IDS: readonly SubscribeElementId[] = [
 ] as const;
 
 const SUBSCRIBE_ELEMENT_ID_SET = new Set<string>(SUBSCRIBE_ELEMENT_IDS);
+
+export const MARQUEE_ELEMENT_IDS: readonly MarqueeElementId[] = ['track'] as const;
+
+const MARQUEE_ELEMENT_ID_SET = new Set<string>(MARQUEE_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -1066,6 +1072,22 @@ export function sanitizeSubscribeSizeMap(
   >;
 }
 
+export function sanitizeMarqueeOffsetMap(
+  raw: unknown,
+): Partial<Record<MarqueeElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => MARQUEE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<MarqueeElementId, Offset>
+  >;
+}
+
+export function sanitizeMarqueeSizeMap(
+  raw: unknown,
+): Partial<Record<MarqueeElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => MARQUEE_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<MarqueeElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1152,7 +1174,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'beforeAfter' ||
     block.type === 'bonuses' ||
     block.type === 'certificate' ||
-    block.type === 'subscribe'
+    block.type === 'subscribe' ||
+    block.type === 'marquee'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1205,6 +1228,7 @@ export function normalizeBlockResponsive(block: BeforeAfterBlock): BeforeAfterBl
 export function normalizeBlockResponsive(block: BonusesBlock): BonusesBlock;
 export function normalizeBlockResponsive(block: CertificateBlock): CertificateBlock;
 export function normalizeBlockResponsive(block: SubscribeBlock): SubscribeBlock;
+export function normalizeBlockResponsive(block: MarqueeBlock): MarqueeBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -1457,6 +1481,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeSubscribeOffsetMap(block.offsets),
       sizes: sanitizeSubscribeSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'marquee') {
+    return {
+      ...block,
+      offsets: sanitizeMarqueeOffsetMap(block.offsets),
+      sizes: sanitizeMarqueeSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup') {
@@ -1823,6 +1854,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'marquee') {
+    const key = el as MarqueeElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup') {
     return block;
   }
@@ -1889,7 +1929,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'beforeAfter' ||
     block.type === 'bonuses' ||
     block.type === 'certificate' ||
-    block.type === 'subscribe'
+    block.type === 'subscribe' ||
+    block.type === 'marquee'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

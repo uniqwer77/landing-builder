@@ -340,6 +340,18 @@ export function deriveLandingPreview(landing: LandingRecord): LandingPreviewData
     };
   }
 
+  if (firstVisible.type === 'marquee') {
+    const texts = firstVisible.items.map((item) => item.text.trim()).filter(Boolean);
+    return {
+      headlineLines: splitHeadlineIntoTwoLines(
+        texts.length > 0 ? [texts[0]] : [],
+        landing.title,
+      ),
+      subtitle: texts.slice(1).join(' · ') || 'Бегущая строка',
+      ctaLabel: 'Узнать подробнее',
+    };
+  }
+
   const titleLines = htmlToLines(firstVisible.content.title);
   const eyebrowText =
     firstVisible.type === 'cta' ||

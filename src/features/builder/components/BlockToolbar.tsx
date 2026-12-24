@@ -231,6 +231,12 @@ import {
   findSubscribePreset,
   getSubscribePresetLabel,
 } from '../blocks/subscribe/presets';
+import {
+  MARQUEE_PRESETS,
+  buildMarqueePresetPatch,
+  findMarqueePreset,
+  getMarqueePresetLabel,
+} from '../blocks/marquee/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -325,7 +331,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                               ? getCertificatePresetLabel(block)
                                                                               : block.type === 'subscribe'
                                                                                 ? getSubscribePresetLabel(block)
-                                                                                : getCoverPresetLabel(block);
+                                                                                : block.type === 'marquee'
+                                                                                  ? getMarqueePresetLabel(block)
+                                                                                  : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -525,6 +533,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? SUBSCRIBE_PRESETS.indexOf(current) : -1;
       const next = SUBSCRIBE_PRESETS[(currentIdx + 1) % SUBSCRIBE_PRESETS.length];
       updateBlock(block.id, buildSubscribePresetPatch(next));
+    } else if (block.type === 'marquee') {
+      const current = findMarqueePreset(block);
+      const currentIdx = current ? MARQUEE_PRESETS.indexOf(current) : -1;
+      const next = MARQUEE_PRESETS[(currentIdx + 1) % MARQUEE_PRESETS.length];
+      updateBlock(block.id, buildMarqueePresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = current ? COVER_PRESETS.indexOf(current) : -1;

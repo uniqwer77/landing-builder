@@ -97,6 +97,7 @@ import type {
   BonusItem,
   CertificateBlock,
   SubscribeBlock,
+  MarqueeBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -154,7 +155,8 @@ export type BlockPatch =
   | Partial<Omit<BeforeAfterBlock, 'id' | 'type'>>
   | Partial<Omit<BonusesBlock, 'id' | 'type'>>
   | Partial<Omit<CertificateBlock, 'id' | 'type'>>
-  | Partial<Omit<SubscribeBlock, 'id' | 'type'>>;
+  | Partial<Omit<SubscribeBlock, 'id' | 'type'>>
+  | Partial<Omit<MarqueeBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -411,6 +413,12 @@ interface BuilderState {
     text: string,
     coalesceKey?: string,
   ) => void;
+  updateMarqueeItem: (
+    id: string,
+    itemId: string,
+    text: string,
+    coalesceKey?: string,
+  ) => void;
   setElementBox: (id: string, el: AnyElementId, box: ElementBox) => void;
   resetBlockBoxes: (id: string, device?: DeviceMode) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
@@ -658,7 +666,7 @@ export const useBuilderStore = create<BuilderState>()(
         set(
           (s) => {
             const target = s.blocks.find((b) => b.id === id);
-            if (!target || target.type === 'divider') return s;
+            if (!target || target.type === 'divider' || target.type === 'marquee') return s;
             const currentContent = target.content as Record<string, string>;
             if (currentContent[key] === html) return s;
             return commit(
@@ -668,7 +676,7 @@ export const useBuilderStore = create<BuilderState>()(
                   s.blocks,
                   id,
                   (b) =>
-                    b.type === 'divider'
+                    b.type === 'divider' || b.type === 'marquee'
                       ? b
                       : ({
                           ...b,
@@ -1758,6 +1766,31 @@ export const useBuilderStore = create<BuilderState>()(
           },
           undefined,
           { type: 'updateCertificatePoint', id, pointId, text },
+        ),
+
+      updateMarqueeItem: (id, itemId, text, coalesceKey) =>
+        set(
+          (s) => {
+            const target = s.blocks.find((b) => b.id === id);
+            if (!target || target.type !== 'marquee') return s;
+            const current = target.items.find((item) => item.id === itemId);
+            if (!current || current.text === text) return s;
+            const nextItems = target.items.map((item) =>
+              item.id === itemId ? { ...item, text } : item,
+            );
+            return commit(
+              s,
+              {
+                blocks: patchBlock(s.blocks, id, (b) =>
+                  b.type === 'marquee' ? { ...b, items: nextItems } : b,
+                ),
+              },
+              {},
+              coalesceKey,
+            );
+          },
+          undefined,
+          { type: 'updateMarqueeItem', id, itemId, text },
         ),
 
       setElementBox: (id, el, box) =>
