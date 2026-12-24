@@ -1,6 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { EyeOff } from 'lucide-react';
-import { buildSiteStyleVars, isValidHexColor, normalizeHexColor } from './siteStyle';
+import {
+  buildSiteStyleVars,
+  getContrastColor,
+  isValidHexColor,
+  normalizeHexColor,
+} from './siteStyle';
 import type {
   AuthorAchievement,
   AuthorBlock,
@@ -90,6 +95,7 @@ export function AuthorSection({
     block.accentColor && isValidHexColor(block.accentColor)
       ? normalizeHexColor(block.accentColor)
       : '';
+  const customAccentFg = customAccent ? getContrastColor(customAccent) : '';
   const sectionStyle: CSSProperties | undefined =
     Object.keys(baseVars).length > 0 || customAccent
       ? ({
@@ -97,7 +103,7 @@ export function AuthorSection({
           ...(customAccent
             ? {
                 '--ax-accent-override': customAccent,
-                '--ax-accent-fg-override': '#ffffff',
+                '--ax-accent-fg-override': customAccentFg,
               }
             : {}),
         } as CSSProperties)

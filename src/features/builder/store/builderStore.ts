@@ -699,6 +699,7 @@ export const useBuilderStore = create<BuilderState>()(
                         next.type === 'tabs' ||
                         next.type === 'checklist' ||
                         next.type === 'audience' ||
+                        next.type === 'author' ||
                         next.type === 'schedule' ||
                         next.type === 'certificate' ||
                         next.type === 'files' ||
