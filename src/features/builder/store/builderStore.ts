@@ -701,6 +701,8 @@ export const useBuilderStore = create<BuilderState>()(
                         next.type === 'audience' ||
                         next.type === 'author' ||
                         next.type === 'schedule' ||
+                        next.type === 'beforeAfter' ||
+                        next.type === 'bonuses' ||
                         next.type === 'certificate' ||
                         next.type === 'files' ||
                         next.type === 'calculator' ||

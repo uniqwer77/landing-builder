@@ -1,37 +1,33 @@
-import type { BeforeAfterBlock, BeforeAfterLayout, Theme } from '../../../../../core/types';
+import type { BeforeAfterBlock, BeforeAfterLayout } from '../../../../../core/types';
 
-export type BeforeAfterPresetId = 'columns' | 'rows' | 'dark';
+export type BeforeAfterPresetId = 'columns' | 'rows';
 
 export interface BeforeAfterPreset {
   id: BeforeAfterPresetId;
   label: string;
   layout: BeforeAfterLayout;
-  theme: Theme;
 }
 
 export const BEFORE_AFTER_PRESETS: BeforeAfterPreset[] = [
-  { id: 'columns', label: 'Две колонки', layout: 'columns', theme: 'auto' },
-  { id: 'rows', label: 'Строки', layout: 'rows', theme: 'auto' },
-  { id: 'dark', label: 'Тёмный', layout: 'columns', theme: 'dark' },
+  { id: 'columns', label: 'Две колонки', layout: 'columns' },
+  { id: 'rows', label: 'Строки', layout: 'rows' },
 ];
 
+const LAYOUT_FALLBACK_LABELS: Record<BeforeAfterLayout, string> = {
+  columns: 'Две колонки',
+  rows: 'Строки',
+};
+
 export function findBeforeAfterPreset(
-  block: Pick<BeforeAfterBlock, 'layout' | 'theme'>,
+  block: Pick<BeforeAfterBlock, 'layout'>,
 ): BeforeAfterPreset | undefined {
-  const theme = block.theme ?? 'auto';
-  return BEFORE_AFTER_PRESETS.find((p) => p.layout === block.layout && p.theme === theme);
+  return BEFORE_AFTER_PRESETS.find((p) => p.layout === block.layout);
 }
 
 export function getBeforeAfterPresetLabel(
-  block: Pick<BeforeAfterBlock, 'layout' | 'theme'>,
+  block: Pick<BeforeAfterBlock, 'layout'>,
 ): string {
-  const preset = findBeforeAfterPreset(block);
-  if (preset) return preset.label;
-  const theme = block.theme ?? 'auto';
-  const base = block.layout === 'rows' ? 'Строки' : 'Две колонки';
-  if (theme === 'dark') return `${base} · тёмный`;
-  if (theme === 'light') return `${base} · светлый`;
-  return base;
+  return findBeforeAfterPreset(block)?.label ?? LAYOUT_FALLBACK_LABELS[block.layout];
 }
 
 export function buildBeforeAfterPresetPatch(
@@ -39,6 +35,5 @@ export function buildBeforeAfterPresetPatch(
 ): Partial<Omit<BeforeAfterBlock, 'id' | 'type'>> {
   return {
     layout: preset.layout,
-    theme: preset.theme,
   };
 }

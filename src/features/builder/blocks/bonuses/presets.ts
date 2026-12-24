@@ -1,37 +1,33 @@
-import type { BonusesBlock, BonusesLayout, Theme } from '../../../../../core/types';
+import type { BonusesBlock, BonusesLayout } from '../../../../../core/types';
 
-export type BonusesPresetId = 'cards' | 'total' | 'dark';
+export type BonusesPresetId = 'cards' | 'total';
 
 export interface BonusesPreset {
   id: BonusesPresetId;
   label: string;
   layout: BonusesLayout;
-  theme: Theme;
 }
 
 export const BONUSES_PRESETS: BonusesPreset[] = [
-  { id: 'cards', label: 'Карточки', layout: 'cards', theme: 'auto' },
-  { id: 'total', label: 'Чек-лист с итогом', layout: 'total', theme: 'auto' },
-  { id: 'dark', label: 'Тёмный', layout: 'cards', theme: 'dark' },
+  { id: 'cards', label: 'Карточки', layout: 'cards' },
+  { id: 'total', label: 'Чек-лист с итогом', layout: 'total' },
 ];
 
+const LAYOUT_FALLBACK_LABELS: Record<BonusesLayout, string> = {
+  cards: 'Карточки',
+  total: 'Чек-лист с итогом',
+};
+
 export function findBonusesPreset(
-  block: Pick<BonusesBlock, 'layout' | 'theme'>,
+  block: Pick<BonusesBlock, 'layout'>,
 ): BonusesPreset | undefined {
-  const theme = block.theme ?? 'auto';
-  return BONUSES_PRESETS.find((p) => p.layout === block.layout && p.theme === theme);
+  return BONUSES_PRESETS.find((p) => p.layout === block.layout);
 }
 
 export function getBonusesPresetLabel(
-  block: Pick<BonusesBlock, 'layout' | 'theme'>,
+  block: Pick<BonusesBlock, 'layout'>,
 ): string {
-  const preset = findBonusesPreset(block);
-  if (preset) return preset.label;
-  const theme = block.theme ?? 'auto';
-  const base = block.layout === 'total' ? 'Чек-лист с итогом' : 'Карточки';
-  if (theme === 'dark') return `${base} · тёмный`;
-  if (theme === 'light') return `${base} · светлый`;
-  return base;
+  return findBonusesPreset(block)?.label ?? LAYOUT_FALLBACK_LABELS[block.layout];
 }
 
 export function buildBonusesPresetPatch(
@@ -39,6 +35,5 @@ export function buildBonusesPresetPatch(
 ): Partial<Omit<BonusesBlock, 'id' | 'type'>> {
   return {
     layout: preset.layout,
-    theme: preset.theme,
   };
 }
