@@ -130,6 +130,14 @@
   color: #fff;
 }
 
+.bgSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+  border-top: 1px solid #ecebf3;
+}
+
 /* Поля секции */
 .multilineRich :global(.ProseMirror) {
   min-height: 76px;
