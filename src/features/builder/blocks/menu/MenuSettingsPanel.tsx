@@ -22,9 +22,7 @@ import type {
   MenuAlign,
   MenuBlock,
   MenuNavItem,
-  MenuTheme,
   Spacing,
-  Theme,
 } from '../../../../../core/types';
 import { useBuilderStore } from '../../store/builderStore';
 import { Field, Section, Segmented, Switch } from '../../ui/controls';
@@ -254,18 +252,6 @@ export function MenuSettingsPanel({ block }: Props) {
     setExpandedId(created.id);
   };
 
-  const themeForBgControl = (
-    block.theme === 'auto' || block.theme === 'light' || block.theme === 'dark'
-      ? block.theme
-      : ('' as Theme)
-  );
-
-  const themeForViewControl = (
-    block.theme === 'light' || block.theme === 'dark' || block.theme === 'accent'
-      ? block.theme
-      : ('' as Exclude<MenuTheme, 'auto'>)
-  );
-
   return (
     <aside className={styles.panel}>
       <header className={styles.header}>
@@ -319,20 +305,6 @@ export function MenuSettingsPanel({ block }: Props) {
           ))}
         </div>
       </Section>
-
-      <section className={styles.plainSection}>
-        <Field label="Фон">
-          <Segmented<Theme>
-            value={themeForBgControl}
-            options={[
-              { value: 'auto', label: 'Стиль сайта' },
-              { value: 'light', label: 'Светлый' },
-              { value: 'dark', label: 'Тёмный' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
-        </Field>
-      </section>
 
       <Section title="Логотип">
         <Field label="Название">
@@ -428,17 +400,6 @@ export function MenuSettingsPanel({ block }: Props) {
       </Section>
 
       <Section title="Вид">
-        <Field label="Тема">
-          <Segmented<Exclude<MenuTheme, 'auto'>>
-            value={themeForViewControl}
-            options={[
-              { value: 'light', label: 'Светлая' },
-              { value: 'dark', label: 'Тёмная' },
-              { value: 'accent', label: 'Цветная' },
-            ]}
-            onChange={(theme) => updateBlock(block.id, { theme })}
-          />
-        </Field>
         <Field label="Пункты">
           <Segmented<MenuAlign>
             value={block.align}

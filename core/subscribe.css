@@ -30,17 +30,17 @@
   --sub-card-input-fg: var(--sub-page-fg);
   --sub-card-placeholder: #8e8e99;
 
-  --sub-section-bg: var(--sub-accent);
-  --sub-fg: var(--sub-accent-fg);
-  --sub-input-bg: rgba(255, 255, 255, 0.14);
-  --sub-input-border: rgba(255, 255, 255, 0.3);
-  --sub-input-fg: #ffffff;
-  --sub-input-placeholder: rgba(255, 255, 255, 0.72);
-  --sub-btn-bg: #ffffff;
-  --sub-btn-fg: #17171c;
-  --sub-error-fg: #ffe4e6;
-  --sub-success-bg: rgba(255, 255, 255, 0.14);
-  --sub-success-border: rgba(255, 255, 255, 0.28);
+  --sub-section-bg: var(--sub-page-bg);
+  --sub-fg: var(--sub-page-fg);
+  --sub-input-bg: var(--sub-card-input-bg);
+  --sub-input-border: var(--sub-card-input-border);
+  --sub-input-fg: var(--sub-card-input-fg);
+  --sub-input-placeholder: var(--sub-card-placeholder);
+  --sub-btn-bg: var(--sub-accent);
+  --sub-btn-fg: var(--sub-accent-fg);
+  --sub-error-fg: #dc2626;
+  --sub-success-bg: color-mix(in srgb, var(--sub-accent) 10%, transparent);
+  --sub-success-border: color-mix(in srgb, var(--sub-accent) 26%, transparent);
 
   --sub-card-radius: calc(var(--site-radius, 14px) * 22 / 14);
   --sub-control-radius: calc(var(--site-radius, 14px) * 12 / 14);
@@ -84,37 +84,6 @@
   --sub-card-input-border: #2a2a34;
   --sub-card-input-fg: #ffffff;
   --sub-card-placeholder: #8e8e99;
-}
-
-/* Вариация «Полоса · тёмная» */
-.sub-block[data-layout='band'][data-band-tone='dark'] {
-  --sub-section-bg: #14141a;
-  --sub-fg: #ffffff;
-  --sub-input-bg: rgba(255, 255, 255, 0.14);
-  --sub-input-border: rgba(255, 255, 255, 0.3);
-  --sub-input-fg: #ffffff;
-  --sub-input-placeholder: rgba(255, 255, 255, 0.65);
-  --sub-btn-bg: #ffffff;
-  --sub-btn-fg: #17171c;
-  --sub-error-fg: #fda4af;
-}
-
-/* Вариация «Карточка» */
-.sub-block[data-layout='card'] {
-  --sub-section-bg: var(--sub-page-bg);
-  --sub-fg: var(--sub-page-fg);
-  --sub-input-bg: var(--sub-card-input-bg);
-  --sub-input-border: var(--sub-card-input-border);
-  --sub-input-fg: var(--sub-card-input-fg);
-  --sub-input-placeholder: var(--sub-card-placeholder);
-  --sub-btn-bg: var(--sub-accent);
-  --sub-btn-fg: var(--sub-accent-fg);
-  --sub-error-fg: #dc2626;
-  --sub-success-bg: color-mix(in srgb, var(--sub-accent) 10%, transparent);
-  --sub-success-border: color-mix(in srgb, var(--sub-accent) 26%, transparent);
-}
-
-.sub-block[data-layout='card'][data-theme='dark'] {
   --sub-error-fg: #fda4af;
 }
 

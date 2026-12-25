@@ -1,47 +1,39 @@
-import type { ReviewsBlock, ReviewsLayout, ReviewsTheme } from '../../../../../core/types';
+import type { ReviewsBlock, ReviewsLayout } from '../../../../../core/types';
 
-export type ReviewsPresetId = 'grid3' | 'grid2' | 'plain' | 'dark';
+export type ReviewsPresetId = 'grid3' | 'grid2' | 'plain';
 
 export interface ReviewsPreset {
   id: ReviewsPresetId;
   label: string;
-  layout: ReviewsLayout;
-  theme: ReviewsTheme;
+  layout: Exclude<ReviewsLayout, 'dark'>;
 }
 
 export const REVIEWS_PRESETS: ReviewsPreset[] = [
-  { id: 'grid3', label: 'Сетка · 3', layout: 'grid3', theme: 'auto' },
-  { id: 'grid2', label: 'Сетка · 2', layout: 'grid2', theme: 'auto' },
-  { id: 'plain', label: 'Без рамок', layout: 'plain', theme: 'auto' },
-  { id: 'dark', label: 'Тёмный', layout: 'grid3', theme: 'dark' },
+  { id: 'grid3', label: 'Сетка · 3', layout: 'grid3' },
+  { id: 'grid2', label: 'Сетка · 2', layout: 'grid2' },
+  { id: 'plain', label: 'Без рамок', layout: 'plain' },
 ];
 
 const LAYOUT_FALLBACK_LABELS: Record<ReviewsLayout, string> = {
   grid3: 'Сетка · 3',
   grid2: 'Сетка · 2',
   plain: 'Без рамок',
-  dark: 'Тёмный',
+  dark: 'Сетка · 3',
 };
 
 export function findReviewsPreset(
-  block: Pick<ReviewsBlock, 'layout' | 'theme'>,
+  block: Pick<ReviewsBlock, 'layout'>,
 ): ReviewsPreset | undefined {
   const layout = block.layout === 'dark' ? 'grid3' : block.layout;
-  const theme = block.theme ?? (block.layout === 'dark' ? 'dark' : 'auto');
-  return REVIEWS_PRESETS.find((p) => p.layout === layout && p.theme === theme);
+  return REVIEWS_PRESETS.find((p) => p.layout === layout);
 }
 
 export function getReviewsPresetLabel(
-  block: Pick<ReviewsBlock, 'layout' | 'theme'>,
+  block: Pick<ReviewsBlock, 'layout'>,
 ): string {
   const preset = findReviewsPreset(block);
   if (preset) return preset.label;
-  const layout = block.layout === 'dark' ? 'grid3' : block.layout;
-  const theme = block.theme ?? (block.layout === 'dark' ? 'dark' : 'auto');
-  const base = LAYOUT_FALLBACK_LABELS[layout];
-  if (theme === 'dark') return `${base} · тёмный`;
-  if (theme === 'light') return `${base} · светлый`;
-  return base;
+  return LAYOUT_FALLBACK_LABELS[block.layout];
 }
 
 export function buildReviewsPresetPatch(
@@ -49,6 +41,5 @@ export function buildReviewsPresetPatch(
 ): Partial<Omit<ReviewsBlock, 'id' | 'type'>> {
   return {
     layout: preset.layout,
-    theme: preset.theme,
   };
 }

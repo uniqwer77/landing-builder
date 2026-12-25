@@ -1,6 +1,6 @@
 /* Стили блока «Преимущества». Общие для редактора и опубликованной страницы. */
 
-.ft-block {
+.ft-block[data-block-type='features'] {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -25,7 +25,7 @@
 }
 
 /* Принудительная светлая тема (как у блока «Этапы обучения») */
-.ft-block[data-theme='light'] {
+.ft-block[data-block-type='features'][data-theme='light'] {
   --ft-bg: #f6f6f9;
   --ft-fg: #17171c;
   --ft-muted: #5a5a66;
@@ -36,7 +36,7 @@
 }
 
 /* Принудительная тёмная тема */
-.ft-block[data-theme='dark'] {
+.ft-block[data-block-type='features'][data-theme='dark'] {
   --ft-bg: #14141a;
   --ft-fg: #ffffff;
   --ft-muted: #b9b9c6;
@@ -47,44 +47,47 @@
 }
 
 /* Вертикальные отступы */
-.ft-block[data-spacing='compact'] {
+.ft-block[data-block-type='features'][data-spacing='compact'] {
   --ft-pad-top: 52px;
   --ft-pad-bottom: 52px;
 }
 
-.ft-block[data-spacing='normal'] {
+.ft-block[data-block-type='features'][data-spacing='normal'] {
   --ft-pad-top: 84px;
   --ft-pad-bottom: 84px;
 }
 
-.ft-block[data-spacing='spacious'] {
+.ft-block[data-block-type='features'][data-spacing='spacious'] {
   --ft-pad-top: 118px;
   --ft-pad-bottom: 118px;
 }
 
 /* Ширина контента */
-.ft-block[data-width='narrow'] {
+.ft-block[data-block-type='features'][data-width='narrow'] {
   --ft-max: 760px;
   --ft-side-pad: 40px;
 }
 
-.ft-block[data-width='normal'] {
+.ft-block[data-block-type='features'][data-width='normal'] {
   --ft-max: 888px;
   --ft-side-pad: 56px;
 }
 
-.ft-block[data-width='wide'] {
+.ft-block[data-block-type='features'][data-width='wide'] {
   --ft-max: 1068px;
   --ft-side-pad: 32px;
 }
 
-.ft-block[data-width='full'] {
+.ft-block[data-block-type='features'][data-width='full'] {
   --ft-max: 100%;
   --ft-side-pad: 24px;
 }
 
-.ft-wrap {
+section.ft-block[data-block-type='features'] > .ft-wrap {
+  box-sizing: border-box;
   width: 100%;
+  max-width: none;
+  margin: 0 auto;
   padding: var(--ft-pad-top) var(--ft-side-pad) var(--ft-pad-bottom);
 }
 
@@ -156,7 +159,7 @@
 }
 
 /* Слоты элементов */
-.ft-item-slot {
+.ft-block[data-block-type='features'] .ft-item-slot {
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -164,15 +167,15 @@
   min-width: 0;
 }
 
-.ft-item-box {
+.ft-block[data-block-type='features'] .ft-item-box {
   max-width: 100%;
 }
 
-.ft-item-box[data-full='true'] {
+.ft-block[data-block-type='features'] .ft-item-box[data-full='true'] {
   width: 100%;
 }
 
-.ft-item-slot[data-resized='true'] .ft-item-box > * {
+.ft-block[data-block-type='features'] .ft-item-slot[data-resized='true'] .ft-item-box > * {
   box-sizing: border-box;
   width: 100%;
   height: 100%;
@@ -182,7 +185,7 @@
 /* =========================================================
    Базовая раскладка: Карточки · 4 (cards4)
    ========================================================= */
-.ft-grid {
+.ft-block[data-block-type='features'] .ft-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
@@ -307,11 +310,11 @@
 }
 
 /* Скрытый блок */
-.ft-block[data-hidden='true'] {
+.ft-block[data-block-type='features'][data-hidden='true'] {
   opacity: 0.45;
 }
 
-.ft-hidden-badge {
+.ft-block[data-block-type='features'] .ft-hidden-badge {
   position: absolute;
   top: 12px;
   right: 12px;
@@ -331,21 +334,21 @@
    Адаптив под планшет (<= 860px)
    ========================================================= */
 @container (max-width: 860px) {
-  .ft-title {
+  .ft-block[data-block-type='features'] .ft-title {
     font-size: 36px;
   }
 
-  .ft-subtitle {
+  .ft-block[data-block-type='features'] .ft-subtitle {
     font-size: 17px;
   }
 
-  .ft-grid,
-  .ft-block[data-layout='cards3'] .ft-grid,
-  .ft-block[data-layout='numbered'] .ft-grid {
+  .ft-block[data-block-type='features'] .ft-grid,
+  .ft-block[data-block-type='features'][data-layout='cards3'] .ft-grid,
+  .ft-block[data-block-type='features'][data-layout='numbered'] .ft-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .ft-block[data-layout='rows'] .ft-grid {
+  .ft-block[data-block-type='features'][data-layout='rows'] .ft-grid {
     column-gap: 28px;
   }
 }
@@ -354,50 +357,50 @@
    Адаптив под мобильный экран (<= 520px) по макету Figma
    ========================================================= */
 @container (max-width: 520px) {
-  .ft-block[data-spacing='compact'] {
+  section.ft-block[data-block-type='features'] > .ft-wrap {
+    padding: var(--ft-pad-top) 22px var(--ft-pad-bottom);
+  }
+
+  section.ft-block[data-block-type='features'][data-spacing='compact'] > .ft-wrap {
     --ft-pad-top: 36px;
     --ft-pad-bottom: 36px;
   }
 
-  .ft-block[data-spacing='normal'] {
+  section.ft-block[data-block-type='features'][data-spacing='normal'] > .ft-wrap {
     --ft-pad-top: 52px;
     --ft-pad-bottom: 52px;
   }
 
-  .ft-block[data-spacing='spacious'] {
+  section.ft-block[data-block-type='features'][data-spacing='spacious'] > .ft-wrap {
     --ft-pad-top: 72px;
     --ft-pad-bottom: 72px;
   }
 
-  .ft-wrap {
-    padding: var(--ft-pad-top) 22px var(--ft-pad-bottom);
-  }
-
-  .ft-inner,
-  .ft-head {
+  .ft-block[data-block-type='features'] .ft-inner,
+  .ft-block[data-block-type='features'] .ft-head {
     max-width: 100%;
   }
 
-  .ft-title {
+  .ft-block[data-block-type='features'] .ft-title {
     font-size: 30px;
     line-height: 1.06;
     letter-spacing: -0.02em;
   }
 
-  .ft-subtitle {
+  .ft-block[data-block-type='features'] .ft-subtitle {
     font-size: 15px;
     line-height: 1.5;
   }
 
-  .ft-grid,
-  .ft-block[data-layout='cards3'] .ft-grid,
-  .ft-block[data-layout='numbered'] .ft-grid,
-  .ft-block[data-layout='rows'] .ft-grid {
+  .ft-block[data-block-type='features'] .ft-grid,
+  .ft-block[data-block-type='features'][data-layout='cards3'] .ft-grid,
+  .ft-block[data-block-type='features'][data-layout='numbered'] .ft-grid,
+  .ft-block[data-block-type='features'][data-layout='rows'] .ft-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
 
-  .ft-block[data-layout='rows'] .ft-grid {
+  .ft-block[data-block-type='features'][data-layout='rows'] .ft-grid {
     row-gap: 28px;
   }
 }

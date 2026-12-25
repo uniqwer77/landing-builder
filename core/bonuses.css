@@ -14,7 +14,10 @@
   --bn-fg: var(--site-page-fg, #17171c);
   --bn-muted: var(--site-page-muted, #5a5a66);
   --bn-accent: var(--bn-accent-override, var(--site-page-accent, var(--site-accent, #7c3aed)));
-  --bn-accent-fg: var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff));
+  --bn-accent-fg: var(
+    --bn-accent-fg-override,
+    var(--site-page-accent-fg, var(--site-accent-contrast, #ffffff))
+  );
   --bn-card-bg: var(--site-bg, #ffffff);
   --bn-border: var(--site-page-ghost-border, #ececf1);
   --bn-price-old: #9a9aa6;
@@ -35,7 +38,7 @@
   --bn-fg: #17171c;
   --bn-muted: #5a5a66;
   --bn-accent: var(--bn-accent-override, var(--site-accent, #7c3aed));
-  --bn-accent-fg: var(--site-accent-contrast, #ffffff);
+  --bn-accent-fg: var(--bn-accent-fg-override, var(--site-accent-contrast, #ffffff));
   --bn-card-bg: #ffffff;
   --bn-border: #e6e6ec;
   --bn-price-old: #9a9aa6;
@@ -53,7 +56,10 @@
     --bn-accent-override,
     var(--site-accent-on-dark, var(--site-accent, #7c3aed))
   );
-  --bn-accent-fg: var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff));
+  --bn-accent-fg: var(
+    --bn-accent-fg-override,
+    var(--site-accent-on-dark-fg, var(--site-accent-contrast, #ffffff))
+  );
   --bn-card-bg: #1c1c24;
   --bn-border: #2a2a34;
   --bn-price-old: #9a9aa6;

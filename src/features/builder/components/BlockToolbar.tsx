@@ -357,6 +357,12 @@ import {
   IMAGE_PRESETS,
   getImagePresetLabel,
 } from '../blocks/image/presets';
+import {
+  buildVideoPresetPatch,
+  findVideoPreset,
+  VIDEO_PRESETS,
+  getVideoPresetLabel,
+} from '../blocks/video/presets';
 import { CATALOG_BY_TYPE } from '../leftSidebar/catalog';
 import { useBuilderStore } from '../store/builderStore';
 import styles from './BlockToolbar.module.css';
@@ -493,7 +499,9 @@ export function BlockToolbar({ block, index, total }: Props) {
                                                                                                                         ? getMediaPresetLabel(block)
                                                                                                                         : block.type === 'image'
                                                                                                                           ? getImagePresetLabel(block)
-                                                                                                                          : getCoverPresetLabel(block);
+                                                                                                                          : block.type === 'video'
+                                                                                                                            ? getVideoPresetLabel(block)
+                                                                                                                            : getCoverPresetLabel(block);
 
   const cyclePreset = () => {
     if (block.type === 'leadForm') {
@@ -798,6 +806,11 @@ export function BlockToolbar({ block, index, total }: Props) {
       const currentIdx = current ? IMAGE_PRESETS.indexOf(current) : -1;
       const next = IMAGE_PRESETS[(currentIdx + 1) % IMAGE_PRESETS.length];
       updateBlock(block.id, buildImagePresetPatch(next));
+    } else if (block.type === 'video') {
+      const current = findVideoPreset(block);
+      const currentIdx = current ? VIDEO_PRESETS.indexOf(current) : -1;
+      const next = VIDEO_PRESETS[(currentIdx + 1) % VIDEO_PRESETS.length];
+      updateBlock(block.id, buildVideoPresetPatch(next));
     } else {
       const current = findPreset(block);
       const currentIdx = COVER_PRESETS.indexOf(current);

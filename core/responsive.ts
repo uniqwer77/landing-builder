@@ -124,6 +124,8 @@ import type {
   MediaElementId,
   ImageBlock,
   ImageElementId,
+  VideoBlock,
+  VideoElementId,
 } from './types';
 
 export const DEVICE_MODES: readonly DeviceMode[] = ['desktop', 'tablet', 'mobile'] as const;
@@ -587,6 +589,14 @@ const MEDIA_ELEMENT_ID_SET = new Set<string>(MEDIA_ELEMENT_IDS);
 export const IMAGE_ELEMENT_IDS: readonly ImageElementId[] = ['media'] as const;
 
 const IMAGE_ELEMENT_ID_SET = new Set<string>(IMAGE_ELEMENT_IDS);
+
+export const VIDEO_ELEMENT_IDS: readonly VideoElementId[] = [
+  'title',
+  'subtitle',
+  'player',
+] as const;
+
+const VIDEO_ELEMENT_ID_SET = new Set<string>(VIDEO_ELEMENT_IDS);
 
 export function createEmptyDeviceBoxMap(): DeviceBoxMap {
   return { offsets: {}, sizes: {} };
@@ -1551,6 +1561,22 @@ export function sanitizeImageSizeMap(
   >;
 }
 
+export function sanitizeVideoOffsetMap(
+  raw: unknown,
+): Partial<Record<VideoElementId, Offset>> {
+  return sanitizeOffsetsBy(raw, (key) => VIDEO_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<VideoElementId, Offset>
+  >;
+}
+
+export function sanitizeVideoSizeMap(
+  raw: unknown,
+): Partial<Record<VideoElementId, Size>> {
+  return sanitizeSizesBy(raw, (key) => VIDEO_ELEMENT_ID_SET.has(key)) as Partial<
+    Record<VideoElementId, Size>
+  >;
+}
+
 /**
  * Нормализует карту позиций и размеров для всех 3 устройств.
  */
@@ -1657,7 +1683,8 @@ function getAnyBoxes(block: LandingBlock, device: DeviceMode): AnyBoxMap {
     block.type === 'footer' ||
     block.type === 'fullImage' ||
     block.type === 'media' ||
-    block.type === 'image'
+    block.type === 'image' ||
+    block.type === 'video'
   ) {
     return { offsets: block.offsets, sizes: block.sizes };
   }
@@ -1731,6 +1758,7 @@ export function normalizeBlockResponsive(block: FooterBlock): FooterBlock;
 export function normalizeBlockResponsive(block: FullImageBlock): FullImageBlock;
 export function normalizeBlockResponsive(block: MediaBlock): MediaBlock;
 export function normalizeBlockResponsive(block: ImageBlock): ImageBlock;
+export function normalizeBlockResponsive(block: VideoBlock): VideoBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock;
 export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
   if (block.type === 'leadForm') {
@@ -2123,6 +2151,13 @@ export function normalizeBlockResponsive(block: LandingBlock): LandingBlock {
       ...block,
       offsets: sanitizeImageOffsetMap(block.offsets),
       sizes: sanitizeImageSizeMap(block.sizes),
+    };
+  }
+  if (block.type === 'video') {
+    return {
+      ...block,
+      offsets: sanitizeVideoOffsetMap(block.offsets),
+      sizes: sanitizeVideoSizeMap(block.sizes),
     };
   }
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
@@ -2669,6 +2704,15 @@ export function setElementBoxForDevice(
     };
   }
 
+  if (block.type === 'video') {
+    const key = el as VideoElementId;
+    return {
+      ...block,
+      offsets: box.offset ? { ...block.offsets, [key]: box.offset } : block.offsets,
+      sizes: box.size ? { ...block.sizes, [key]: box.size } : block.sizes,
+    };
+  }
+
   if (block.type === 'divider' || block.type === 'popup' || block.type === 'html') {
     return block;
   }
@@ -2755,7 +2799,8 @@ export function resetDeviceBoxes(block: LandingBlock, device: DeviceMode): Landi
     block.type === 'footer' ||
     block.type === 'fullImage' ||
     block.type === 'media' ||
-    block.type === 'image'
+    block.type === 'image' ||
+    block.type === 'video'
   ) {
     return { ...block, offsets: {}, sizes: {} };
   }

@@ -1,7 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowRight, EyeOff, Phone } from 'lucide-react';
 import { CONTACT_CHANNEL_BY_TYPE } from './contactsDefaults';
-import { buildSiteStyleVars, isValidHexColor, normalizeHexColor } from './siteStyle';
+import {
+  buildSiteStyleVars,
+  getContrastColor,
+  isValidHexColor,
+  normalizeHexColor,
+} from './siteStyle';
 import type {
   ContactChannelType,
   ContactsBlock,
@@ -148,10 +153,16 @@ export function ContactsSection({
     block.accentColor && isValidHexColor(block.accentColor)
       ? normalizeHexColor(block.accentColor)
       : '';
+  const customAccentFg = customAccent ? getContrastColor(customAccent) : '';
   const sectionStyle: CSSProperties = {
     ...baseVars,
     '--cnt-cols': block.columns,
-    ...(customAccent ? { '--cnt-accent-override': customAccent } : {}),
+    ...(customAccent
+      ? {
+          '--cnt-accent-override': customAccent,
+          '--cnt-accent-fg-override': customAccentFg,
+        }
+      : {}),
   } as CSSProperties;
 
   const linkProps = (rawHref: string) => {
@@ -169,7 +180,8 @@ export function ContactsSection({
   };
 
   const renderChannelColor = (item: ContactsItem): string =>
-    CONTACT_CHANNEL_BY_TYPE[item.channel]?.color ?? '#7C3AED';
+    customAccent || (CONTACT_CHANNEL_BY_TYPE[item.channel]?.color ?? '#7C3AED');
+  const channelFg = customAccentFg || '#ffffff';
 
   if (block.layout === 'bar') {
     const phoneItem = block.items.find((it) => it.channel === 'phone');
@@ -252,7 +264,10 @@ export function ContactsSection({
         <div className="cnt-inline">
           {block.items.map((item) => (
             <a key={item.id} className="cnt-chip" {...linkProps(item.href)}>
-              <span className="cnt-chip-ic" style={{ background: renderChannelColor(item) }}>
+              <span
+                className="cnt-chip-ic"
+                style={{ background: renderChannelColor(item), color: channelFg }}
+              >
                 <ChannelIcon channel={item.channel} size={16} />
               </span>
               <span className="cnt-chip-val">{item.value || item.label}</span>
@@ -269,7 +284,7 @@ export function ContactsSection({
             <a
               key={item.id}
               className="cnt-btn"
-              style={{ background: renderChannelColor(item) }}
+              style={{ background: renderChannelColor(item), color: channelFg }}
               {...linkProps(item.href)}
             >
               <ChannelIcon channel={item.channel} size={20} />
@@ -284,7 +299,10 @@ export function ContactsSection({
       <div className="cnt-grid">
         {block.items.map((item) => (
           <a key={item.id} className="cnt-card" data-site-rect {...linkProps(item.href)}>
-            <span className="cnt-card-ic" style={{ background: renderChannelColor(item) }}>
+            <span
+              className="cnt-card-ic"
+              style={{ background: renderChannelColor(item), color: channelFg }}
+            >
               <ChannelIcon channel={item.channel} size={22} />
             </span>
             <span className="cnt-card-meta">

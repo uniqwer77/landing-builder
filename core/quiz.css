@@ -84,7 +84,7 @@
   --qz-prog-bg: #2f2f3b;
   --qz-radio-border: #6a6a7a;
   --qz-check-bg: rgba(255, 255, 255, 0.1);
-  --qz-check-fg: #ffffff;
+  --qz-check-fg: var(--qz-accent-override, #ffffff);
   --qz-input-bg: #23232c;
   --qz-input-border: #34343f;
 }

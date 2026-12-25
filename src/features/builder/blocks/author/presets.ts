@@ -1,43 +1,35 @@
-import type { AuthorBlock, AuthorLayout, Theme } from '../../../../../core/types';
+import type { AuthorBlock, AuthorLayout } from '../../../../../core/types';
 
-export type AuthorPresetId = 'left' | 'right' | 'center' | 'dark';
+export type AuthorPresetId = 'left' | 'right' | 'center';
 
 export interface AuthorPreset {
   id: AuthorPresetId;
   label: string;
   layout: AuthorLayout;
-  theme: Theme;
 }
 
 export const AUTHOR_PRESETS: AuthorPreset[] = [
-  { id: 'left', label: 'Фото слева', layout: 'left', theme: 'auto' },
-  { id: 'right', label: 'Фото справа', layout: 'right', theme: 'auto' },
-  { id: 'center', label: 'По центру', layout: 'center', theme: 'auto' },
-  { id: 'dark', label: 'Тёмный', layout: 'left', theme: 'dark' },
+  { id: 'left', label: 'Фото слева', layout: 'left' },
+  { id: 'right', label: 'Фото справа', layout: 'right' },
+  { id: 'center', label: 'По центру', layout: 'center' },
 ];
 
+const LAYOUT_FALLBACK_LABELS: Record<AuthorLayout, string> = {
+  left: 'Фото слева',
+  right: 'Фото справа',
+  center: 'По центру',
+};
+
 export function findAuthorPreset(
-  block: Pick<AuthorBlock, 'layout' | 'theme'>,
+  block: Pick<AuthorBlock, 'layout'>,
 ): AuthorPreset | undefined {
-  const theme = block.theme ?? 'auto';
-  return AUTHOR_PRESETS.find((p) => p.layout === block.layout && p.theme === theme);
+  return AUTHOR_PRESETS.find((p) => p.layout === block.layout);
 }
 
 export function getAuthorPresetLabel(
-  block: Pick<AuthorBlock, 'layout' | 'theme'>,
+  block: Pick<AuthorBlock, 'layout'>,
 ): string {
-  const preset = findAuthorPreset(block);
-  if (preset) return preset.label;
-  const theme = block.theme ?? 'auto';
-  const base =
-    block.layout === 'right'
-      ? 'Фото справа'
-      : block.layout === 'center'
-        ? 'По центру'
-        : 'Фото слева';
-  if (theme === 'dark') return `${base} · тёмный`;
-  if (theme === 'light') return `${base} · светлый`;
-  return base;
+  return findAuthorPreset(block)?.label ?? LAYOUT_FALLBACK_LABELS[block.layout];
 }
 
 export function buildAuthorPresetPatch(
@@ -45,6 +37,5 @@ export function buildAuthorPresetPatch(
 ): Partial<Omit<AuthorBlock, 'id' | 'type'>> {
   return {
     layout: preset.layout,
-    theme: preset.theme,
   };
 }

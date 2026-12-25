@@ -131,6 +131,7 @@ import type {
   MediaBlock,
   MediaPhotoItem,
   ImageBlock,
+  VideoBlock,
 } from '../../../../core/types';
 import type { BlockType } from '../leftSidebar/catalog';
 import { createBlock } from '../blocks/createBlock';
@@ -208,7 +209,8 @@ export type BlockPatch =
   | Partial<Omit<FooterBlock, 'id' | 'type'>>
   | Partial<Omit<FullImageBlock, 'id' | 'type'>>
   | Partial<Omit<MediaBlock, 'id' | 'type'>>
-  | Partial<Omit<ImageBlock, 'id' | 'type'>>;
+  | Partial<Omit<ImageBlock, 'id' | 'type'>>
+  | Partial<Omit<VideoBlock, 'id' | 'type'>>;
 
 interface BuilderSnapshot {
   blocks: LandingBlock[];
@@ -685,18 +687,28 @@ export const useBuilderStore = create<BuilderState>()(
                     if (
                       resetLocalAccent &&
                       (next.type === 'pricing' ||
+                        next.type === 'pricingTable' ||
                         next.type === 'carousel' ||
                         next.type === 'grid' ||
+                        next.type === 'cardsGrid' ||
                         next.type === 'platform' ||
                         next.type === 'merits' ||
                         next.type === 'steps' ||
                         next.type === 'locations' ||
+                        next.type === 'contacts' ||
+                        next.type === 'textPhoto' ||
                         next.type === 'zigzag' ||
                         next.type === 'tabs' ||
+                        next.type === 'checklist' ||
                         next.type === 'audience' ||
+                        next.type === 'author' ||
                         next.type === 'schedule' ||
+                        next.type === 'beforeAfter' ||
+                        next.type === 'bonuses' ||
                         next.type === 'certificate' ||
+                        next.type === 'subscribe' ||
                         next.type === 'files' ||
+                        next.type === 'quiz' ||
                         next.type === 'calculator' ||
                         next.type === 'groups' ||
                         next.type === 'videoReviews' ||

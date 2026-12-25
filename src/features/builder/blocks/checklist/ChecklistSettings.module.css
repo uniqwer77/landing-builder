@@ -5,11 +5,6 @@
   width: 320px;
 }
 
-.bgSection {
-  padding: 16px 20px;
-  border-top: 1px solid #ecebf3;
-}
-
 .plainSection {
   display: flex;
   flex-direction: column;

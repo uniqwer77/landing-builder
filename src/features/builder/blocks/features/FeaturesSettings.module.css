@@ -79,6 +79,11 @@
   color: #dc2626;
 }
 
+.plainSection {
+  padding: 16px 20px;
+  border-top: 1px solid #eceaf4;
+}
+
 /* Вариации блока */
 .presets {
   display: grid;

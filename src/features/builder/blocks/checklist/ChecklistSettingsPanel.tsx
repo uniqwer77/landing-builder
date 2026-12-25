@@ -18,7 +18,7 @@ import {
   CHECKLIST_ACCENT_COLORS,
   createNewChecklistItem,
 } from '../../../../../core/checklistDefaults';
-import { normalizeHexColor } from '../../../../../core/siteStyle';
+import { isValidHexColor, normalizeHexColor } from '../../../../../core/siteStyle';
 import type {
   ChecklistBlock,
   ChecklistColumns,
@@ -139,7 +139,6 @@ function ItemEditor({
 }
 
 export function ChecklistSettingsPanel({ block }: Props) {
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const toggleBlockHidden = useBuilderStore((s) => s.toggleBlockHidden);
@@ -149,7 +148,10 @@ export function ChecklistSettingsPanel({ block }: Props) {
   const [expandedId, setExpandedId] = useState<string | null>(block.items[0]?.id ?? null);
 
   const activePreset = findChecklistPreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent =
+    block.accentColor && isValidHexColor(block.accentColor)
+      ? normalizeHexColor(block.accentColor)
+      : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -240,7 +242,7 @@ export function ChecklistSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
-      <section className={styles.bgSection}>
+      <Section title="Оформление">
         <Field label="Фон">
           <Segmented<Theme>
             value={block.theme ?? 'auto'}
@@ -252,7 +254,37 @@ export function ChecklistSettingsPanel({ block }: Props) {
             onChange={(theme) => updateBlock(block.id, { theme })}
           />
         </Field>
-      </section>
+        <Field label="Акцентный цвет">
+          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
+            {CHECKLIST_ACCENT_COLORS.map((swatch) => {
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent === normalized;
+              return (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  aria-label={swatch.label}
+                  title={swatch.label}
+                  className={styles.swatchBtn}
+                  data-active={isActive ? 'true' : undefined}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
+                >
+                  <span
+                    className={styles.swatchFill}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </Field>
+      </Section>
 
       <Section title="Заголовок секции">
         <Field label="Заголовок">{richField('title')}</Field>
@@ -274,31 +306,6 @@ export function ChecklistSettingsPanel({ block }: Props) {
               updateBlock(block.id, { columns: Number(cols) as ChecklistColumns })
             }
           />
-        </Field>
-        <Field label="Акцентный цвет">
-          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
-            {CHECKLIST_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  aria-label={swatch.label}
-                  title={swatch.label}
-                  className={styles.swatchBtn}
-                  data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { accentColor: swatch.hex })}
-                >
-                  <span
-                    className={styles.swatchFill}
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                </button>
-              );
-            })}
-          </div>
         </Field>
       </section>
 

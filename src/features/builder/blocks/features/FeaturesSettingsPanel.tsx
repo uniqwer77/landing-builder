@@ -219,11 +219,7 @@ export function FeaturesSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
-      <Section title="Заголовок секции">
-        <Field label="Заголовок">{richField('title')}</Field>
-        <Field label="Подзаголовок">
-          <div className={styles.multilineRich}>{richField('subtitle')}</div>
-        </Field>
+      <section className={styles.plainSection}>
         <Field label="Фон">
           <Segmented<FeaturesTheme>
             value={block.theme ?? (block.layout === 'dark' ? 'dark' : 'auto')}
@@ -234,6 +230,13 @@ export function FeaturesSettingsPanel({ block }: Props) {
             ]}
             onChange={(theme) => updateBlock(block.id, { theme })}
           />
+        </Field>
+      </section>
+
+      <Section title="Заголовок секции">
+        <Field label="Заголовок">{richField('title')}</Field>
+        <Field label="Подзаголовок">
+          <div className={styles.multilineRich}>{richField('subtitle')}</div>
         </Field>
       </Section>
 

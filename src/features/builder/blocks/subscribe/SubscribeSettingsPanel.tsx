@@ -8,11 +8,10 @@ import {
   Trash2,
 } from 'lucide-react';
 import { cx } from '../../../../../core/cx';
-import { normalizeHexColor } from '../../../../../core/siteStyle';
+import { isValidHexColor, normalizeHexColor } from '../../../../../core/siteStyle';
 import { SUBSCRIBE_ACCENT_COLORS } from '../../../../../core/subscribeDefaults';
 import type {
   Spacing,
-  SubscribeBandTone,
   SubscribeBlock,
   SubscribeContentWidth,
   SubscribeTextId,
@@ -33,7 +32,6 @@ interface Props {
 }
 
 export function SubscribeSettingsPanel({ block }: Props) {
-  const siteStyle = useBuilderStore((s) => s.siteStyle);
   const updateBlock = useBuilderStore((s) => s.updateBlock);
   const updateContent = useBuilderStore((s) => s.updateContent);
   const toggleBlockHidden = useBuilderStore((s) => s.toggleBlockHidden);
@@ -41,7 +39,10 @@ export function SubscribeSettingsPanel({ block }: Props) {
   const removeBlock = useBuilderStore((s) => s.removeBlock);
 
   const activePreset = findSubscribePreset(block);
-  const effectiveAccent = normalizeHexColor(block.accentColor || siteStyle.accentColor);
+  const localAccent =
+    block.accentColor && isValidHexColor(block.accentColor)
+      ? normalizeHexColor(block.accentColor)
+      : '';
   const hasCustomBox =
     Object.keys(block.offsets).length > 0 || Object.keys(block.sizes).length > 0;
 
@@ -107,7 +108,7 @@ export function SubscribeSettingsPanel({ block }: Props) {
         </div>
       </Section>
 
-      <section className={styles.bgSection}>
+      <Section title="Оформление">
         <Field label="Фон">
           <Segmented<Theme>
             value={block.theme ?? 'auto'}
@@ -119,7 +120,37 @@ export function SubscribeSettingsPanel({ block }: Props) {
             onChange={(theme) => updateBlock(block.id, { theme })}
           />
         </Field>
-      </section>
+        <Field label="Акцентный цвет">
+          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
+            {SUBSCRIBE_ACCENT_COLORS.map((swatch) => {
+              const normalized = normalizeHexColor(swatch.hex);
+              const isActive = localAccent !== '' && localAccent === normalized;
+              return (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  aria-label={swatch.label}
+                  title={swatch.label}
+                  className={styles.swatchBtn}
+                  data-active={isActive ? 'true' : undefined}
+                  onClick={() =>
+                    updateBlock(block.id, {
+                      accentColor: isActive ? '' : normalized,
+                    })
+                  }
+                >
+                  <span
+                    className={styles.swatchFill}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </Field>
+      </Section>
 
       <Section title="Текст">
         <Field label="Заголовок">{richField('title')}</Field>
@@ -144,44 +175,6 @@ export function SubscribeSettingsPanel({ block }: Props) {
         <Field label="Кнопка">{richField('buttonText')}</Field>
         <Field label="Примечание">{richField('note')}</Field>
       </Section>
-
-      <section className={styles.plainSection}>
-        <Field label="Фон полосы">
-          <Segmented<SubscribeBandTone>
-            value={block.bandTone}
-            options={[
-              { value: 'accent', label: 'Акцент' },
-              { value: 'dark', label: 'Тёмный' },
-            ]}
-            onChange={(bandTone) => updateBlock(block.id, { layout: 'band', bandTone })}
-          />
-        </Field>
-        <Field label="Акцентный цвет">
-          <div className={styles.swatches} role="radiogroup" aria-label="Акцентный цвет">
-            {SUBSCRIBE_ACCENT_COLORS.map((swatch) => {
-              const isActive = effectiveAccent === swatch.hex;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  aria-label={swatch.label}
-                  title={swatch.label}
-                  className={styles.swatchBtn}
-                  data-active={isActive ? 'true' : undefined}
-                  onClick={() => updateBlock(block.id, { accentColor: swatch.hex })}
-                >
-                  <span
-                    className={styles.swatchFill}
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </Field>
-      </section>
 
       <Section title="Размер и отступы">
         <Field label="Ширина контента">
